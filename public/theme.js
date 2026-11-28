@@ -97,7 +97,7 @@
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const updateBrowserColor = () => {
     const dark = root.dataset.theme === 'dark';
-    themeColor.content = selectedPreset ? selectedPreset.shades.at(dark ? 0 : -1) : dark ? '#121a22' : '#e2e7eb';
+    themeColor.content = selectedPreset ? selectedPreset.shades.at(dark ? 0 : -1) : dark ? '#101216' : '#f3f4f6';
   };
   updateBrowserColor();
   window.setTrainerXTheme = theme => {
