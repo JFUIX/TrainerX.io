@@ -6,7 +6,7 @@
     root.dataset.theme = localStorage.getItem(key) === 'light' ? 'light' : 'dark';
   } catch { root.dataset.theme = 'dark'; }
   const colorKeys = {accent: 'tx-accent-color', qr: 'tx-qr-color'};
-  const defaults = {accent: '#b6ff1a', qr: '#000000'};
+  const defaults = {accent: '#91afc5', qr: '#000000'};
   const presets = [
     {id:'minimal-green', name:'Minimal Green', shades:['#051f20','#0b2b26','#163832','#235347','#8eb69b','#daf1de']},
     {id:'steel-blue', name:'Steel Blue', shades:['#06141b','#11212d','#253745','#4a5c6a','#9ba8ab','#ccd0cf']},
@@ -17,6 +17,15 @@
     {id:'neon-green', name:'Neon Green', shades:['#0f0f0f','#202020','#337418','#5dd62c','#f8f8f8']},
     {id:'purple-lime', name:'Purple & Lime', shades:['#3c1a47','#624070','#719500','#b6ff00','#d8f49f','#f2ebf5']}
   ];
+  // Keep saved colors while tempering strong saturation on interface surfaces.
+  function mutedColor(color) {
+    const components=color.slice(1).match(/../g).map(hex=>parseInt(hex,16));
+    const low=Math.min(...components),high=Math.max(...components);
+    if(high-low<=62)return color;
+    const middle=(low+high)/2;
+    return '#'+components.map(value=>Math.round(middle+(value-middle)*62/(high-low)).toString(16).padStart(2,'0')).join('');
+  }
+  for(const preset of presets)preset.shades=preset.shades.map(mutedColor);
   const presetKey = 'tx-accent-preset';
   let selectedPreset;
   function applyPreset(preset) {
@@ -40,6 +49,7 @@
   const validColor = value => /^#[0-9a-f]{6}$/i.test(value);
   function applyAccent(color) {
     const custom = color !== defaults.accent;
+    color=mutedColor(color);
     root.toggleAttribute('data-custom-accent', custom);
     root.style.setProperty('--tx-custom-accent', custom ? color : '');
     const [r,g,b] = color.slice(1).match(/../g).map(hex => {
@@ -87,7 +97,7 @@
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const updateBrowserColor = () => {
     const dark = root.dataset.theme === 'dark';
-    themeColor.content = selectedPreset ? selectedPreset.shades.at(dark ? 0 : -1) : dark ? '#0d1117' : '#e7e6ed';
+    themeColor.content = selectedPreset ? selectedPreset.shades.at(dark ? 0 : -1) : dark ? '#121a22' : '#e2e7eb';
   };
   updateBrowserColor();
   window.setTrainerXTheme = theme => {
