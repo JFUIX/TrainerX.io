@@ -681,12 +681,19 @@ button.secondary{border:1px solid var(--tx-line)}
 .members-workspace .member-toolbar select{min-width:0;max-width:145px}
 .members-filter-count{align-self:center;font-size:12px;white-space:nowrap}
 .members-filter-count b{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--tx-accent);color:var(--tx-accent-ink)}
-.members-roster{background:#edf1f3;border-radius:6px;padding:10px;color:#17212b}
-.members-roster-tabs{display:flex;justify-content:center;margin-bottom:8px}
-.members-roster-tabs .member-filter-pills{padding:4px;background:#161b22;border-radius:6px}
-.members-roster-tabs button.secondary{background:transparent;color:#fff;border-color:transparent}
+.members-roster{container-type:inline-size;padding:clamp(10px,1.5vw,20px);border:1px solid var(--tx-card-line)}
+.members-roster-tabs{margin-bottom:12px}
+.members-roster-tabs .member-filter-pills{
+  display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;
+  background:var(--tx-control);border:1px solid var(--tx-line);border-radius:14px;
+}
+.members-roster-tabs button.secondary{background:transparent;color:var(--tx-text);border-color:transparent}
+.members-roster-tabs button.secondary:hover{background:var(--tx-hover)}
 .members-roster-tabs button[aria-pressed="true"]{background:var(--tx-accent);color:var(--tx-accent-ink)}
-.members-roster-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,45%);gap:8px;align-items:start}
+.members-roster-layout{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+@container (min-width:900px){
+  .members-roster-layout{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
+}
 .members-roster #memberList{min-width:0}
 .members-roster #memberList .member-directory{border-radius:6px;}
 .members-roster .member-directory>table{min-width:0}
@@ -705,16 +712,22 @@ button.secondary{border:1px solid var(--tx-line)}
 .members-roster [data-member-selected] .member-directory-row{background:var(--tx-accent-tint)}
 .member-select{padding:0;background:none;color:inherit;text-align:left;overflow-wrap:anywhere}
 .member-select:hover{text-decoration:underline}
-.members-preview{--tx-muted:#b2bcc8;--tx-text:#f5f7fa;--tx-subtle:#232c35;--tx-line:#39434e;display:grid;gap:12px;background:var(--tx-panel);color:#fff;padding:15px;border-radius:6px;min-width:0}
-.members-preview-header,.members-preview-footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.members-preview{
+  display:grid;gap:12px;min-width:0;padding:16px;
+  background:var(--tx-raised);color:var(--tx-text);border:1px solid var(--tx-card-line);
+}
+.members-preview-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
 .members-preview-header h2{margin:0;overflow-wrap:anywhere}
-.members-preview-header .member-avatar{width:48px;height:48px;border-radius:50%;color:var(--tx-accent-ink);background:var(--tx-accent);font-weight:800}
-.members-preview-header .badge{margin-left:auto;background:var(--tx-accent);color:var(--tx-accent-ink)}
-.members-preview-footer{justify-content:space-between;border-top:1px solid var(--tx-line);padding-top:9px}
-.members-preview-footer strong{display:block;color:var(--tx-accent);font-size:19px}
+.members-preview-header .member-avatar{width:42px;height:42px;border-radius:50%;color:var(--tx-accent-ink);background:var(--tx-accent);font-weight:800}
+.members-preview-header .badge{background:var(--tx-accent-tint);color:var(--tx-accent-soft)}
+.members-preview-facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,100px),1fr))}
 .members-preview-facts strong{font-size:13px}
+.members-preview-footer{display:grid;gap:10px;border-top:1px solid var(--tx-line);padding-top:12px}
+.members-preview-footer strong{display:block;color:var(--tx-accent-soft);font-size:19px;overflow-wrap:anywhere}
+.members-preview-footer .row{display:flex;flex-wrap:wrap;gap:8px}
+.members-preview-footer .row button{min-width:0;max-width:100%;font-size:13px}
 @media(max-width:780px){
-  .members-heroes,.members-roster-layout{grid-template-columns:minmax(0,1fr)}
+  .members-heroes{grid-template-columns:minmax(0,1fr)}
   .members-roster .member-directory-row>*:last-child,.members-roster .member-directory-row:has([aria-expanded="true"])>*:last-child{display:block}
 }
 
@@ -723,8 +736,7 @@ button.secondary{border:1px solid var(--tx-line)}
 .page-loading-lines{display:grid;gap:8px}
 .page-loading-lines i{height:26px;background:var(--tx-subtle);border:1px solid var(--tx-line);border-radius:4px}
 .page-loading-lines i:last-child{width:68%}
-#workspace #nav,.members-roster{background:#edf1f3}
-
+#workspace #nav,
 /* Shared workspace typography, spacing, and boundaries */
 .shell{border:0;border-radius:0;background:var(--tx-bg)}
 .shell>header{min-height:56px;gap:var(--tx-space-3);padding-bottom:var(--tx-space-3)}
@@ -795,9 +807,6 @@ button.secondary{border:1px solid var(--tx-line)}
 .analytics-totals .analytics-total{min-height:86px}
 .analytics .analytics-controls{column-gap:var(--tx-space-2)}
 .member-directory-row:hover{background:var(--tx-hover)}
-.members-roster-tabs .member-filter-pills{background:#e2e9ee}
-.members-roster-tabs button.secondary{color:#243646}
-.members-roster-tabs button[aria-pressed="true"]{color:var(--tx-accent-ink)}
 @media(min-width:980px){
   .insight{grid-template-areas:"lead clock" "shortcuts shortcuts" "summary summary" "primary attendance"}
 }
