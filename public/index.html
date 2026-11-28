@@ -688,6 +688,88 @@ button.secondary{border:1px solid var(--tx-line)}
   .auth-workspace:has(.auth-welcome:not(.hidden)):has(#login:not(.hidden)){grid-template-columns:minmax(0,1fr);max-width:440px}
   .auth-welcome{min-height:170px;padding:15px}
 }
+
+/* Members workspace */
+.shell:has(.members-workspace){
+  --tx-bg:#0d1117;--tx-panel:#161b22;--tx-raised:#1d2530;--tx-control:#161b22;
+  --tx-subtle:#232c35;--tx-hover:#2a353f;--tx-line:#39434e;--tx-card-line:var(--tx-line);
+  --tx-text:#f5f7fa;--tx-muted:#b2bcc8;--tx-accent:#b6ff1a;--tx-accent-hover:#caff60;
+  --tx-accent-soft:#caff60;--tx-accent-tint:#334319;--tx-accent-ink:#0d1117;--tx-focus:#b6ff1a;
+  --tx-featured-line:#607a37;--tx-red-halo:#b6ff1a31;
+  font-family:Inter,system-ui,sans-serif;background:var(--tx-bg);color:var(--tx-text);
+  border-color:var(--tx-line);color-scheme:dark;
+}
+.shell:has(.members-workspace) .grid{display:block}
+.shell:has(.members-workspace) #nav{position:static;min-height:0;max-height:none;align-items:center;flex-direction:row;justify-content:space-between;margin-bottom:14px;gap:8px;background:transparent;border:0;box-shadow:none;overflow:visible}
+.shell:has(.members-workspace) .sidebar-navigation{display:flex;align-items:center;overflow:auto;scrollbar-width:thin;padding:4px;background:#fff;border-radius:999px}
+.shell:has(.members-workspace) .nav-group{display:flex;margin:0;flex:none}
+.shell:has(.members-workspace) .nav-group-label{display:none}
+.shell:has(.members-workspace) .sidebar-navigation .nav-link{width:auto;white-space:nowrap;color:#17212b;min-height:35px}
+.shell:has(.members-workspace) .sidebar-navigation .nav-link:not(.active):hover{background:#e9edf0}
+.shell:has(.members-workspace) #nav .nav-link.active{background:var(--tx-accent);color:#0d1117;box-shadow:none}
+.shell:has(.members-workspace) .sidebar-navigation .nav-link:focus-visible{outline-color:#334319}
+.shell:has(.members-workspace) .sidebar-tools{display:flex;flex-wrap:wrap;margin:0;padding:0;border:0}
+.shell:has(.members-workspace) .sidebar-tools .nav-link{min-height:35px;width:auto}
+.members-heading{margin-bottom:12px}
+.members-heading>div{display:flex;gap:10px;align-items:center}
+.members-back{width:38px;height:38px;padding:0}
+.members-filter-button{margin-left:auto}
+.members-heading h1{margin:0;font-size:clamp(30px,4vw,46px);font-weight:650}
+.members-heroes{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:10px}
+.members-heroes-single{grid-template-columns:minmax(0,1fr)}
+.member-hero-card{display:grid;gap:10px;align-content:start;padding:16px;border-radius:25px;border:1px solid var(--tx-line);background:linear-gradient(145deg,#202a35,#161b22 65%)}
+.member-hero-card h2,.member-hero-card p{margin:0}
+.member-hero-card h2{font-size:14px;font-weight:600;color:var(--tx-muted)}
+.members-hero-stats,.members-payment-methods,.members-preview-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.members-hero-stats>div,.members-timeline>div,.members-payment-methods>div,.members-preview-facts>section{display:grid;align-content:start;gap:4px;min-width:0}
+.members-hero-stats span,.members-timeline span,.members-payment-methods span,.members-preview-facts span,.members-preview-footer span{font-size:12px;color:var(--tx-muted)}
+.members-hero-stats strong,.members-revenue-value{font-size:clamp(22px,3.1vw,42px);font-weight:500;letter-spacing:-.045em;line-height:1.08;overflow-wrap:anywhere}
+.members-timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.members-timeline i{display:block;height:5px;background:linear-gradient(90deg,var(--tx-accent) var(--fill),var(--tx-subtle) var(--fill));border-radius:999px}
+.members-timeline-avatars{display:flex;min-height:24px;padding-left:5px}
+.members-timeline-avatars .member-avatar{width:23px;height:23px;margin-left:-5px;font-size:9px;border:1px solid var(--tx-line)}
+.members-payment-methods>div,.members-preview-facts>section{padding:8px;border:1px solid var(--tx-line);border-radius:12px;background:var(--tx-subtle);overflow-wrap:anywhere}
+.members-payment-methods>div:first-child{background:var(--tx-accent-tint);border-color:var(--tx-featured-line)}
+.member-hero-card>.secondary{background:#fff;color:#0d1117}
+.members-workspace .member-toolbar{padding:10px;background:var(--tx-panel);border:1px solid var(--tx-line);border-radius:16px}
+.members-workspace .member-toolbar label{font-size:11px}
+.members-workspace .member-toolbar input[type=date]{width:auto;min-height:42px}
+.members-workspace .member-toolbar select{min-width:0;max-width:145px}
+.members-filter-count{align-self:center;font-size:12px;white-space:nowrap}
+.members-filter-count b{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--tx-accent);color:var(--tx-accent-ink)}
+.members-roster{background:#fff;border-radius:26px;padding:10px;color:#17212b}
+.members-roster-tabs{display:flex;justify-content:center;margin-bottom:8px}
+.members-roster-tabs .member-filter-pills{padding:4px;background:#161b22;border-radius:999px}
+.members-roster-tabs button.secondary{background:transparent;color:#fff;border-color:transparent}
+.members-roster-tabs button[aria-pressed="true"]{background:var(--tx-accent);color:var(--tx-accent-ink)}
+.members-roster-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,45%);gap:8px;align-items:start}
+.members-roster #memberList{min-width:0;--tx-text:#17212b;--tx-muted:#4c5865;--tx-panel:#fff;--tx-raised:#fff;--tx-control:#f6f8fa;--tx-subtle:#edf1f4;--tx-hover:#dce6eb;--tx-line:#dbe3e7;--tx-card-line:#dbe3e7;--tx-accent-soft:#426500;--tx-accent-tint:#e9fbbd;--tx-focus:#426500;color-scheme:light}
+.members-roster #memberList .member-directory{border-radius:15px;box-shadow:none}
+.members-roster .member-directory>table{min-width:0}
+.members-roster .member-directory-row>*{padding:6px 8px}
+.members-roster .member-directory-row>*:nth-child(2){display:none}
+.members-roster .member-directory>table>thead th:nth-child(2){display:none}
+.members-roster .member-directory-row th{min-width:100px}
+.members-roster .member-directory-row .member-person{min-width:0}
+.members-roster .member-directory-row .member-directory-actions{flex-wrap:wrap}
+.members-roster [data-member-selected] .member-directory-row{background:#161b22;color:#fff}
+.members-roster [data-member-selected] .member-directory-row .sub{color:#c7d0db}
+.members-roster [data-member-selected] .member-directory-row .member-status{background:#fff;color:#0d1117}
+.member-select{padding:0;background:none;color:inherit;text-align:left;overflow-wrap:anywhere}
+.member-select:hover{text-decoration:underline}
+.members-preview{display:grid;gap:12px;background:linear-gradient(145deg,#161b22,#0d1117);color:#fff;padding:15px;border-radius:20px;min-width:0}
+.members-preview-header,.members-preview-footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.members-preview-header h2{margin:0;overflow-wrap:anywhere}
+.members-preview-header .member-avatar{width:48px;height:48px;border-radius:50%;color:#102000;background:var(--tx-accent);font-weight:800}
+.members-preview-header .badge{margin-left:auto;background:var(--tx-accent);color:#0d1117}
+.members-preview-footer{justify-content:space-between;border-top:1px solid var(--tx-line);padding-top:9px}
+.members-preview-footer strong{display:block;color:var(--tx-accent);font-size:19px}
+.members-preview-facts strong{font-size:13px}
+@media(max-width:780px){
+  .members-heroes,.members-roster-layout{grid-template-columns:minmax(0,1fr)}
+  .shell:has(.members-workspace) #nav{align-items:stretch;flex-direction:column}
+  .members-roster .member-directory-row>*:last-child,.members-roster .member-directory-row:has([aria-expanded="true"])>*:last-child{display:block}
+}
 </style></head><body>
 <div class="shell"><header>
   <div class="header-brand" translate="no">
@@ -1049,6 +1131,68 @@ const [m,trainers,plans,memberships]=await Promise.all([
 memberData={members:m,plans,memberships};
 const enrollmentPlans=plans;
 const today=localDay();const status=x=>!x.active?'Inactive':x.cancelled_on?'Cancelled':!x.ends_on?'No Plan':String(x.starts_on).slice(0,10)>today?'Upcoming':String(x.ends_on).slice(0,10)<today?'Expired':x.frozen?'Frozen':'Active';const active=m.filter(x=>status(x)==='Active').length,expired=m.filter(x=>status(x)==='Expired').length;const urgent=m.filter(x=>x.active&&!x.cancelled_on&&x.ends_on&&String(x.ends_on).slice(0,10)<=new Date(Date.now()+7*86400000).toISOString().slice(0,10));el.innerHTML='<div class="row" style="justify-content:space-between"><div><h1>'+safe(pageLabel(view))+'</h1><p>Manage members, memberships and renewals.</p></div>'+(canCreate?'<button id="addMember" class="primary" aria-expanded="false" aria-controls="enrollWrap">+ Add Member</button>':'')+'</div><div class="member-mini"><div class="card"><span class="sub">Total</span><strong>'+m.length+'</strong></div><div class="card"><span class="sub">Active</span><strong id="memberActiveTotal">'+active+'</strong></div><div class="card"><span class="sub">Expired</span><strong>'+expired+'</strong></div></div>'+(canCreate?'<div class="member-form-wrap" id="enrollWrap"><form id="memberForm" class="card form"><label>Member ID<input value="Automatically generated" disabled></label><label>Join Date<input name="joined_on" type="date" required></label><label>Full Name<input name="full_name" maxlength="150" required></label><label>Phone<input name="phone" type="tel" maxlength="40" required></label><label>Age<input name="age" type="number" min="1" max="120" required></label><label>Email<input name="email" type="email" required></label><label>Address<input name="residential_address" maxlength="500" required></label><label>Plan<select name="plan_id" required><option value="">Select plan</option>'+enrollmentPlans.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+' · '+safe(p.months)+' mo · '+safe(p.price)+' PKR</option>').join('')+'</select></label><label>Fee (PKR)<input name="amount" type="number" readonly required></label><label>Duration (months)<input name="membership_months" type="number" min="1" max="120" step="1" required placeholder="Enter months"></label><label>Trainer<select name="trainer_id"><option value="">Unassigned / General Training</option>'+trainers.map(t=>'<option value="'+safe(t.id)+'">'+safe(t.email)+'</option>').join('')+'</select></label><button class="primary" type="submit" >Enroll Member</button></form></div>':'')+'<div class="member-toolbar"><div class="member-search-field"><label for="memberSearch">Find a member</label><input id="memberSearch" type="search" autocomplete="off" placeholder="Name, phone, member number, or email"></div><select id="memberFilter" aria-label="Membership status"><option value="All">All statuses</option><option>Active</option><option>Expired</option><option>Inactive</option><option>Cancelled</option><option>Frozen</option><option>Upcoming</option><option>No Plan</option></select><button class="secondary" id="exportMembers">Export CSV</button></div><div id="memberList"></div>'+'<section class="card" id="memberAttention"><h2>Needs attention · '+urgent.length+'</h2>'+(urgent.length?urgent.map(x=>'<div class="item row" style="justify-content:space-between"><div><b>'+safe(x.full_name||x.email)+'</b><p>Membership ends '+safe(String(x.ends_on).slice(0,10))+'</p></div>'+(canCreate?'<button class="secondary" data-renew="'+safe(x.id)+'">Renew</button>':'')+'</div>').join(''):'<p>No memberships expiring within 7 days.</p>')+'</section>';const termDate=value=>value?String(value).slice(0,10):'—';
+const workspace=document.createElement('div');
+workspace.className='members-workspace';
+workspace.append(...el.childNodes);
+el.append(workspace);
+workspace.firstElementChild.classList.add('members-heading');
+workspace.firstElementChild.querySelector('p')?.remove();
+const heading=workspace.querySelector('.members-heading');
+const back=document.createElement('button');
+back.type='button';
+back.className='secondary members-back';
+back.setAttribute('aria-label','Back to overview');
+back.textContent='←';
+heading.querySelector('h1').before(back);
+back.onclick=()=>{view=me.role==='owner'?'Insight':'Alerts';void render()};
+const filtersButton=document.createElement('button');
+filtersButton.type='button';
+filtersButton.className='secondary members-filter-button';
+filtersButton.textContent='Filters';
+heading.querySelector('#addMember')?.before(filtersButton);
+filtersButton.onclick=()=>$('#memberSearch').focus();
+const overview=workspace.querySelector('.member-mini');
+const finance=me.role==='owner'?'<section class="member-hero-card" id="membersRevenue"><h2>Monthly revenue</h2><p class="sub">Loading collections…</p></section>':'';
+const dateAt=offset=>{
+  const date=new Date(today+'T12:00:00Z');
+  date.setUTCDate(date.getUTCDate()+offset);
+  return date.toISOString().slice(0,10);
+};
+const eligible=m.filter(member=>member.active&&!member.cancelled_on&&member.ends_on);
+const endingWithin=days=>eligible.filter(member=>member.ends_on>=today&&member.ends_on<=dateAt(days)).length;
+const months=Array.from({length:4},(_,offset)=>{
+  const date=new Date(today.slice(0,7)+'-01T12:00:00Z');
+  date.setUTCMonth(date.getUTCMonth()+offset);
+  const prefix=date.toISOString().slice(0,7);
+  return {label:new Intl.DateTimeFormat(undefined,{month:'short',timeZone:'UTC'}).format(date),
+    members:eligible.filter(member=>member.ends_on>=today&&member.ends_on.startsWith(prefix))};
+});
+const maxExpiring=Math.max(1,...months.map(month=>month.members.length));
+const average=m.length?m.reduce((sum,member)=>sum+Number(member.attended||0),0)*7/(30*m.length):0;
+overview.className='members-heroes'+(finance?'':' members-heroes-single');
+overview.innerHTML=`<section class="member-hero-card">
+  <div class="members-hero-stats">
+    <div><span>Expiring this week</span><strong>${endingWithin(7)}</strong></div>
+    <div><span>Expiring in 30 days</span><strong>${endingWithin(30)}</strong></div>
+    <div><span>Average weekly visits</span><strong>${average.toFixed(1)}</strong></div>
+  </div>
+  <div class="members-timeline" aria-label="Upcoming membership expiries by month">
+    ${months.map(({label,members})=>`<div><span>${safe(label)} · ${members.length}</span><i style="--fill:${100*members.length/maxExpiring}%"></i>
+      <div class="members-timeline-avatars">${members.slice(0,5).map(member=>`<span class="member-avatar" title="${safe(member.full_name||member.email)}">${safe(memberInitials(member.full_name||member.email))}</span>`).join('')}</div></div>`).join('')}
+  </div></section>${finance}`;
+if(finance)void api('/financial-report?'+new URLSearchParams({from:today.slice(0,7)+'-01',to:today})).then(report=>{
+  if(signal.aborted)return;
+  const panel=$('#membersRevenue');
+  const currency=m[0]?.currency||me.currency||'PKR';
+  const methods=[['cash','Cash'],['bank_transfer','Bank transfer'],['digital','Digital payments']];
+  const collected=report.entries.filter(row=>row.type==='Payment');
+  panel.innerHTML=`<h2>Monthly revenue</h2><strong class="members-revenue-value">${safe(memberMoney({currency},report.revenue))}</strong>
+    <div class="members-payment-methods">${methods.map(([id,label])=>{
+      const total=collected.filter(row=>id==='digital'?!['cash','bank_transfer'].includes(row.category):row.category===id).reduce((sum,row)=>sum+Number(row.amount),0);
+      return `<div><span>${label}</span><strong>${safe(memberMoney({currency},total))}</strong></div>`;
+    }).join('')}</div><button class="secondary" type="button">Collect payment</button>`;
+  panel.querySelector('button').onclick=()=>{view='Fees';void render()};
+}).catch(()=>{if(!signal.aborted)$('#membersRevenue').querySelector('p').textContent='Monthly revenue is unavailable.'});
 const hasCurrentTerm=member=>member.membership_id&&!member.cancelled_on&&termDate(member.ends_on)>=today;
 const expandedMembers=new Set();
 const memberCard=member=>{
@@ -1075,7 +1219,7 @@ const memberCard=member=>{
     <tr class="member-directory-row">
       <th scope="row"><div class="member-person">
         <span class="member-avatar" aria-hidden="true">${safe(memberInitials(name))}</span>
-        <div><strong>${safe(name)}</strong><span class="sub">#${safe(member.membership_no||'—')}</span></div>
+        <div><button type="button" class="member-select" data-member-action="select">${safe(name)}</button><span class="sub">#${safe(member.membership_no||'—')}</span></div>
       </div></th>
       <td><span class="member-plan-tag">${safe(member.plan||'—')}</span></td>
       <td>${canToggleFreeze?`<button type="button" class="${statusClass}" data-member-action="freeze"
@@ -1112,11 +1256,39 @@ const memberDetail=document.createElement('section');
 memberDetail.id='memberDetail';
 memberDetail.setAttribute('aria-label','Manage member');
 let selectedMemberId;
-const matchesMemberStatus=(member,filter)=>filter==='All'||status(member)===filter||(filter==='Inactive'&&status(member)==='Frozen');
+let previewMemberId=reminderTarget?.member_id;
+function renderMemberPreview(member){
+  previewMemberId=member?.id;
+  memberList.querySelectorAll('[data-card-member]').forEach(row=>{
+    const selected=row.dataset.cardMember===previewMemberId;
+    row.toggleAttribute('data-member-selected',selected);
+    row.querySelector('.member-select').setAttribute('aria-pressed',String(selected));
+  });
+  if(!member){preview.innerHTML='<p>Select a member to see their profile.</p>';return}
+  const name=member.full_name||member.email;
+  preview.innerHTML=`<div class="members-preview-header">
+    <span class="member-avatar" aria-hidden="true">${safe(memberInitials(name))}</span>
+    <div><span class="sub">Member profile #${safe(member.membership_no||'—')}</span><h2>${safe(name)}</h2></div>
+    <span class="badge">${safe(status(member))}</span>
+  </div>
+  <div class="members-preview-facts">
+    <section><span>Membership</span><strong>${safe(member.plan||'No plan')}</strong></section>
+    <section><span>Trainer</span><strong>${safe(member.trainer_email||'Unassigned')}</strong></section>
+    <section><span>Expiry date</span><strong>${safe(termDate(member.ends_on))}</strong></section>
+  </div>
+  <div class="members-preview-footer"><div><span>Balance due</span><strong data-preview-balance>${safe(memberMoney(member,member.balance_due))}</strong></div>
+    <div class="row"><button type="button" class="secondary" data-preview-action="profile">Edit profile</button>
+    <button type="button" class="secondary" data-preview-action="payment">Payments</button>
+    <button type="button" class="primary" data-preview-action="renew">Renew now</button></div></div>`;
+}
+const matchesMemberStatus=(member,filter)=>filter==='Pending'?Number(member.balance_due)>0:filter==='All'||status(member)===filter||(filter==='Inactive'&&status(member)==='Frozen');
 const list=()=>{
   const q=$('#memberSearch').value.toLowerCase().trim(),filter=$('#memberFilter').value;
   const plan=$('#memberPlanFilter').value;
-  const shown=m.filter(x=>matchesMemberStatus(x,filter)&&(!plan||plan===x.plan)&&matchesMemberQuery(x,q));
+  const trainer=trainerFilter.value,from=expiryFrom.value,through=expiryThrough.value;
+  const shown=m.filter(x=>matchesMemberStatus(x,filter)&&(!plan||plan===x.plan)&&(!trainer||trainer===x.trainer_id)&&
+    (!from||x.ends_on&&x.ends_on>=from)&&(!through||x.ends_on&&x.ends_on<=through)&&matchesMemberQuery(x,q));
+  filterCount.textContent=[q,filter!=='All',plan,trainer,from,through].filter(Boolean).length;
   memberList.innerHTML=shown.length?`<div class="card member-directory" role="region" aria-label="Member directory" tabindex="0">
     <table><thead><tr><th scope="col">Member</th><th scope="col">Plan</th><th scope="col">Status</th>
       <th scope="col">Expiry date</th><th scope="col">Balance</th><th scope="col">Actions</th></tr></thead>${shown.map(memberCard).join('')}</table>
@@ -1127,21 +1299,42 @@ const list=()=>{
     if(selected)selected.querySelector('.member-card-body').append(memberDetail);
     else{selectedMemberId=null;memberDetail.replaceChildren()}
   }
-  $('#memberActiveTotal').textContent=m.filter(member=>status(member)==='Active').length;
+  renderMemberPreview(shown.find(member=>member.id===previewMemberId)||shown[0]);
 };
 const memberList=$('#memberList');
+const roster=document.createElement('section');
+roster.className='members-roster';
+roster.setAttribute('aria-label','Members and profile');
+roster.innerHTML='<div class="members-roster-tabs"></div><div class="members-roster-layout"><aside class="members-preview" aria-label="Selected member"></aside></div>';
+memberList.before(roster);
+const preview=roster.querySelector('.members-preview');
+preview.before(memberList);
+preview.onclick=event=>{
+  const action=event.target.closest('[data-preview-action]')?.dataset.previewAction;
+  if(!action||!previewMemberId)return;
+  const card=memberList.querySelector('[data-card-member="'+CSS.escape(previewMemberId)+'"]');
+  if(action==='renew'){window.openRenewalFor(previewMemberId);return}
+  if(action==='profile'&&card.querySelector('[data-member-action="toggle"]').getAttribute('aria-expanded')==='false')
+    card.querySelector('[data-member-action="toggle"]').click();
+  card.querySelector('[data-member-action="'+action+'"]')?.click();
+};
 const memberFilters=document.createElement('div');
 memberFilters.className='member-filter-pills';
 memberFilters.setAttribute('role','group');
 memberFilters.setAttribute('aria-label','Quick membership filters');
-memberFilters.innerHTML=[['All','All members'],['Active','Active'],['Expired','Expired']].map(([id,label])=>
+memberFilters.innerHTML=[['All','All members'],['Pending','Pending '+m.filter(member=>Number(member.balance_due)>0).length],['Expired','Expired '+m.filter(member=>status(member)==='Expired').length]].map(([id,label])=>
   `<button class="secondary" type="button" data-member-filter="${id}">${label}</button>`).join('');
 const planFilter=document.createElement('select');
 planFilter.id='memberPlanFilter';
 planFilter.setAttribute('aria-label','Filter by plan');
 planFilter.innerHTML='<option value="">All plans</option>'+[...new Set(m.map(member=>member.plan).filter(Boolean))].sort().map(plan=>option(plan,plan)).join('');
 const toolbar=el.querySelector('.member-toolbar');
-toolbar.prepend(memberFilters);
+roster.querySelector('.members-roster-tabs').append(memberFilters);
+$('#memberFilter').insertAdjacentHTML('beforeend','<option value="Pending">Pending payment</option>');
+toolbar.insertAdjacentHTML('afterbegin','<span class="members-filter-count">Active filters <b id="memberFilterCount">0</b></span><select id="memberTrainerFilter" aria-label="Filter by trainer"><option value="">All trainers</option>'+
+  trainers.map(trainer=>option(trainer.id,trainer.email)).join('')+'</select><label>Expiry from<input type="date" id="memberExpiryFrom"></label><label>Expiry through<input type="date" id="memberExpiryThrough"></label>');
+const trainerFilter=$('#memberTrainerFilter'),expiryFrom=$('#memberExpiryFrom'),expiryThrough=$('#memberExpiryThrough'),filterCount=$('#memberFilterCount');
+for(const control of [trainerFilter,expiryFrom,expiryThrough])control.onchange=list;
 toolbar.insertBefore(planFilter,$('#memberFilter'));
 planFilter.onchange=list;
 memberFilters.onclick=event=>{
@@ -1155,7 +1348,12 @@ memberList.addEventListener('click',async event=>{
   if(!button)return;
   const card=button.closest('[data-card-member]');
   const member=m.find(item=>item.id===card.dataset.cardMember);
+  if(previewMemberId!==member.id)renderMemberPreview(member);
   switch(button.dataset.memberAction){
+    case 'select':
+      renderMemberPreview(member);
+      if(matchMedia('(max-width: 780px)').matches)preview.scrollIntoView({block:'nearest'});
+      return;
     case 'toggle': {
       const expanded=!expandedMembers.has(member.id);
       if(expanded)expandedMembers.add(member.id);
@@ -1988,6 +2186,8 @@ async function renderMemberPayments(panel,member,api,signal,{savedReceipts=[]}={
   const summary=panel.closest('[data-card-member]').querySelector('[data-member-balance]');
   member.balance_due=balance;
   summary.textContent=amount(balance);
+  const selectedBalance=panel.closest('.members-roster')?.querySelector('[data-preview-balance]');
+  if(selectedBalance&&panel.closest('[data-member-selected]'))selectedBalance.textContent=amount(balance);
   summary.parentElement.toggleAttribute('data-balance-due',balance>0);
   const phone=member.whatsapp_phone;
   const whatsApp=text=>/^\+[1-9]\d{7,14}$/.test(phone||'')?`<a class="member-contact" target="_blank" rel="noopener" href="https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(text)}">Review in WhatsApp</a>`:'';
