@@ -224,3 +224,22 @@ button, input, select, textarea, optgroup, option {
   outline: 2px solid var(--tx-focus);
   outline-offset: 3px;
 }
+
+/* Static highlights across glass surfaces. */
+:root {
+  --glass-edge: #ffffffc9;
+  --glass-sheen: #ffffffe0;
+  --glass-surface: color-mix(in srgb,var(--tx-panel) 82%,transparent);
+  --glass-shadow: #25283b1c;
+}
+:root[data-theme="dark"] {
+  --glass-edge: #ffffff25;
+  --glass-sheen: #ffffff0d;
+  --glass-surface: color-mix(in srgb,var(--tx-panel) 88%,transparent);
+  --glass-shadow: #02050b48;
+}
+.glass-surface {
+  background: linear-gradient(145deg,var(--glass-sheen),transparent 52%),var(--glass-surface);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-edge),0 8px 24px var(--glass-shadow);
+}

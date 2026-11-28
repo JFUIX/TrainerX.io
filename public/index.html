@@ -741,6 +741,45 @@ button.secondary{border:1px solid var(--tx-line)}
   .members-heroes,.members-roster-layout{grid-template-columns:minmax(0,1fr)}
   .members-roster .member-directory-row>*:last-child,.members-roster .member-directory-row:has([aria-expanded="true"])>*:last-child{display:block}
 }
+
+/* Highlights suggest curved glass without blurring the scrolling workspace. */
+.shell:has(#workspace:not(.hidden)){
+  background:radial-gradient(ellipse at 10% 0%,var(--glass-sheen),transparent 58%),var(--tx-frame);
+  border-color:var(--glass-edge);
+  box-shadow:inset 0 1px 0 var(--glass-edge),0 16px 36px var(--glass-shadow);
+}
+.shell :is(.card,.member-hero-card):not(.analytics-total:first-child,.insight-featured,.member-directory){
+  background:linear-gradient(145deg,var(--glass-sheen),transparent 56%),var(--glass-surface);
+  border-color:var(--glass-edge);
+  box-shadow:inset 0 1px 0 var(--glass-edge),0 6px 18px var(--glass-shadow);
+}
+.shell .members-roster{
+  background:linear-gradient(155deg,#fff 18%,#f0f4f8);
+  border:1px solid #fff;
+  box-shadow:inset 0 1px 0 #fff,0 8px 22px var(--glass-shadow);
+}
+.members-preview{background:linear-gradient(145deg,#242f3b,#0d1117 76%);border:1px solid #ffffff25;box-shadow:inset 0 1px 0 #ffffff20}
+#workspace #nav{
+  background:linear-gradient(150deg,#fff,#f0f5f9),#fff;
+  border-color:#fff;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #c3cfda78,0 8px 22px var(--glass-shadow);
+}
+#workspace #nav .nav-link.active,.shell button.primary,.auth-welcome{
+  background-image:linear-gradient(150deg,#ffffff4a,transparent 64%);
+  box-shadow:inset 0 1px 0 #ffffff85,0 3px 12px var(--tx-accent-halo);
+}
+.shell button.primary:hover{background-color:var(--tx-accent-hover);background-image:linear-gradient(150deg,#ffffff4a,transparent 64%)}
+#sidebarPanel,.reminder-toast,.workspace-search-results{
+  background:linear-gradient(145deg,var(--glass-sheen),transparent 55%),var(--tx-raised);
+  border-color:var(--glass-edge);
+  box-shadow:inset 0 1px 0 var(--glass-edge),0 10px 30px var(--glass-shadow);
+}
+@supports(backdrop-filter:blur(8px)){
+  #sidebarPanel,.reminder-toast,.workspace-search-results{
+    background-color:color-mix(in srgb,var(--tx-raised) 92%,transparent);
+    backdrop-filter:blur(8px);
+  }
+}
 </style></head><body>
 <div class="shell"><header>
   <div class="header-brand" translate="no">
