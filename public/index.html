@@ -764,6 +764,50 @@ button.secondary{border:1px solid var(--tx-line)}
   .shell>header{min-height:48px}
   .header-wordmark{font-size:21px}
 }
+
+/* Workspace layout and controls */
+.shell:has(#workspace:not(.hidden)){
+  width:100%;max-width:1680px;margin:0 auto;padding:0 clamp(12px,2.5vw,36px) var(--tx-space-6);
+}
+.shell:has(#workspace:not(.hidden))>header{min-height:68px;padding:var(--tx-space-3) 0}
+#workspace.grid{margin-top:var(--tx-space-6);gap:var(--tx-space-6)}
+#workspace #nav{border:0;padding:var(--tx-space-2);min-height:0}
+#workspace #nav .nav-link{font-weight:650}
+#workspace #nav .nav-link.active{background:color-mix(in srgb,var(--tx-accent) 28%,var(--tx-sidebar));color:var(--tx-sidebar-ink);border-left:3px solid var(--tx-accent);padding-left:7px}
+#workspace #nav .sidebar-tools{margin-top:var(--tx-space-3)}
+#content h1{font-size:clamp(30px,3.1vw,42px);font-weight:750}
+#content .insight-header{grid-area:lead;align-self:center}
+.insight .insight-lead{display:contents}
+.insight .dashboard-clock{align-self:center;gap:2px}
+.insight .dashboard-clock-time{font-weight:600;letter-spacing:-.015em}
+.insight-shortcuts{grid-area:shortcuts;align-items:center;gap:var(--tx-space-2);padding:var(--tx-space-2) 0 var(--tx-space-3);border-bottom:1px solid var(--tx-line)}
+.insight-shortcuts .workspace-search{width:min(280px,100%);margin-right:auto}
+.insight-shortcuts .workspace-search input{background:var(--tx-panel)}
+.insight .insight-summary .insight-stat.card{padding:var(--tx-space-4);gap:var(--tx-space-2)}
+.insight .insight-summary .insight-stat strong{font-size:clamp(23px,2.5vw,34px);letter-spacing:-.04em}
+.insight-summary .insight-stat-label{min-height:27px}
+.insight-stat-icon{border:1px solid var(--tx-line);background:var(--tx-control)}
+#content .insight-summary .insight-stat-link{border-color:var(--tx-line);padding-top:7px}
+.analytics-totals .analytics-total{min-height:86px}
+.analytics .analytics-controls{column-gap:var(--tx-space-2)}
+.member-directory-row:hover{background:var(--tx-hover)}
+.members-roster #memberList .member-directory{border-color:#ccd6df}
+.members-roster .member-directory>table>thead th{color:#52606d}
+.members-roster-tabs .member-filter-pills{background:#e2e9ee}
+.members-roster-tabs button.secondary{color:#243646}
+.members-roster-tabs button[aria-pressed="true"]{color:var(--tx-accent-ink)}
+@media(min-width:980px){
+  .insight{grid-template-areas:"lead clock" "shortcuts shortcuts" "summary summary" "primary attendance"}
+}
+@media(max-width:979px){
+  .insight{grid-template-areas:"lead clock" "shortcuts shortcuts" "summary summary" "panels panels" "attendance attendance" "content content"}
+}
+@media(max-width:720px){
+  .shell:has(#workspace:not(.hidden))>header{min-height:52px}
+  #workspace.grid{margin-top:var(--tx-space-2)}
+  .insight-shortcuts .workspace-search{width:100%;margin-right:0}
+  .insight .insight-summary .insight-stat.card{padding:var(--tx-space-3)}
+}
 </style></head><body>
 <div class="shell"><header>
   <div class="header-brand" translate="no">
