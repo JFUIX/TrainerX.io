@@ -524,7 +524,7 @@ button.secondary{border:1px solid var(--tx-line)}
 /* Dashboard workspace */
 .insight{grid-template-areas:"lead clock" "summary summary" "worklist worklist" "attendance attendance" "panels panels" "content content"}
 .insight .card{border-radius:18px}
-.insight #frontDeskDues{grid-area:worklist;min-width:0}
+.insight #frontDeskDues{min-width:0}
 .insight #frontDeskDues .dues-worklist{margin:0}
 .insight .dashboard-revenue .trend-chart{--plot-height:164px}
 @media(max-width:720px){
@@ -611,6 +611,85 @@ button.secondary{border:1px solid var(--tx-line)}
 .header-notifications svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .header-notifications .sidebar-count{position:absolute;top:-5px;right:-5px;min-width:16px;padding:1px 3px;font-size:9px}
 @media(max-width:520px){.header-avatar{display:none}}
+
+/* Reference layout: labeled navigation, four dashboard metrics, and a compact member roster. */
+.member-filter-pills{display:flex;flex-wrap:wrap;gap:6px}
+.member-filter-pills [aria-pressed="true"]{background:var(--tx-accent);color:var(--tx-accent-ink);border-color:var(--tx-accent)}
+#memberList .member-directory{padding:0;margin:0;overflow:auto}
+.member-directory>table{border-collapse:collapse;width:100%;min-width:650px;text-align:left}
+.member-directory>table>thead th,.member-directory-row>*,.member-directory-detail>td{padding:8px 12px;border-bottom:1px solid var(--tx-line);white-space:nowrap}
+.member-directory>table>thead{background:var(--tx-subtle);color:var(--tx-text);font-size:12px}
+.member-directory-row .member-person{display:flex;align-items:center;gap:8px;min-width:140px;white-space:normal}
+.member-directory-row .member-person strong{overflow-wrap:anywhere}
+.member-directory-row .member-person .sub{display:block}
+.member-directory-row .member-avatar,.check-in-member .member-avatar,.member-profile-header .member-avatar{border-radius:50%;background:var(--tx-accent-tint);color:var(--tx-accent-soft)}
+.member-directory-actions{display:flex;gap:5px}
+.member-directory-actions button,.member-directory .member-status{font-size:11px}
+.member-directory .member-status{display:inline-block}
+.member-directory .member-status:not(.expired):not(.inactive){background:var(--tx-accent);color:var(--tx-accent-ink)}
+.member-directory-detail:has(.member-card-body[hidden]){display:none}
+.member-directory-detail>td{white-space:normal;background:var(--tx-control)}
+.member-profile-header,.check-in-member{display:flex;align-items:center;gap:8px}
+.member-profile-header{justify-content:space-between;flex-wrap:wrap}
+.member-profile-header h3{margin:0}
+.member-profile-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.member-profile-metrics section{display:grid;gap:4px;padding:10px;background:var(--tx-panel);border:1px solid var(--tx-line);border-radius:13px}
+.member-profile-metrics section:first-child{border-color:var(--tx-featured-line)}
+.member-profile-metrics strong{font-size:19px}
+.member-profile-metrics small,.member-profile-metrics span{color:var(--tx-muted)}
+.dashboard-check-in-history .check-in-member{color:var(--tx-text)}
+.check-in-member .member-avatar{width:25px;height:25px;font-size:10px}
+.dashboard-check-in-history time{align-self:center}
+.insight .dashboard-attendance-rail{background:var(--tx-panel)}
+.insight .insight-summary .insight-stat.card{background:var(--tx-panel)}
+.insight-summary .insight-stat:nth-child(2) .insight-stat-icon{background:var(--tx-accent-tint);color:var(--tx-accent-soft)}
+@media(min-width:721px){
+  .grid:has(.insight){grid-template-columns:172px minmax(0,1fr)}
+  .grid:has(.insight) #nav .nav-link{justify-content:flex-start;padding-inline:10px}
+  .grid:has(.insight) #nav .nav-label{position:static;width:auto;height:auto;overflow:visible;clip-path:none}
+  .grid:has(.insight) #nav .sidebar-count{position:static;margin-left:auto}
+}
+@media(min-width:980px){
+  .insight{grid-template-columns:minmax(0,1fr) minmax(230px,31%);grid-template-areas:"lead clock" "summary summary" "primary attendance"}
+  .insight-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .insight-summary .insight-stat.card{min-height:0}
+}
+@media(max-width:979px){
+  .insight{grid-template-areas:"lead clock" "summary summary" "panels panels" "attendance attendance" "content content"}
+  .insight-main{display:grid;grid-area:panels;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+  .insight-main > *{grid-area:auto}
+  .insight-attendance-stack{grid-template-columns:minmax(0,1fr);grid-template-areas:"today"}
+}
+@media(max-width:720px){
+  .insight{grid-template-areas:"lead clock" "shortcuts shortcuts" "summary summary" "panels panels" "attendance attendance" "content content"}
+}
+@media(max-width:720px){
+  .member-directory>table,.member-directory>table>tbody,.member-directory-row>*,.member-directory-detail>td{display:block;min-width:0}
+  .member-directory>table>thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .member-directory-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 12px;gap:6px 10px;border-bottom:1px solid var(--tx-line)}
+  .member-directory-row th,.member-directory-row td{padding:0;border:0}
+  .member-directory-row th,.member-directory-row td:last-child{grid-column:1/-1}
+  .member-directory-row td:nth-child(4)::before{content:'Expiry · ';color:var(--tx-muted)}
+  .member-directory-row td:nth-child(5)::before{content:'Balance · ';color:var(--tx-muted)}
+  .member-directory-row td{white-space:normal;overflow-wrap:anywhere}
+  .member-directory-detail{display:block}
+  .member-directory-detail>td{padding:10px}
+}
+
+.auth-workspace{max-width:900px;margin:clamp(16px,4vh,38px) auto 12px}
+.auth-workspace:has(.auth-welcome:not(.hidden)):has(#login:not(.hidden)){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.auth-workspace #login{width:100%;margin:0 auto}
+.auth-welcome{position:relative;isolation:isolate;display:grid;align-content:center;justify-items:start;overflow:hidden;min-height:270px;padding:24px;border-radius:24px;background:linear-gradient(145deg,#ffab52,#f58d2c 80%);color:#21170f}
+.auth-welcome h2,.auth-welcome button{position:relative;z-index:1}
+.auth-welcome h2{max-width:61%;font-size:clamp(25px,3vw,38px);line-height:1.06;margin:0 0 16px;font-weight:800;color:#21170f}
+.auth-welcome img{position:absolute;bottom:0;right:-2%;width:54%;max-height:95%;object-fit:contain;object-position:right bottom}
+.auth-welcome button{background:#1b1d22;color:#fff}
+.auth-workspace:has(#login.hidden) .auth-welcome{display:none}
+@media(max-width:650px){
+  .auth-workspace:has(.auth-welcome:not(.hidden)):has(#login:not(.hidden)){grid-template-columns:minmax(0,1fr);max-width:440px}
+  .auth-welcome{min-height:170px;padding:15px}
+  .auth-welcome img{width:48%}
+}
 </style></head><body>
 <div class="shell"><header>
   <div class="header-brand" translate="no">
@@ -620,7 +699,14 @@ button.secondary{border:1px solid var(--tx-line)}
       <span class="header-brand-subtitle">Gym Management Suite</span>
     </div>
   </div><div class="row"><button id="headerNotifications" type="button" class="secondary header-notifications hidden" aria-haspopup="dialog" aria-label="Notifications"></button><span class="header-avatar hidden" id="headerAvatar" aria-hidden="true"></span><span id="identity" class="sub"></span><button id="logout" class="secondary hidden">Log out</button></div></header>
-<section id="setup" class="card hidden" style="max-width:500px;margin:16px auto"><h1>Set up TrainerX</h1><p>Create the first platform administrator. Enter the BOOTSTRAP_TOKEN from your Railway service variables, along with your administrator credentials.</p><form id="setupForm" class="form"><label>Admin email<input name="email" type="email" required autocomplete="email"></label><label>Admin password (12+ characters)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><label>Setup token<input name="token" type="password" required autocomplete="off"></label><button class="primary" type="submit">Create administrator</button></form><p id="setupNotice" role="status"></p></section><section id="login" class="card"><div class="sub" style="letter-spacing:.08em;color:var(--tx-accent)">TRAINERX ACCESS PORTAL</div><h1 id="portalTitle">Welcome to TrainerX.</h1><p id="portalDescription">Sign in to access your gym management dashboard.</p><form id="loginForm" class="form"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary" type="submit">Sign in</button><p id="loginNotice" role="status" style="grid-column:1/-1"></p></form><div style="margin-top:24px;display:flex;flex-direction:column;align-items:flex-start;gap:12px"><a id="adminAccess" href="/admin" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Super Admin access</a><a id="backToGym" href="/gym" class="hidden" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Back to gym owner sign in</a><button id="recoverToggle" type="button" style="font-size:12px;font-weight:400;background:transparent;color:var(--tx-muted);padding:0;text-decoration:underline;text-underline-offset:3px" class="hidden">Forgot Super Admin password?</button></div><form id="recoverForm" class="form hidden" style="margin-top:18px"><label>Super Admin email<input name="email" type="email" required></label><label>New password (12+ characters)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><label>Railway BOOTSTRAP_TOKEN<input name="token" type="password" required autocomplete="off"></label><button class="primary" type="submit">Reset Super Admin password</button></form><p id="recoverNotice" role="status"></p></section>
+<section id="setup" class="card hidden" style="max-width:500px;margin:16px auto"><h1>Set up TrainerX</h1><p>Create the first platform administrator. Enter the BOOTSTRAP_TOKEN from your Railway service variables, along with your administrator credentials.</p><form id="setupForm" class="form"><label>Admin email<input name="email" type="email" required autocomplete="email"></label><label>Admin password (12+ characters)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><label>Setup token<input name="token" type="password" required autocomplete="off"></label><button class="primary" type="submit">Create administrator</button></form><p id="setupNotice" role="status"></p></section><div class="auth-workspace">
+<section class="auth-welcome" id="authWelcome" aria-labelledby="authWelcomeTitle">
+  <h2 id="authWelcomeTitle">Welcome to your gym!</h2>
+  <button type="button" id="authGetStarted">Get Started</button>
+  <img src="/welcome-mascot.webp" alt="" width="360" height="420">
+</section>
+<section id="login" class="card"><div class="sub" style="letter-spacing:.08em;color:var(--tx-accent)">TRAINERX ACCESS PORTAL</div><h1 id="portalTitle">Welcome to TrainerX.</h1><p id="portalDescription">Sign in to access your gym management dashboard.</p><form id="loginForm" class="form"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary" type="submit">Sign in</button><p id="loginNotice" role="status" style="grid-column:1/-1"></p></form><div style="margin-top:24px;display:flex;flex-direction:column;align-items:flex-start;gap:12px"><a id="adminAccess" href="/admin" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Super Admin access</a><a id="backToGym" href="/gym" class="hidden" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Back to gym owner sign in</a><button id="recoverToggle" type="button" style="font-size:12px;font-weight:400;background:transparent;color:var(--tx-muted);padding:0;text-decoration:underline;text-underline-offset:3px" class="hidden">Forgot Super Admin password?</button></div><form id="recoverForm" class="form hidden" style="margin-top:18px"><label>Super Admin email<input name="email" type="email" required></label><label>New password (12+ characters)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><label>Railway BOOTSTRAP_TOKEN<input name="token" type="password" required autocomplete="off"></label><button class="primary" type="submit">Reset Super Admin password</button></form><p id="recoverNotice" role="status"></p></section>
+</div>
 <footer id="loginFooter" style="text-align:center;margin:14px auto 8px;font-size:12px;color:var(--tx-muted);line-height:1.9"><div>Designed &amp; Developed by <strong style="color:var(--tx-accent-soft);font-weight:600">JFUIX</strong></div><div>© 2026 ARTIOSIS – Digital Solutions. All rights reserved.</div></footer>
 <div id="workspace" class="grid hidden"><a class="skip-link" href="#mainContent">Skip to content</a><nav id="nav" aria-label="Main navigation"></nav>
 <aside class="reminder-toast hidden" id="reminderToast" aria-label="Sign-in reminders">
@@ -642,6 +728,8 @@ button.secondary{border:1px solid var(--tx-line)}
 let gateTimer=null,scannerStream=null;let token=sessionStorage.getItem('tx-token')||'',me=null,view='';
 const portal=location.pathname==='/admin'?'admin':'gym';
 const adminPortal=portal==='admin';
+document.querySelector('#authWelcome').classList.toggle('hidden',adminPortal);
+document.querySelector('#authGetStarted').onclick=()=>document.querySelector('#loginForm [name=email]').focus();
 document.querySelector('#portalTitle').textContent=adminPortal?'Super Admin sign in':'Welcome to TrainerX.';
 document.querySelector('#portalDescription').textContent=adminPortal?'Platform administrator access':'Sign in to access your gym management dashboard.';
 document.querySelector('#adminAccess').classList.toggle('hidden',adminPortal);
@@ -892,8 +980,6 @@ if(view==='Insight'){
     const worklist=el.querySelector('#frontDeskDues');
     if(alerts){
       renderDuesWorklist(worklist,alerts,{dashboard:true});
-      const overdue=alerts.filter(alert=>alert.kind==='overdue');
-      el.querySelector('[data-overdue-total]').textContent=memberMoney({currency:report.currency},overdue.reduce((sum,alert)=>sum+Number(alert.amount),0));
       el.querySelector('[data-expiry-total]').textContent=alerts.filter(alert=>alert.kind==='expiry').length;
     }
     else worklist.textContent='Unable to load the dues worklist.';
@@ -988,28 +1074,26 @@ const memberCard=member=>{
     ['Membership ends',member.cancelled_on?'Cancelled '+termDate(member.cancelled_on):termDate(member.ends_on)],
     ['Address',member.residential_address]
   ];
-  return `<article class="card member-card" data-card-member="${safe(member.id)}">
-    <div class="member-card-head">
-      <div class="member-person">
-        <span class="member-avatar" aria-hidden="true">${safe(name.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('').toUpperCase())}</span>
-        <div><h2>${safe(name)}</h2><p>Membership #${safe(member.membership_no||'—')}</p>
-          <span class="member-plan-tag">${safe(member.plan)}</span>
-          <p class="member-card-joined">Joined ${safe(termDate(member.joined_on))}</p></div>
-      </div>
-      <div class="member-card-state">
-        ${canToggleFreeze?`<button type="button" class="${statusClass}" data-member-action="freeze"
+  return `<tbody data-card-member="${safe(member.id)}">
+    <tr class="member-directory-row">
+      <th scope="row"><div class="member-person">
+        <span class="member-avatar" aria-hidden="true">${safe(memberInitials(name))}</span>
+        <div><strong>${safe(name)}</strong><span class="sub">#${safe(member.membership_no||'—')}</span></div>
+      </div></th>
+      <td><span class="member-plan-tag">${safe(member.plan||'—')}</span></td>
+      <td>${canToggleFreeze?`<button type="button" class="${statusClass}" data-member-action="freeze"
           aria-label="${safe((frozen?'Inactive. Unfreeze ':'Active. Freeze ')+name)}"
           title="${frozen?'Unfreeze member':'Freeze member'}">${frozen?'Inactive':'Active'}</button>`:
-          `<span class="${statusClass}">${safe(state)}</span>`}
-        ${canToggleFreeze?`<button type="button" class="secondary member-card-freeze" data-member-action="freeze"
-          ${expanded?'':'hidden'} title="${frozen?'Resume check-in access':'Pause check-ins through the end of the current membership'}">${frozen?'Unfreeze':'Freeze'}</button>`:''}
+          `<span class="${statusClass}">${safe(state)}</span>`}</td>
+      <td>${safe(termDate(member.ends_on))}</td>
+      <td><strong data-member-balance>${safe(memberMoney(member,member.balance_due))}</strong></td>
+      <td><div class="member-directory-actions">
         <button type="button" class="secondary" data-member-action="payment">Payments</button>
-        <button type="button" class="secondary member-card-toggle" data-member-action="toggle"
+        <button type="button" class="secondary" data-member-action="toggle"
           aria-controls="${safe(bodyId)}" aria-expanded="${expanded}" aria-label="Details for ${safe(name)}">Details</button>
-      </div>
-    </div>
-    <div class="member-card-summary"><span>Ends <strong>${safe(termDate(member.ends_on))}</strong></span>
-      <span${Number(member.balance_due)>0?' data-balance-due':''}>Balance <strong data-member-balance>${safe(memberMoney(member,member.balance_due))}</strong></span></div>
+      </div></td>
+    </tr>
+    <tr class="member-directory-detail"><td colspan="6">
     <div class="member-card-body" id="${safe(bodyId)}" ${expanded?'':'hidden'}>
     <dl class="member-card-attendance" aria-label="Attendance for the last 30 calendar days">
       <div><dt>Days attended</dt><dd>${safe(member.attended)}</dd></div>
@@ -1024,7 +1108,8 @@ const memberCard=member=>{
     </div>
     ${canCreate?`<details class="member-card-records"><summary>Payments, balance &amp; reminders</summary><div data-member-records></div></details>`:''}
     </div>
-  </article>`;
+    </td></tr>
+  </tbody>`;
 };
 const memberDetail=document.createElement('section');
 memberDetail.id='memberDetail';
@@ -1033,8 +1118,13 @@ let selectedMemberId;
 const matchesMemberStatus=(member,filter)=>filter==='All'||status(member)===filter||(filter==='Inactive'&&status(member)==='Frozen');
 const list=()=>{
   const q=$('#memberSearch').value.toLowerCase().trim(),filter=$('#memberFilter').value;
-  const shown=m.filter(x=>matchesMemberStatus(x,filter)&&matchesMemberQuery(x,q));
-  memberList.innerHTML=rows(shown,memberCard);
+  const plan=$('#memberPlanFilter').value;
+  const shown=m.filter(x=>matchesMemberStatus(x,filter)&&(!plan||plan===x.plan)&&matchesMemberQuery(x,q));
+  memberList.innerHTML=shown.length?`<div class="card member-directory" role="region" aria-label="Member directory" tabindex="0">
+    <table><thead><tr><th scope="col">Member</th><th scope="col">Plan</th><th scope="col">Status</th>
+      <th scope="col">Expiry date</th><th scope="col">Balance</th><th scope="col">Actions</th></tr></thead>${shown.map(memberCard).join('')}</table>
+    </div>`:'<p>No members match your filters.</p>';
+  memberFilters.querySelectorAll('[data-member-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.memberFilter===filter)));
   if(selectedMemberId){
     const selected=memberList.querySelector('[data-card-member="'+CSS.escape(selectedMemberId)+'"]');
     if(selected)selected.querySelector('.member-card-body').append(memberDetail);
@@ -1043,6 +1133,26 @@ const list=()=>{
   $('#memberActiveTotal').textContent=m.filter(member=>status(member)==='Active').length;
 };
 const memberList=$('#memberList');
+const memberFilters=document.createElement('div');
+memberFilters.className='member-filter-pills';
+memberFilters.setAttribute('role','group');
+memberFilters.setAttribute('aria-label','Quick membership filters');
+memberFilters.innerHTML=[['All','All members'],['Active','Active'],['Expired','Expired']].map(([id,label])=>
+  `<button class="secondary" type="button" data-member-filter="${id}">${label}</button>`).join('');
+const planFilter=document.createElement('select');
+planFilter.id='memberPlanFilter';
+planFilter.setAttribute('aria-label','Filter by plan');
+planFilter.innerHTML='<option value="">All plans</option>'+[...new Set(m.map(member=>member.plan).filter(Boolean))].sort().map(plan=>option(plan,plan)).join('');
+const toolbar=el.querySelector('.member-toolbar');
+toolbar.prepend(memberFilters);
+toolbar.insertBefore(planFilter,$('#memberFilter'));
+planFilter.onchange=list;
+memberFilters.onclick=event=>{
+  const button=event.target.closest('[data-member-filter]');
+  if(!button)return;
+  $('#memberFilter').value=button.dataset.memberFilter;
+  list();
+};
 memberList.addEventListener('click',async event=>{
   const button=event.target.closest('[data-member-action]');
   if(!button)return;
@@ -1117,7 +1227,21 @@ const d=memberDetail;
 selectedMemberId=x.id;
 trigger.closest('.member-card-body').append(d);
 const tabs=['Details','Memberships','Attendance','Notes',...(canCreate?['Access & reminders']:[])];
-d.innerHTML='<div class="member-profile-actions">'+memberContactLink(x)+'<button class="secondary" id="closeMember">Close</button></div><div class="member-tabs">'+tabs.map(t=>'<button data-tab="'+t+'">'+t+'</button>').join('')+'</div><div id="memberTabContent"></div>';
+const attendedDays=new Set(h.attendance.map(entry=>entry.attended_on));
+const streakDate=new Date(today+'T12:00:00Z');
+if(!attendedDays.has(today))streakDate.setUTCDate(streakDate.getUTCDate()-1);
+let streak=0;
+while(attendedDays.has(streakDate.toISOString().slice(0,10))){
+  streak++;
+  streakDate.setUTCDate(streakDate.getUTCDate()-1);
+}
+d.innerHTML=`<div class="member-profile-header">
+  <div class="member-person"><span class="member-avatar" aria-hidden="true">${safe(memberInitials(x.full_name||x.email))}</span><div><h3>${safe(x.full_name||x.email)}</h3><span class="sub">Member #${safe(x.membership_no||'—')}</span></div></div>
+  <div class="member-profile-actions">${canCreate?'<button class="primary" type="button" id="profileRenew">Renew plan</button>':''}${memberContactLink(x)}<button class="secondary" id="closeMember">Close</button></div>
+  </div><div class="member-profile-metrics"><section><span>Membership</span><strong>${safe(x.plan||'No plan')}</strong><small>Ends ${safe(termDate(x.ends_on))}</small></section>
+  <section><span>Attendance streak</span><strong>${streak}${streak===60?'+':''} ${streak===1?'day':'days'}</strong><small>Consecutive check-in days</small></section></div>
+  <div class="member-tabs">${tabs.map(t=>'<button data-tab="'+t+'">'+t+'</button>').join('')}</div><div id="memberTabContent"></div>`;
+if(canCreate)$('#profileRenew').onclick=()=>window.openRenewalFor(x.id);
 $('#closeMember').onclick=()=>{
   historyRequest++;
   selectedMemberId=null;
@@ -1509,18 +1633,24 @@ function renderInsight(el,report,insights,attendanceTrend){
       </div>
       <section class="insight-summary-region" aria-label="Key metrics">
         <div class="insight-summary">
-          ${stat('Collected today',report.revenue_today,{key:'today',target:'Financials',link:'View reports',icon:'Fees'})}
-          ${stat('Overdue fees','—',{target:'Alerts',link:'Review overdue fees',metric:'overdue-total',icon:'Alerts'})}
-          ${stat('Renewals due soon','—',{target:'Alerts',link:'Review expiring memberships',metric:'expiry-total',icon:'Plans'})}
+          ${stat('Active members',report.active,{target:'Members',link:'View members',icon:'Members'})}
           ${stat('Today’s check-ins',report.attendance,{target:'Attendance',link:'Open check-in',metric:'today-check-ins',icon:'Attendance'})}
+          ${stat('Monthly revenue',report.revenue_month,{key:'monthly-overview',target:'Financials',link:'View reports',icon:'Fees'})}
+          ${stat('Expiring memberships','—',{target:'Alerts',link:'Review expiring memberships',metric:'expiry-total',icon:'Plans'})}
         </div>
       </section>
-      <div id="frontDeskDues"></div>
       <div class="insight-attendance-stack">
       <aside class="card dashboard-attendance-rail" aria-labelledby="dashboardAttendanceHeading">
-        <div class="insight-panel-head"><h2 id="dashboardAttendanceHeading">Today’s attendance</h2></div>
+        <div class="insight-panel-head"><h2 id="dashboardAttendanceHeading">Recent check-ins</h2></div>
         <div class="dashboard-check-in" id="dashboardCheckIn"></div>
       </aside>
+
+      </div>
+      <div class="insight-main">
+        <section class="card dashboard-growth">
+          <div class="insight-panel-head"><h2>Member growth</h2><span class="insight-period">New members · Last 6 months</span></div>
+          <div id="dashboardGrowthChart"><p class="sub">Loading member growth…</p></div>
+        </section>
           <details class="card insight-disclosure attendance-trends-card" open>
             <summary><div><span class="insight-disclosure-title">Attendance trends</span><span class="insight-period">Last 7 days</span></div></summary>
             <div class="insight-disclosure-body">
@@ -1532,12 +1662,7 @@ function renderInsight(el,report,insights,attendanceTrend){
               <div id="weeklyAttendanceChart">${renderWeeklyAttendance(attendanceTrend)}</div>
             </div>
           </details>
-      </div>
-      <div class="insight-main">
-        <section class="card dashboard-growth">
-          <div class="insight-panel-head"><h2>Member growth</h2><span class="insight-period">New members · Last 6 months</span></div>
-          <div id="dashboardGrowthChart"><p class="sub">Loading member growth…</p></div>
-        </section>
+        <div id="frontDeskDues"></div>
         <div class="insight-panels dashboard-revenue">
             <section class="card">
               <div class="insight-panel-head"><h2>Revenue</h2><span class="insight-period">Last 7 days</span></div>
@@ -1607,6 +1732,8 @@ function renderInsight(el,report,insights,attendanceTrend){
     };
   });
 }
+function memberInitials(name){return String(name||'').trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('').toUpperCase()||'—'}
+
 function renderDashboardCheckIn(panel,attendance,api,signal,activeMembers,refreshTrend){
   const checkInTotal=$('[data-today-check-ins]');
   const attendanceRate=$('[data-today-attendance-rate]');
@@ -1623,7 +1750,7 @@ function renderDashboardCheckIn(panel,attendance,api,signal,activeMembers,refres
   const history=panel.querySelector('.dashboard-check-in-history');
   function showHistory(count=attendance?.length){
     history.innerHTML=`<h3>Latest check-ins ${count==null?'':`<span>${count}</span>`}</h3>
-      ${attendance?.length?`<ul>${attendance.map(entry=>`<li><span>${safe(entry.full_name||entry.email)}</span>
+      ${attendance?.length?`<ul>${attendance.map(entry=>`<li><span class="check-in-member"><span class="member-avatar" aria-hidden="true">${safe(memberInitials(entry.full_name||entry.email))}</span>${safe(entry.full_name||entry.email)}</span>
       <time datetime="${safe(entry.checked_at)}">${safe(timeFormat.format(new Date(entry.checked_at)))}</time></li>`).join('')}</ul>`:
       `<p class="insight-period">${attendance?'No check-ins yet today.':'Unable to load today’s check-ins.'}</p>`}`;
   }
