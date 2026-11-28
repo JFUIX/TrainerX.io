@@ -7,37 +7,42 @@
 }
 
 :root {
+  --ocean-deep: #06242b;
+  --ocean-blue: #126471;
+  --ocean-cyan: #22b5ba;
+  --ocean-mint: #8de5da;
+  --ocean-foam: #e4fcf5;
   --tx-space-1: 4px;
   --tx-space-2: 8px;
   --tx-space-3: 12px;
   --tx-space-4: 16px;
   --tx-space-6: 24px;
   --tx-space-8: 32px;
-  --tx-radius: 6px;
-  --tx-sidebar: #edf1f3;
+  --tx-radius: 12px;
+  --tx-sidebar: #f5f6f5;
   --tx-sidebar-ink: #17212b;
   --tx-sidebar-muted: #52606d;
   --tx-heading-size: clamp(27px,3vw,36px);
   --tx-panel-heading-size: 17px;
   --chart-revenue: #202020;
-  --chart-expense: #486780;
+  --chart-expense: var(--ocean-blue);
   --chart-surplus: #202020;
   --chart-deficit: var(--chart-expense);
-  --chart-attendance: #486780;
-  --chart-hourly: #486780;
-  --chart-membership: #486780;
+  --chart-attendance: var(--ocean-blue);
+  --chart-hourly: var(--chart-attendance);
+  --chart-membership: var(--ocean-blue);
   --chart-utilities: #797979;
   --chart-other: #72848f;
   --chart-guide: #d0d0d0;
   --chart-baseline: #777777;
-  --chart-tooltip: #eff2f4;
+  --chart-tooltip: #f8fbfb;
   --chart-ink: #202020;
   color-scheme: light;
   font-family: Inter, system-ui, sans-serif;
   color: var(--tx-text);
   background: var(--tx-bg);
-  --tx-bg: #e2e7eb;
-  --tx-panel: #eff2f4;
+  --tx-bg: #edf3f4;
+  --tx-panel: #f8fbfb;
   --tx-control: #f5f5f6;
   --tx-raised: #f3f5f6;
   --tx-subtle: #e7e8eb;
@@ -48,56 +53,56 @@
   --tx-frame-line: var(--tx-line);
   --tx-danger: #404859;
   --tx-danger-surface: #eceef3;
-  --tx-line: #a8b4be;
-  --tx-text: #17181c;
-  --tx-muted: #555861;
-  --tx-accent: #36556e;
-  --tx-accent-hover: #2e4a61;
-  --tx-accent-soft: #29485e;
-  --tx-accent-tint: #d8e2ea;
-  --tx-focus: #36556e;
-  --tx-featured: #24313d;
-  --tx-featured-line: #6e8597;
+  --tx-line: #cbd4d0;
+  --tx-text: #192321;
+  --tx-muted: #52625e;
+  --tx-accent: var(--ocean-blue);
+  --tx-accent-hover: #11554d;
+  --tx-accent-soft: var(--ocean-blue);
+  --tx-accent-tint: #dcefed;
+  --tx-focus: var(--ocean-blue);
+  --tx-featured: #14404b;
+  --tx-featured-line: #507d87;
   --tx-accent-ink: #f3f5f6;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --tx-bg: #121a22;
-  --tx-panel: #1b2631;
-  --tx-raised: #24313d;
-  --tx-control: #161f29;
-  --tx-subtle: #283644;
-  --tx-hover: #344653;
-  --tx-line: #465969;
+  --tx-bg: var(--ocean-deep);
+  --tx-panel: #102e36;
+  --tx-raised: #14404b;
+  --tx-control: #0b2931;
+  --tx-subtle: #183c46;
+  --tx-hover: #234c58;
+  --tx-line: #355660;
   --tx-card-line: var(--tx-line);
   --tx-line-hover: #697086;
   --tx-text: #f5f7fa;
-  --tx-muted: #b2bcc8;
-  --tx-accent: #91afc5;
-  --tx-accent-hover: #a3bfd1;
-  --tx-accent-soft: #a3bfd1;
-  --tx-accent-tint: #2c4050;
-  --tx-focus: #a3bfd1;
-  --tx-featured: #24313d;
-  --tx-featured-line: #6e8597;
-  --tx-accent-ink: #111a23;
+  --tx-muted: #b2ced2;
+  --tx-accent: var(--ocean-mint);
+  --tx-accent-hover: var(--ocean-foam);
+  --tx-accent-soft: var(--ocean-foam);
+  --tx-accent-tint: #19434c;
+  --tx-focus: var(--ocean-foam);
+  --tx-featured: #14404b;
+  --tx-featured-line: #507d87;
+  --tx-accent-ink: var(--ocean-deep);
   --tx-danger: #e2e7ee;
   --tx-danger-surface: #303945;
   --tx-frame: var(--tx-bg);
   --tx-frame-line: var(--tx-line);
   --chart-revenue: #f5f5f5;
-  --chart-expense: #91afc5;
+  --chart-expense: var(--ocean-cyan);
   --chart-surplus: #f5f5f5;
   --chart-deficit: var(--chart-expense);
-  --chart-attendance: #91afc5;
-  --chart-hourly: #91afc5;
-  --chart-membership: #91afc5;
+  --chart-attendance: var(--ocean-mint);
+  --chart-hourly: var(--chart-attendance);
+  --chart-membership: var(--ocean-mint);
   --chart-utilities: #ababab;
   --chart-other: #83949f;
-  --chart-guide: #39434e;
+  --chart-guide: #30515b;
   --chart-baseline: #a0a0a0;
-  --chart-tooltip: #24313d;
+  --chart-tooltip: #14404b;
   --chart-ink: #f5f5f5;
 }
 
@@ -108,7 +113,7 @@
   --tx-accent-soft: color-mix(in srgb,var(--tx-accent) 42%,#000);
   --tx-accent-tint: color-mix(in srgb,var(--tx-accent) 18%,#fff);
   --tx-focus: var(--tx-accent-soft);
-  --tx-featured: #24313d;
+  --tx-featured: #14404b;
   --tx-featured-line: color-mix(in srgb,var(--tx-accent) 60%,#000);
   --chart-expense: color-mix(in srgb,var(--tx-accent) 64%,#000);
   --chart-attendance: color-mix(in srgb,var(--tx-accent) 48%,#000);
@@ -135,7 +140,7 @@
   --tx-accent-tint: var(--preset-pale);
   --tx-focus: var(--preset-dark);
   --tx-accent-ink: #fff;
-  --tx-featured: #24313d;
+  --tx-featured: #14404b;
   --tx-featured-line: var(--preset-medium);
   --chart-expense: var(--preset-medium);
   --chart-attendance: var(--preset-dark);
@@ -178,4 +183,20 @@ button, input, select, textarea, optgroup, option {
 :where(a, button, input, select, textarea):focus-visible {
   outline: 2px solid var(--tx-focus);
   outline-offset: 3px;
+}
+
+/* Translucent controls use the underlying surface for depth. */
+:root {
+  --tx-glass: color-mix(in srgb,var(--tx-accent) 9%,transparent);
+  --tx-glass-line: color-mix(in srgb,white 76%,var(--tx-line));
+  --tx-gradient: linear-gradient(122deg,var(--ocean-blue),var(--ocean-cyan) 65%,var(--ocean-mint));
+}
+
+:root[data-theme="dark"] {
+  --tx-glass: color-mix(in srgb,var(--tx-accent) 8%,transparent);
+  --tx-glass-line: rgb(255 255 255 / 38%);
+}
+
+:root:is([data-accent-preset],[data-custom-accent]) {
+  --tx-gradient: linear-gradient(122deg,var(--tx-featured),var(--tx-accent));
 }
