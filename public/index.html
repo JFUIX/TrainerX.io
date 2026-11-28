@@ -687,7 +687,7 @@ button.secondary{border:1px solid var(--tx-line)}
 .members-roster-tabs button.secondary{background:transparent;color:#fff;border-color:transparent}
 .members-roster-tabs button[aria-pressed="true"]{background:var(--tx-accent);color:var(--tx-accent-ink)}
 .members-roster-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,45%);gap:8px;align-items:start}
-.members-roster #memberList{min-width:0;--tx-text:#17212b;--tx-muted:#4c5865;--tx-panel:#fff;--tx-raised:#fff;--tx-control:#f6f8fa;--tx-subtle:#edf1f4;--tx-hover:#dce6eb;--tx-line:#dbe3e7;--tx-card-line:#dbe3e7;--tx-accent-soft:#426500;--tx-accent-tint:#e9fbbd;--tx-focus:#426500;color-scheme:light}
+.members-roster #memberList{min-width:0}
 .members-roster #memberList .member-directory{border-radius:6px;}
 .members-roster .member-directory>table{min-width:0}
 .members-roster .member-directory-row>*{padding:6px 8px}
@@ -695,10 +695,14 @@ button.secondary{border:1px solid var(--tx-line)}
 .members-roster .member-directory>table>thead th:nth-child(2){display:none}
 .members-roster .member-directory-row th{min-width:100px}
 .members-roster .member-directory-row .member-person{min-width:0}
-.members-roster .member-directory-row .member-directory-actions{flex-wrap:wrap}
-.members-roster [data-member-selected] .member-directory-row{background:#161b22;color:#fff}
-.members-roster [data-member-selected] .member-directory-row .sub{color:#c7d0db}
-.members-roster [data-member-selected] .member-directory-row .member-status{background:#edf1f3;color:#0d1117}
+.members-roster .member-directory-row .member-directory-actions{display:flex;flex-wrap:wrap}
+.members-roster .member-directory-actions button.secondary{
+  color:var(--tx-text);
+  border-color:var(--tx-line);
+}
+.members-roster .member-directory .member-directory-row{color:var(--tx-text)}
+.members-roster .member-directory-row:hover{background:var(--tx-hover)}
+.members-roster [data-member-selected] .member-directory-row{background:var(--tx-accent-tint)}
 .member-select{padding:0;background:none;color:inherit;text-align:left;overflow-wrap:anywhere}
 .member-select:hover{text-decoration:underline}
 .members-preview{--tx-muted:#b2bcc8;--tx-text:#f5f7fa;--tx-subtle:#232c35;--tx-line:#39434e;display:grid;gap:12px;background:var(--tx-panel);color:#fff;padding:15px;border-radius:6px;min-width:0}
@@ -791,8 +795,6 @@ button.secondary{border:1px solid var(--tx-line)}
 .analytics-totals .analytics-total{min-height:86px}
 .analytics .analytics-controls{column-gap:var(--tx-space-2)}
 .member-directory-row:hover{background:var(--tx-hover)}
-.members-roster #memberList .member-directory{border-color:#ccd6df}
-.members-roster .member-directory>table>thead th{color:#52606d}
 .members-roster-tabs .member-filter-pills{background:#e2e9ee}
 .members-roster-tabs button.secondary{color:#243646}
 .members-roster-tabs button[aria-pressed="true"]{color:var(--tx-accent-ink)}
