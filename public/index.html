@@ -681,14 +681,12 @@ button.secondary{border:1px solid var(--tx-line)}
 .auth-workspace #login{width:100%;margin:0 auto}
 .auth-welcome{position:relative;isolation:isolate;display:grid;align-content:center;justify-items:start;overflow:hidden;min-height:270px;padding:24px;border-radius:24px;background:linear-gradient(145deg,#ffab52,#f58d2c 80%);color:#21170f}
 .auth-welcome h2,.auth-welcome button{position:relative;z-index:1}
-.auth-welcome h2{max-width:61%;font-size:clamp(25px,3vw,38px);line-height:1.06;margin:0 0 16px;font-weight:800;color:#21170f}
-.auth-welcome img{position:absolute;bottom:0;right:-2%;width:54%;max-height:95%;object-fit:contain;object-position:right bottom}
+.auth-welcome h2{max-width:16ch;font-size:clamp(25px,3vw,38px);line-height:1.06;margin:0 0 16px;font-weight:800;color:#21170f}
 .auth-welcome button{background:#1b1d22;color:#fff}
 .auth-workspace:has(#login.hidden) .auth-welcome{display:none}
 @media(max-width:650px){
   .auth-workspace:has(.auth-welcome:not(.hidden)):has(#login:not(.hidden)){grid-template-columns:minmax(0,1fr);max-width:440px}
   .auth-welcome{min-height:170px;padding:15px}
-  .auth-welcome img{width:48%}
 }
 </style></head><body>
 <div class="shell"><header>
@@ -703,7 +701,6 @@ button.secondary{border:1px solid var(--tx-line)}
 <section class="auth-welcome" id="authWelcome" aria-labelledby="authWelcomeTitle">
   <h2 id="authWelcomeTitle">Welcome to your gym!</h2>
   <button type="button" id="authGetStarted">Get Started</button>
-  <img src="/welcome-mascot.webp" alt="" width="360" height="420">
 </section>
 <section id="login" class="card"><div class="sub" style="letter-spacing:.08em;color:var(--tx-accent)">TRAINERX ACCESS PORTAL</div><h1 id="portalTitle">Welcome to TrainerX.</h1><p id="portalDescription">Sign in to access your gym management dashboard.</p><form id="loginForm" class="form"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary" type="submit">Sign in</button><p id="loginNotice" role="status" style="grid-column:1/-1"></p></form><div style="margin-top:24px;display:flex;flex-direction:column;align-items:flex-start;gap:12px"><a id="adminAccess" href="/admin" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Super Admin access</a><a id="backToGym" href="/gym" class="hidden" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Back to gym owner sign in</a><button id="recoverToggle" type="button" style="font-size:12px;font-weight:400;background:transparent;color:var(--tx-muted);padding:0;text-decoration:underline;text-underline-offset:3px" class="hidden">Forgot Super Admin password?</button></div><form id="recoverForm" class="form hidden" style="margin-top:18px"><label>Super Admin email<input name="email" type="email" required></label><label>New password (12+ characters)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><label>Railway BOOTSTRAP_TOKEN<input name="token" type="password" required autocomplete="off"></label><button class="primary" type="submit">Reset Super Admin password</button></form><p id="recoverNotice" role="status"></p></section>
 </div>
