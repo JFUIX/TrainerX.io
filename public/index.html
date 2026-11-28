@@ -520,6 +520,33 @@ button.secondary{border:1px solid var(--tx-line)}
 .reminder-toast .row{gap:6px}
 .reminder-toast-close{position:absolute;top:6px;right:6px;background:transparent;color:inherit;font-size:20px}
 .reminder-toast [data-toast-error]:empty{display:none}
+
+/* Dashboard workspace */
+.insight{grid-template-areas:"lead clock" "summary summary" "worklist worklist" "attendance attendance" "panels panels" "content content"}
+.insight .card{border-radius:18px}
+.insight #frontDeskDues{grid-area:worklist;min-width:0}
+.insight #frontDeskDues .dues-worklist{margin:0}
+.insight .dashboard-revenue .trend-chart{--plot-height:164px}
+@media(max-width:720px){
+  .insight{grid-template-areas:"lead clock" "shortcuts shortcuts" "summary summary" "worklist worklist" "attendance attendance" "panels panels" "content content"}
+}
+@media(min-width:980px){
+  .insight{grid-template-areas:"lead clock" "summary summary" "worklist worklist" "primary attendance"}
+}
+@media(min-width:1120px){
+  .grid:has(.insight){grid-template-columns:62px minmax(0,1fr)}
+  .grid:has(.insight) #nav{padding:6px;min-height:0;border-radius:16px}
+  .grid:has(.insight) .nav-group-label{display:none}
+  .grid:has(.insight) #nav .nav-link{justify-content:center;min-height:41px;padding:7px;position:relative}
+  .grid:has(.insight) #nav .nav-link svg{width:19px;height:19px}
+  .grid:has(.insight) #nav .nav-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .grid:has(.insight) #nav .sidebar-count{position:absolute;right:1px;top:0;margin:0;min-width:16px;padding:1px 3px;font-size:9px}
+  .insight{grid-template-columns:minmax(0,1fr) minmax(320px,32%);gap:10px;
+    grid-template-areas:"lead clock" "worklist summary" "primary attendance"}
+  .insight-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .insight-summary .insight-stat.card{min-height:108px}
+  .insight #frontDeskDues .dues-worklist{padding:16px}
+}
 </style></head><body>
 <div class="shell"><header>
   <div class="header-brand" translate="no">
@@ -1406,8 +1433,8 @@ function renderInsight(el,report,insights,attendanceTrend){
           ${stat('Renewals due soon','—',{target:'Alerts',link:'Review expiring memberships',metric:'expiry-total',icon:'Plans'})}
           ${stat('Today’s check-ins',report.attendance,{target:'Attendance',link:'Open check-in',metric:'today-check-ins',icon:'Attendance'})}
         </div>
-        <div id="frontDeskDues"></div>
       </section>
+      <div id="frontDeskDues"></div>
       <div class="insight-attendance-stack">
       <aside class="card dashboard-attendance-rail" aria-labelledby="dashboardAttendanceHeading">
         <div class="insight-panel-head"><h2 id="dashboardAttendanceHeading">Today’s attendance</h2></div>
@@ -1965,9 +1992,9 @@ let panelType, completedReminders, showingDone=false, panelRequest=0;
 const reminderLabels={expiry:'Membership expires',overdue:'Overdue balance',fee_due:'Fee due soon'};
 function renderSidebar(navView){
   const link=id=>`<a class="nav-link${navView===id?' active':''}" href="${safe(viewURL(id))}"
-    data-view="${safe(id)}"${navView===id?' aria-current="page"':''}>${navIcon(id)}${safe(pageLabel(id))}</a>`;
-  const tool=(name,extra='')=>`<button type="button" class="nav-link" data-sidebar-panel="${name}" aria-haspopup="dialog">
-    ${navIcon(name)}${name}${extra}</button>`;
+    title="${safe(pageLabel(id))}" data-view="${safe(id)}"${navView===id?' aria-current="page"':''}>${navIcon(id)}<span class="nav-label">${safe(pageLabel(id))}</span></a>`;
+  const tool=(name,extra='')=>`<button type="button" class="nav-link" data-sidebar-panel="${name}" title="${name}" aria-haspopup="dialog">
+    ${navIcon(name)}<span class="nav-label">${name}</span>${extra}</button>`;
   const alerts=me.role==='owner'?tool('Notifications','<span class="sidebar-count hidden" aria-hidden="true"></span>'):'';
   const group=(label,items)=>items?`<div class="nav-group"><span class="nav-group-label">${label}</span>${items}</div>`:'';
   const available=views[me.role];
