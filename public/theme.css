@@ -1,36 +1,4 @@
 @font-face {
-  font-family: Poppins;
-  src: url('/fonts/poppins-400.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Poppins;
-  src: url('/fonts/poppins-600.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Poppins;
-  src: url('/fonts/poppins-700.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Poppins;
-  src: url('/fonts/poppins-800.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-}
-
-@font-face {
   font-family: Inter;
   src: url('/fonts/inter-latin.woff2') format('woff2');
   font-style: normal;
@@ -40,26 +8,26 @@
 
 :root {
   --chart-revenue: #202020;
-  --chart-expense: #a54b0d;
+  --chart-expense: #527700;
   --chart-surplus: #202020;
   --chart-deficit: var(--chart-expense);
-  --chart-attendance: #9e4d15;
-  --chart-hourly: #a54b0d;
-  --chart-membership: #93430e;
+  --chart-attendance: #507500;
+  --chart-hourly: #648900;
+  --chart-membership: #426500;
   --chart-utilities: #797979;
-  --chart-other: #b0784a;
+  --chart-other: #7b904c;
   --chart-guide: #d0d0d0;
   --chart-baseline: #777777;
   --chart-tooltip: #ffffff;
   --chart-ink: #202020;
   color-scheme: light;
-  font-family: Poppins, Inter, system-ui, sans-serif;
+  font-family: Inter, system-ui, sans-serif;
   color: var(--tx-text);
   background: var(--tx-bg);
-  --tx-bg: #d5d7db;
-  --tx-panel: rgba(255, 255, 255, .90);
+  --tx-bg: #e7e6ed;
+  --tx-panel: #fff;
   --tx-control: #f5f5f6;
-  --tx-raised: #fcfcff;
+  --tx-raised: #fff;
   --tx-subtle: #e7e8eb;
   --tx-hover: #e0e2e7;
   --tx-card-line: #ffffffd9;
@@ -67,71 +35,65 @@
   --tx-frame: linear-gradient(150deg,#ffffffb5,#eef0f3a8);
   --tx-frame-line: #ffffffcc;
   --tx-frame-inset: #ffffff38;
-  --tx-danger: #854816;
-  --tx-danger-surface: #faebdc;
+  --tx-danger: #404859;
+  --tx-danger-surface: #eceef3;
   --tx-line: #c9cbd0;
   --tx-text: #17181c;
   --tx-muted: #555861;
-  --tx-red-halo: #f5993a38;
-  --tx-red-halo-strong: #f5993a6a;
-  --tx-accent: #f5993a;
-  --tx-accent-hover: #ffac58;
-  --tx-accent-soft: #89400c;
-  --tx-accent-tint: #ffead6;
-  --tx-focus: #a54b0d;
-  --tx-featured: linear-gradient(145deg,#653a1e,#382a22);
-  --tx-featured-line: #a85c26;
-  --tx-accent-ink: #21170f;
-  --tx-backdrop:
-    radial-gradient(ellipse at -20% 90%, transparent 46%, #f9fafbc9 46.6%, #f5f6f8b0 49%, #777d8c2e 55%, transparent 57%),
-    radial-gradient(ellipse at 104% -34%, transparent 53%, #62697945 54%, #f6f7fa9e 58%, transparent 60%),
-    radial-gradient(ellipse at 12% -9%, #f7f8fa 6%, #eceef1 25%, transparent 44%),
-    radial-gradient(ellipse at 91% 18%, #dba97d 0%, #efd8c3 28%, transparent 48%),
-    radial-gradient(ellipse at 72% 112%, #f7f8f9 5%, #e4e6eb 22%, transparent 53%),
-    repeating-linear-gradient(134deg, #e6e8ec 0%, #c7cad1 19%, #eff0f2 37%, #afb3bd 54%, #e2e4e8 72%);
+  --tx-accent-halo: #b6ff1a31;
+  --tx-accent-halo-strong: #78a60070;
+  --tx-accent: #b6ff1a;
+  --tx-accent-hover: #caff60;
+  --tx-accent-soft: #426500;
+  --tx-accent-tint: #e9fbbd;
+  --tx-focus: #426500;
+  --tx-featured: linear-gradient(145deg,#202a35,#161b22);
+  --tx-featured-line: #607a37;
+  --tx-accent-ink: #0d1117;
+  --tx-backdrop: radial-gradient(ellipse at 80% 0%,#f4f2f8,transparent 60%);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --tx-bg: #1b1d22;
-  --tx-panel: #24272d;
-  --tx-raised: #2b2e35;
-  --tx-control: #1b1d22;
-  --tx-subtle: #30343b;
-  --tx-hover: #373b43;
-  --tx-line: #3a3e47;
+  --tx-bg: #0d1117;
+  --tx-panel: #161b22;
+  --tx-raised: #1d2530;
+  --tx-control: #161b22;
+  --tx-subtle: #232c35;
+  --tx-hover: #2a353f;
+  --tx-line: #39434e;
   --tx-card-line: var(--tx-line);
   --tx-line-hover: #697086;
-  --tx-text: #f1f2f6;
-  --tx-muted: #b5b8c0;
-  --tx-red-halo: #f5993a42;
-  --tx-red-halo-strong: #f5993a80;
-  --tx-accent: #f5993a;
-  --tx-accent-hover: #ffac58;
-  --tx-accent-soft: #ffb878;
-  --tx-accent-tint: #453024;
-  --tx-focus: #f5993a;
-  --tx-featured: linear-gradient(145deg,#422c20,#24272d);
-  --tx-featured-line: #9d5c2c;
-  --tx-accent-ink: #21170f;
-  --tx-danger: #ffc591;
-  --tx-danger-surface: #443125;
-  --tx-frame: linear-gradient(145deg,#24272d,#1b1d22);
-  --tx-frame-line: #343740;
+  --tx-text: #f5f7fa;
+  --tx-muted: #b2bcc8;
+  --tx-accent-halo: #b6ff1a31;
+  --tx-accent-halo-strong: #b6ff1a6c;
+  --tx-accent: #b6ff1a;
+  --tx-accent-hover: #caff60;
+  --tx-accent-soft: #caff60;
+  --tx-accent-tint: #334319;
+  --tx-focus: #b6ff1a;
+  --tx-featured: linear-gradient(145deg,#202a35,#161b22);
+  --tx-featured-line: #607a37;
+  --tx-accent-ink: #0d1117;
+  --tx-danger: #e2e7ee;
+  --tx-danger-surface: #303945;
+  --tx-frame: linear-gradient(145deg,#202a35,#0d1117);
+  --tx-frame-line: #39434e;
   --tx-frame-inset: #ffffff06;
-  --tx-backdrop: radial-gradient(ellipse at 85% 0%,#382c25,transparent 65%);
+  --tx-backdrop: radial-gradient(ellipse at 85% 0%,#1d2530,transparent 65%);
   --chart-revenue: #f5f5f5;
-  --chart-expense: #f5993a;
+  --chart-expense: #b6ff1a;
   --chart-surplus: #f5f5f5;
   --chart-deficit: var(--chart-expense);
-  --chart-attendance: #ffac64;
-  --chart-hourly: #f5993a;
-  --chart-membership: #f5993a;
+  --chart-attendance: #caff60;
+  --chart-hourly: #b6ff1a;
+  --chart-membership: #b6ff1a;
   --chart-utilities: #ababab;
-  --chart-other: #bc9572;
-  --chart-guide: #474747;
+  --chart-other: #a4b58a;
+  --chart-guide: #39434e;
   --chart-baseline: #a0a0a0;
-  --chart-tooltip: #262626;
+  --chart-tooltip: #1d2530;
   --chart-ink: #f5f5f5;
 }
 
@@ -142,8 +104,8 @@
   --tx-accent-soft: color-mix(in srgb,var(--tx-accent) 42%,#000);
   --tx-accent-tint: color-mix(in srgb,var(--tx-accent) 18%,#fff);
   --tx-focus: var(--tx-accent-soft);
-  --tx-red-halo: color-mix(in srgb,var(--tx-accent) 28%,transparent);
-  --tx-red-halo-strong: color-mix(in srgb,var(--tx-accent) 52%,transparent);
+  --tx-accent-halo: color-mix(in srgb,var(--tx-accent) 28%,transparent);
+  --tx-accent-halo-strong: color-mix(in srgb,var(--tx-accent) 52%,transparent);
   --tx-featured: linear-gradient(145deg,color-mix(in srgb,var(--tx-accent) 43%,#000),color-mix(in srgb,var(--tx-accent) 22%,#000));
   --tx-featured-line: color-mix(in srgb,var(--tx-accent) 60%,#000);
   --chart-expense: color-mix(in srgb,var(--tx-accent) 64%,#000);
@@ -156,8 +118,8 @@
 :root[data-custom-accent][data-theme="dark"] {
   --tx-accent-soft: color-mix(in srgb,var(--tx-accent) 36%,#fff);
   --tx-accent-tint: color-mix(in srgb,var(--tx-accent) 25%,#181a23);
-  --tx-red-halo: color-mix(in srgb,var(--tx-accent) 42%,transparent);
-  --tx-red-halo-strong: color-mix(in srgb,var(--tx-accent) 66%,transparent);
+  --tx-accent-halo: color-mix(in srgb,var(--tx-accent) 42%,transparent);
+  --tx-accent-halo-strong: color-mix(in srgb,var(--tx-accent) 66%,transparent);
   --tx-featured-line: color-mix(in srgb,var(--tx-accent) 68%,#fff);
   --chart-expense: color-mix(in srgb,var(--tx-accent) 56%,#fff);
   --chart-attendance: color-mix(in srgb,var(--tx-accent) 34%,#fff);
@@ -177,8 +139,8 @@
   --tx-accent-ink: #fff;
   --tx-featured: linear-gradient(145deg,var(--preset-dark),var(--preset-deep));
   --tx-featured-line: var(--preset-medium);
-  --tx-red-halo: color-mix(in srgb,var(--preset-vivid) 28%,transparent);
-  --tx-red-halo-strong: color-mix(in srgb,var(--preset-vivid) 52%,transparent);
+  --tx-accent-halo: color-mix(in srgb,var(--preset-vivid) 28%,transparent);
+  --tx-accent-halo-strong: color-mix(in srgb,var(--preset-vivid) 52%,transparent);
   --chart-expense: var(--preset-medium);
   --chart-attendance: var(--preset-dark);
   --chart-membership: var(--preset-deep);
@@ -218,8 +180,8 @@
   --tx-featured: radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--preset-vivid) 22%,transparent),transparent 65%),linear-gradient(145deg,var(--preset-deep),#26102e);
   --tx-featured-line: var(--preset-dark);
   --tx-backdrop: radial-gradient(ellipse at 88% 0%,var(--preset-soft),transparent 50%),radial-gradient(ellipse at 0% 0%,#d1badb,transparent 55%);
-  --tx-red-halo: color-mix(in srgb,var(--preset-vivid) 38%,transparent);
-  --tx-red-halo-strong: color-mix(in srgb,var(--preset-dark) 52%,transparent);
+  --tx-accent-halo: color-mix(in srgb,var(--preset-vivid) 38%,transparent);
+  --tx-accent-halo-strong: color-mix(in srgb,var(--preset-dark) 52%,transparent);
   --chart-revenue: var(--preset-medium);
   --chart-surplus: var(--preset-medium);
   --chart-expense: var(--preset-deep);
@@ -238,7 +200,7 @@
   --tx-focus: var(--preset-vivid);
   --tx-featured-line: var(--preset-dark);
   --tx-backdrop: radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--preset-vivid) 18%,var(--preset-deep)),transparent 62%);
-  --tx-red-halo-strong: color-mix(in srgb,var(--preset-vivid) 55%,transparent);
+  --tx-accent-halo-strong: color-mix(in srgb,var(--preset-vivid) 55%,transparent);
   --chart-revenue: var(--preset-vivid);
   --chart-surplus: var(--preset-vivid);
   --chart-expense: #d6a0e7;
