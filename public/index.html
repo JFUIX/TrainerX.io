@@ -635,19 +635,13 @@ button.secondary{border:1px solid var(--tx-line)}
   .member-directory-detail>td{padding:10px}
 }
 
-.auth-workspace{max-width:900px;margin:clamp(16px,4vh,38px) auto 12px}
-.auth-workspace:has(.auth-welcome:not(.hidden)):has(#login:not(.hidden)){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:stretch}
-.auth-workspace #login{width:100%;margin:0 auto}
-.auth-welcome{position:relative;isolation:isolate;display:grid;align-content:center;justify-items:start;overflow:hidden;min-height:270px;padding:24px;border-radius:6px;background:var(--tx-accent);color:var(--tx-accent-ink)}
-.auth-welcome h2,.auth-welcome button{position:relative;z-index:1}
-.auth-welcome h2{max-width:16ch;font-size:clamp(25px,3vw,38px);line-height:1.06;margin:0 0 16px;font-weight:800;color:inherit}
-.auth-welcome button{background:#0d1117;color:#fff}
-.auth-workspace:has(#login.hidden) .auth-welcome{display:none}
-@media(max-width:650px){
-  .auth-workspace:has(.auth-welcome:not(.hidden)):has(#login:not(.hidden)){grid-template-columns:minmax(0,1fr);max-width:440px}
-  .auth-welcome{min-height:170px;padding:15px}
-}
-
+/* Sign-in */
+.auth-workspace{max-width:440px;margin:clamp(24px,6vh,64px) auto 16px}
+.auth-workspace #login{width:100%;margin:0}
+#loginForm{grid-template-columns:minmax(0,1fr);gap:var(--tx-space-4)}
+#loginForm .primary{justify-self:start}
+#loginNotice:empty{display:none}
+#loginFooter{margin:12px auto;color:var(--tx-muted);font-size:12px;text-align:center}
 /* Shared white sidebar */
 #workspace #nav{--nav-hover:#e9edf0;background:#edf1f3;border-color:#e1e6ea;}
 #workspace #nav .nav-link{color:#17212b;border-radius:6px}
@@ -726,6 +720,50 @@ button.secondary{border:1px solid var(--tx-line)}
 .page-loading-lines i{height:26px;background:var(--tx-subtle);border:1px solid var(--tx-line);border-radius:4px}
 .page-loading-lines i:last-child{width:68%}
 #workspace #nav,.members-roster{background:#edf1f3}
+
+/* Shared workspace typography, spacing, and boundaries */
+.shell{border:0;border-radius:0;background:var(--tx-bg)}
+.shell>header{min-height:56px;gap:var(--tx-space-3);padding-bottom:var(--tx-space-3)}
+.header-brand-mark{width:36px;height:36px;border-radius:var(--tx-radius)}
+.header-brand-mark::before{width:21px;height:21px}
+.header-brand-subtitle{letter-spacing:.06em}
+.header-wordmark{font-size:24px}
+#workspace.grid{gap:var(--tx-space-4);margin-top:var(--tx-space-4)}
+#workspace #nav{background:var(--tx-sidebar);border-color:#cfd8df;border-radius:var(--tx-radius)}
+#workspace #nav .nav-link{color:var(--tx-sidebar-ink);min-height:38px}
+#workspace #nav .nav-link.active{box-shadow:inset 3px 0 var(--tx-accent-soft)}
+#workspace #nav .nav-group-label{color:var(--tx-sidebar-muted);letter-spacing:.06em}
+#content h1,#login h1{font-size:var(--tx-heading-size);font-weight:760;letter-spacing:-.04em;line-height:1.12}
+#content :is(.workspace-page-heading,.front-desk-header,.members-heading,.analytics-header){margin:0 0 var(--tx-space-4)}
+.workspace-page-heading h1,#login h1{margin:0}
+.workspace-page-heading p,#login #portalDescription{margin:var(--tx-space-2) 0 var(--tx-space-4);color:var(--tx-muted)}
+#content .card,#login,.member-hero-card,.members-preview,.members-roster{border-radius:var(--tx-radius)}
+#content .card,#login{border-color:var(--tx-line)}
+#content .card{padding:var(--tx-space-4)}
+#content :is(.insight,.analytics,.analytics-grid,.analytics-membership,.analytics-ledger){gap:var(--tx-space-3)}
+#content .card h2,#content .analytics-membership .insight-disclosure-title{font-size:var(--tx-panel-heading-size);font-weight:700;letter-spacing:-.02em}
+#content .insight-summary .insight-stat{padding:var(--tx-space-3);gap:var(--tx-space-2)}
+#content .insight-summary .insight-stat strong{font-weight:750}
+.insight-summary .insight-stat-label,.analytics-total span{font-weight:650;color:var(--tx-muted)}
+#content .insight-stat-link{font-size:12px;text-decoration:none}
+#content .form{gap:var(--tx-space-3)}
+#content .form input,#content .form select,#login input{min-height:38px}
+#content .form button{align-self:end}
+#content .analytics-table :is(th,td){padding:9px 10px}
+.analytics-table thead th{background:var(--tx-subtle);color:var(--tx-text)}
+.payment-ledger .analytics-table tbody th{color:var(--tx-text);font-weight:600;overflow-wrap:anywhere}
+.payment-ledger .analytics-table .sub{display:block;margin-top:var(--tx-space-1)}
+.payment-ledger-amount{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.payment-ledger-actions{display:flex;gap:var(--tx-space-1);justify-content:flex-end}
+.payment-ledger-actions button{font-size:12px}
+#content .payment-ledger :is(td,th):first-child{min-width:135px}
+#content .payment-ledger th[scope="col"]{white-space:nowrap}
+@media(max-width:720px){
+  #workspace.grid{margin-top:var(--tx-space-2)}
+  #content .card,#login{padding:var(--tx-space-3)}
+  .shell>header{min-height:48px}
+  .header-wordmark{font-size:21px}
+}
 </style></head><body>
 <div class="shell"><header>
   <div class="header-brand" translate="no">
@@ -736,13 +774,9 @@ button.secondary{border:1px solid var(--tx-line)}
     </div>
   </div><div class="row"><button id="headerNotifications" type="button" class="secondary header-notifications hidden" aria-haspopup="dialog" aria-label="Notifications"></button><span class="header-avatar hidden" id="headerAvatar" aria-hidden="true"></span><span id="identity" class="sub"></span><button id="logout" class="secondary hidden">Log out</button></div></header>
 <section id="setup" class="card hidden" style="max-width:500px;margin:16px auto"><h1>Set up TrainerX</h1><p>Create the first platform administrator. Enter the BOOTSTRAP_TOKEN from your Railway service variables, along with your administrator credentials.</p><form id="setupForm" class="form"><label>Admin email<input name="email" type="email" required autocomplete="email"></label><label>Admin password (12+ characters)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><label>Setup token<input name="token" type="password" required autocomplete="off"></label><button class="primary" type="submit">Create administrator</button></form><p id="setupNotice" role="status"></p></section><div class="auth-workspace">
-<section class="auth-welcome" id="authWelcome" aria-labelledby="authWelcomeTitle">
-  <h2 id="authWelcomeTitle">Welcome to your gym!</h2>
-  <button type="button" id="authGetStarted">Get Started</button>
-</section>
-<section id="login" class="card"><div class="sub" style="letter-spacing:.08em;color:var(--tx-accent)">TRAINERX ACCESS PORTAL</div><h1 id="portalTitle">Welcome to TrainerX.</h1><p id="portalDescription">Sign in to access your gym management dashboard.</p><form id="loginForm" class="form"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary" type="submit">Sign in</button><p id="loginNotice" role="status" style="grid-column:1/-1"></p></form><div style="margin-top:24px;display:flex;flex-direction:column;align-items:flex-start;gap:12px"><a id="adminAccess" href="/admin" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Super Admin access</a><a id="backToGym" href="/gym" class="hidden" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Back to gym owner sign in</a><button id="recoverToggle" type="button" style="font-size:12px;font-weight:400;background:transparent;color:var(--tx-muted);padding:0;text-decoration:underline;text-underline-offset:3px" class="hidden">Forgot Super Admin password?</button></div><form id="recoverForm" class="form hidden" style="margin-top:18px"><label>Super Admin email<input name="email" type="email" required></label><label>New password (12+ characters)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><label>Railway BOOTSTRAP_TOKEN<input name="token" type="password" required autocomplete="off"></label><button class="primary" type="submit">Reset Super Admin password</button></form><p id="recoverNotice" role="status"></p></section>
+<section id="login" class="card"><h1 id="portalTitle">Welcome to TrainerX.</h1><p id="portalDescription">Sign in to access your gym management dashboard.</p><form id="loginForm" class="form"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary" type="submit">Sign in</button><p id="loginNotice" role="status" style="grid-column:1/-1"></p></form><div style="margin-top:24px;display:flex;flex-direction:column;align-items:flex-start;gap:12px"><a id="adminAccess" href="/admin" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Super Admin access</a><a id="backToGym" href="/gym" class="hidden" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Back to gym owner sign in</a><button id="recoverToggle" type="button" style="font-size:12px;font-weight:400;background:transparent;color:var(--tx-muted);padding:0;text-decoration:underline;text-underline-offset:3px" class="hidden">Forgot Super Admin password?</button></div><form id="recoverForm" class="form hidden" style="margin-top:18px"><label>Super Admin email<input name="email" type="email" required></label><label>New password (12+ characters)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><label>Railway BOOTSTRAP_TOKEN<input name="token" type="password" required autocomplete="off"></label><button class="primary" type="submit">Reset Super Admin password</button></form><p id="recoverNotice" role="status"></p></section>
 </div>
-<footer id="loginFooter" style="text-align:center;margin:14px auto 8px;font-size:12px;color:var(--tx-muted);line-height:1.9"><div>Designed &amp; Developed by <strong style="color:var(--tx-accent-soft);font-weight:600">JFUIX</strong></div><div>© 2026 ARTIOSIS – Digital Solutions. All rights reserved.</div></footer>
+<footer id="loginFooter">© 2026 ARTIOSIS – Digital Solutions</footer>
 <div id="workspace" class="grid hidden"><a class="skip-link" href="#mainContent">Skip to content</a><nav id="nav" aria-label="Main navigation"></nav>
 <aside class="reminder-toast hidden" id="reminderToast" aria-label="Sign-in reminders">
   <p data-toast-summary role="status"></p>
@@ -763,10 +797,9 @@ button.secondary{border:1px solid var(--tx-line)}
 let gateTimer=null,scannerStream=null;let token=sessionStorage.getItem('tx-token')||'',me=null,view='';
 const portal=location.pathname==='/admin'?'admin':'gym';
 const adminPortal=portal==='admin';
-document.querySelector('#authWelcome').classList.toggle('hidden',adminPortal);
-document.querySelector('#authGetStarted').onclick=()=>document.querySelector('#loginForm [name=email]').focus();
-document.querySelector('#portalTitle').textContent=adminPortal?'Super Admin sign in':'Welcome to TrainerX.';
-document.querySelector('#portalDescription').textContent=adminPortal?'Platform administrator access':'Sign in to access your gym management dashboard.';
+
+document.querySelector('#portalTitle').textContent=adminPortal?'Super Admin sign in':'Sign in to TrainerX';
+document.querySelector('#portalDescription').textContent=adminPortal?'Platform administrator access':'Use your gym owner or staff account.';
 document.querySelector('#adminAccess').classList.toggle('hidden',adminPortal);
 document.querySelector('#backToGym').classList.toggle('hidden',!adminPortal);
 document.querySelector('#recoverToggle').classList.toggle('hidden',!adminPortal);
@@ -775,6 +808,9 @@ async function api(url,method='GET',body,signal){const r=await fetch(url,{method
 function notice(msg,error=false){$('#notice').textContent=msg;$('#notice').className=error?'error':'success'}
 function formData(form){return Object.fromEntries(new FormData(form))}
 function form(fields,id,button){return '<form id="'+id+'" class="card form">'+fields.map(f=>'<label>'+f[1]+'<input name="'+f[0]+'" type="'+(f[2]||'text')+'" '+(f[3]||'required')+'></label>').join('')+'<button class="primary" type="submit">'+button+'</button></form>'}
+function pageHeading(title,description){
+  return `<div class="workspace-page-heading"><h1>${safe(title)}</h1><p>${safe(description)}</p></div>`;
+}
 function rows(data,fn){return data.length?data.map(fn).join(''):'<p>No records yet.</p>'}
 const views={superadmin:['Gyms'],owner:['Insight','Members','Plans','Fees','Gate QR','Financials'],reception:['Alerts','Members','Fees','Attendance','Gate QR'],trainer:['Trainer Clients','Workouts','Diets'],member:['My attendance','Scan QR','My plans','Workouts','Diets']};
 function routeSlug(id){
@@ -1059,7 +1095,7 @@ if(view==='Plans'){
   ];
   const templateButtons=templates.map(([label,icon])=>`<button type="button" class="secondary" data-plan-template="${safe(label)}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg>${safe(label)}</button>`).join('');
-  el.innerHTML='<h1>'+safe(pageLabel(view))+'</h1><p>Create and manage the plans offered to your members.</p>'+
+  el.innerHTML=pageHeading(pageLabel(view),'Create and manage the plans offered to your members.')+
     `<section class="card" aria-labelledby="planTemplatesHeading" aria-describedby="planTemplatesHelp">
       <div class="plan-template-header">
         <h2 id="planTemplatesHeading">Facilities</h2>
@@ -1460,7 +1496,7 @@ fm.elements.member_id.addEventListener('change',async()=>{
   }catch(error){if(!signal.aborted&&current===renewalRequest)notice(error.message,true)}
 });
 $('#renewalMemberSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();for(const opt of fm.elements.member_id.options){if(!opt.value)continue;const x=membersById.get(opt.value);opt.hidden=!!q&&!((x?.full_name||'').toLowerCase().includes(q)||(x?.email||'').toLowerCase().includes(q)||String(x?.membership_no||'').includes(q))}});bind('membershipForm',async d=>api('/memberships','POST',d));window.openRenewalFor=id=>{const member=membersById.get(id);if(!member)return;$('#renewalSection').classList.remove('hidden');fm.elements.member_id.value=id;fm.elements.member_id.dispatchEvent(new Event('change'));$('#renewalSection').scrollIntoView({block:'start'})};$('#memberAttention').querySelectorAll('[data-renew]').forEach(b=>b.onclick=()=>window.openRenewalFor(b.dataset.renew))}
-if(view==='Fees'){const [members,fees]=await Promise.all([api('/members'),api('/fees')]);el.innerHTML='<h1>'+safe(pageLabel(view))+'</h1><p>Find a member, choose the pending billing month and record the amount received.</p><form id="feeForm" class="card form"><div style="grid-column:1/-1"><label>Find member by name, membership number or phone<input id="feeMemberSearch" type="search" autocomplete="off" placeholder="Type name, member ID or phone number" aria-controls="feeMemberResults"></label><div id="feeMemberResults" class="card" style="max-height:250px;overflow-y:auto;margin-top:8px"></div><p id="feeSelectedMember" class="sub" aria-live="polite"></p></div><label>Membership<select name="membership_id" required disabled><option value="">Select a member first</option></select></label><label>Billing month<select name="billing_month" required disabled><option value="">Select a member first</option></select></label><label>Amount received (PKR)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="Enter amount paid"></label><label>Method<select name="method"><option value="cash">Cash</option><option value="bank_transfer">Bank Transfer</option><option value="online_payment">Online Payment</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option></select></label><label>Payment reference (optional)<input name="reference" maxlength="120"></label><p id="billingHint" class="sub" style="grid-column:1/-1"></p><button class="primary" type="submit">Record payment</button></form><div class="card"><h2>Recent payments</h2>'+rows(fees,x=>'<div class="item"><b>'+safe(x.email)+'</b> · PKR '+safe(x.amount)+' · '+safe(x.method)+'<p>Billing month: '+safe(x.billing_month||'Not recorded (legacy)')+' · '+safe(new Date(x.paid_at).toLocaleString())+' · Receipt ID '+safe(x.id)+'</p><button class="secondary" data-receipt="'+safe(x.id)+'">Print receipt</button> <button class="secondary" data-receipt="'+safe(x.id)+'" data-download-receipt>Download receipt</button></div>')+'</div>';const fm=$('#feeForm'),search=$('#feeMemberSearch'),results=$('#feeMemberResults');let billing=null,billingRequest=0;const matches=()=>{const q=search.value.trim().toLowerCase();const list=members.filter(x=>!q||[x.full_name,x.membership_no,x.phone,x.email].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,30);results.innerHTML=list.length?list.map(x=>'<button type="button" class="secondary" data-fee-member="'+safe(x.id)+'" style="display:block;width:100%;text-align:left;margin:5px 0"><b>'+safe(x.full_name||x.email)+'</b> · #'+safe(x.membership_no||'—')+' · '+safe(x.phone||'No phone')+'</button>').join(''):'<p>No matching members found.</p>';results.querySelectorAll('[data-fee-member]').forEach(btn=>btn.onclick=()=>chooseMember(btn.dataset.feeMember))};const membershipField=fm.elements.membership_id,monthField=fm.elements.billing_month;
+if(view==='Fees'){const [members,fees]=await Promise.all([api('/members'),api('/fees')]);el.innerHTML=pageHeading(pageLabel(view),'Choose a member and billing month to record a payment.')+'<form id="feeForm" class="card form"><div style="grid-column:1/-1"><label>Find member by name, membership number or phone<input id="feeMemberSearch" type="search" autocomplete="off" placeholder="Type name, member ID or phone number" aria-controls="feeMemberResults"></label><div id="feeMemberResults" class="card" style="max-height:250px;overflow-y:auto;margin-top:8px"></div><p id="feeSelectedMember" class="sub" aria-live="polite"></p></div><label>Membership<select name="membership_id" required disabled><option value="">Select a member first</option></select></label><label>Billing month<select name="billing_month" required disabled><option value="">Select a member first</option></select></label><label>Amount received (PKR)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="Enter amount paid"></label><label>Method<select name="method"><option value="cash">Cash</option><option value="bank_transfer">Bank Transfer</option><option value="online_payment">Online Payment</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option></select></label><label>Payment reference (optional)<input name="reference" maxlength="120"></label><p id="billingHint" class="sub" style="grid-column:1/-1"></p><button class="primary" type="submit">Record payment</button></form><section class="card payment-ledger"><div class="analytics-panel-head"><h2>Recent payments</h2><span class="sub">'+fees.length+' shown</span></div>'+renderPaymentLedger(fees,members[0]?.currency)+'</section>';const fm=$('#feeForm'),search=$('#feeMemberSearch'),results=$('#feeMemberResults');let billing=null,billingRequest=0;const matches=()=>{const q=search.value.trim().toLowerCase();const list=members.filter(x=>!q||[x.full_name,x.membership_no,x.phone,x.email].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,30);results.innerHTML=list.length?list.map(x=>'<button type="button" class="secondary" data-fee-member="'+safe(x.id)+'" style="display:block;width:100%;text-align:left;margin:5px 0"><b>'+safe(x.full_name||x.email)+'</b> · #'+safe(x.membership_no||'—')+' · '+safe(x.phone||'No phone')+'</button>').join(''):'<p>No matching members found.</p>';results.querySelectorAll('[data-fee-member]').forEach(btn=>btn.onclick=()=>chooseMember(btn.dataset.feeMember))};const membershipField=fm.elements.membership_id,monthField=fm.elements.billing_month;
 const clearBilling=label=>{
   billing=null;
   monthField.disabled=true;
@@ -2043,6 +2079,20 @@ function memberContactLink(member){
 
 const memberMoney=(member,value)=>(member.currency||'PKR')+' '+Number(value||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const paymentMethods={cash:'Cash',bank_transfer:'Bank transfer',online_payment:'Online payment',jazzcash:'JazzCash',easypaisa:'Easypaisa'};
+
+function renderPaymentLedger(payments,currency){
+  if(!payments.length)return '<p class="sub">No payments recorded yet.</p>';
+  const dateFormat=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeZone:me.timezone});
+  return `<div class="analytics-table-wrap" role="region" aria-label="Recent payments" tabindex="0"><table class="analytics-table">
+    <thead><tr><th scope="col">Member</th><th scope="col">Paid on</th><th scope="col">Billing month</th><th scope="col">Method</th><th scope="col">Amount</th><th scope="col">Receipt</th></tr></thead>
+    <tbody>${payments.map(payment=>`<tr><th scope="row">${safe(payment.email)}</th>
+      <td>${safe(dateFormat.format(new Date(payment.paid_at)))}</td><td>${safe(payment.billing_month||'—')}</td>
+      <td>${safe(paymentMethods[payment.method]||payment.method)}${payment.reference?`<span class="sub">Ref ${safe(payment.reference)}</span>`:''}</td>
+      <td class="payment-ledger-amount">${safe(memberMoney({currency},payment.amount))}</td>
+      <td><div class="payment-ledger-actions"><button class="secondary" type="button" data-receipt="${safe(payment.id)}" aria-label="Print receipt for ${safe(payment.email)}">Print</button>
+      <button class="secondary" type="button" data-receipt="${safe(payment.id)}" data-download-receipt aria-label="Download receipt for ${safe(payment.email)}">Download</button></div></td></tr>`).join('')}</tbody>
+  </table></div>`;
+}
 
 function matchesMemberQuery(member,query){
   const text=query.trim().toLowerCase();
