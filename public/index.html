@@ -673,22 +673,14 @@ button.secondary{border:1px solid var(--tx-line)}
   .auth-welcome{min-height:170px;padding:15px}
 }
 
-/* Shared navigation */
-.shell #workspace.grid{display:block}
-.shell #workspace #nav{position:static;min-height:0;max-height:none;align-items:center;flex-direction:row;justify-content:space-between;margin-bottom:14px;gap:8px;background:transparent;border:0;box-shadow:none;overflow:visible}
-.shell #workspace .sidebar-navigation{display:flex;align-items:center;overflow:auto;scrollbar-width:thin;padding:4px;background:#fff;border-radius:999px}
-.shell #workspace .nav-group{display:flex;margin:0;flex:none}
-.shell #workspace .nav-group-label{display:none}
-.shell #workspace .sidebar-navigation .nav-link{width:auto;white-space:nowrap;color:#17212b;min-height:35px}
-.shell #workspace .sidebar-navigation .nav-link:not(.active):hover{background:#e9edf0}
-.shell #workspace #nav .nav-link.active{background:var(--tx-accent);color:var(--tx-accent-ink);box-shadow:none}
-.shell #workspace .sidebar-navigation .nav-link:focus-visible{outline-color:#334319}
-.shell #workspace .sidebar-tools{display:flex;flex-wrap:wrap;margin:0;padding:0;border:0}
-.shell #workspace .sidebar-tools .nav-link{min-height:35px;width:auto}
-.shell #workspace .nav-label{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:nowrap}
-.shell #workspace #nav .nav-link{justify-content:flex-start;border-radius:999px}
-.shell #workspace #nav .sidebar-count{position:static;margin-left:auto}
-.shell #workspace .sidebar-navigation{min-width:0;max-width:100%}
+/* Shared white sidebar */
+#workspace #nav{--nav-hover:#e9edf0;background:#fff;border-color:#e1e6ea;box-shadow:none}
+#workspace #nav .nav-link{color:#17212b;border-radius:999px}
+#workspace #nav .nav-link:not(.active):hover{background:var(--nav-hover);color:#0d1117}
+#workspace #nav .nav-link.active{background:var(--tx-accent);color:var(--tx-accent-ink);box-shadow:none}
+#workspace #nav .nav-link:focus-visible{outline-color:#334319}
+#workspace #nav .nav-group-label{color:#52606d}
+#workspace #nav .sidebar-tools{border-color:#e1e6ea}
 /* Members workspace */
 .members-heading{margin-bottom:12px}
 .members-heading>div{display:flex;gap:10px;align-items:center}
@@ -747,7 +739,6 @@ button.secondary{border:1px solid var(--tx-line)}
 .members-preview-facts strong{font-size:13px}
 @media(max-width:780px){
   .members-heroes,.members-roster-layout{grid-template-columns:minmax(0,1fr)}
-  .shell #workspace #nav{align-items:stretch;flex-direction:column}
   .members-roster .member-directory-row>*:last-child,.members-roster .member-directory-row:has([aria-expanded="true"])>*:last-child{display:block}
 }
 </style></head><body>
