@@ -3,10 +3,10 @@
   // Keep the saved preference from the earlier sidebar-only setting.
   const key = 'tx-sidebar-style';
   try {
-    if (localStorage.getItem(key) === 'dark') root.dataset.theme = 'dark';
-  } catch {}
+    root.dataset.theme = localStorage.getItem(key) === 'light' ? 'light' : 'dark';
+  } catch { root.dataset.theme = 'dark'; }
   const colorKeys = {accent: 'tx-accent-color', qr: 'tx-qr-color'};
-  const defaults = {accent: '#d90019', qr: '#000000'};
+  const defaults = {accent: '#f5993a', qr: '#000000'};
   const presets = [
     {id:'minimal-green', name:'Minimal Green', shades:['#051f20','#0b2b26','#163832','#235347','#8eb69b','#daf1de']},
     {id:'steel-blue', name:'Steel Blue', shades:['#06141b','#11212d','#253745','#4a5c6a','#9ba8ab','#ccd0cf']},
@@ -87,7 +87,7 @@
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const updateBrowserColor = () => {
     const dark = root.dataset.theme === 'dark';
-    themeColor.content = selectedPreset ? selectedPreset.shades.at(dark ? 0 : -1) : dark ? '#15161c' : '#d5d7db';
+    themeColor.content = selectedPreset ? selectedPreset.shades.at(dark ? 0 : -1) : dark ? '#1b1d22' : '#d5d7db';
   };
   updateBrowserColor();
   window.setTrainerXTheme = theme => {

@@ -1,4 +1,36 @@
 @font-face {
+  font-family: Poppins;
+  src: url('/fonts/poppins-400.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Poppins;
+  src: url('/fonts/poppins-600.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Poppins;
+  src: url('/fonts/poppins-700.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Poppins;
+  src: url('/fonts/poppins-800.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+}
+
+@font-face {
   font-family: Inter;
   src: url('/fonts/inter-latin.woff2') format('woff2');
   font-style: normal;
@@ -8,20 +40,20 @@
 
 :root {
   --chart-revenue: #202020;
-  --chart-expense: #d90019;
+  --chart-expense: #a54b0d;
   --chart-surplus: #202020;
   --chart-deficit: var(--chart-expense);
-  --chart-attendance: #b60018;
-  --chart-hourly: #545454;
-  --chart-membership: #77111e;
+  --chart-attendance: #9e4d15;
+  --chart-hourly: #a54b0d;
+  --chart-membership: #93430e;
   --chart-utilities: #797979;
-  --chart-other: #de6975;
+  --chart-other: #b0784a;
   --chart-guide: #d0d0d0;
   --chart-baseline: #777777;
   --chart-tooltip: #ffffff;
   --chart-ink: #202020;
   color-scheme: light;
-  font-family: Inter, system-ui, sans-serif;
+  font-family: Poppins, Inter, system-ui, sans-serif;
   color: var(--tx-text);
   background: var(--tx-bg);
   --tx-bg: #d5d7db;
@@ -35,68 +67,68 @@
   --tx-frame: linear-gradient(150deg,#ffffffb5,#eef0f3a8);
   --tx-frame-line: #ffffffcc;
   --tx-frame-inset: #ffffff38;
-  --tx-danger: #72293b;
-  --tx-danger-surface: #eee3e7;
+  --tx-danger: #854816;
+  --tx-danger-surface: #faebdc;
   --tx-line: #c9cbd0;
   --tx-text: #17181c;
   --tx-muted: #555861;
-  --tx-red-halo: #e0002338;
-  --tx-red-halo-strong: #f51b426a;
-  --tx-accent: #d90019;
-  --tx-accent-hover: #b40016;
-  --tx-accent-soft: #a60016;
-  --tx-accent-tint: #ffe4e7;
-  --tx-focus: #c90019;
-  --tx-featured: linear-gradient(145deg,#9b0014,#4b000b);
-  --tx-featured-line: #ad1730;
-  --tx-accent-ink: #fff;
+  --tx-red-halo: #f5993a38;
+  --tx-red-halo-strong: #f5993a6a;
+  --tx-accent: #f5993a;
+  --tx-accent-hover: #ffac58;
+  --tx-accent-soft: #89400c;
+  --tx-accent-tint: #ffead6;
+  --tx-focus: #a54b0d;
+  --tx-featured: linear-gradient(145deg,#653a1e,#382a22);
+  --tx-featured-line: #a85c26;
+  --tx-accent-ink: #21170f;
   --tx-backdrop:
     radial-gradient(ellipse at -20% 90%, transparent 46%, #f9fafbc9 46.6%, #f5f6f8b0 49%, #777d8c2e 55%, transparent 57%),
     radial-gradient(ellipse at 104% -34%, transparent 53%, #62697945 54%, #f6f7fa9e 58%, transparent 60%),
     radial-gradient(ellipse at 12% -9%, #f7f8fa 6%, #eceef1 25%, transparent 44%),
-    radial-gradient(ellipse at 91% 18%, #cf8c95 0%, #e4bdc2 28%, transparent 48%),
+    radial-gradient(ellipse at 91% 18%, #dba97d 0%, #efd8c3 28%, transparent 48%),
     radial-gradient(ellipse at 72% 112%, #f7f8f9 5%, #e4e6eb 22%, transparent 53%),
     repeating-linear-gradient(134deg, #e6e8ec 0%, #c7cad1 19%, #eff0f2 37%, #afb3bd 54%, #e2e4e8 72%);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --tx-bg: #15161c;
-  --tx-panel: #22242e;
-  --tx-raised: #282a36;
-  --tx-control: #191b24;
-  --tx-subtle: #303341;
-  --tx-hover: #383c4b;
-  --tx-line: #424656;
+  --tx-bg: #1b1d22;
+  --tx-panel: #24272d;
+  --tx-raised: #2b2e35;
+  --tx-control: #1b1d22;
+  --tx-subtle: #30343b;
+  --tx-hover: #373b43;
+  --tx-line: #3a3e47;
   --tx-card-line: var(--tx-line);
   --tx-line-hover: #697086;
   --tx-text: #f1f2f6;
-  --tx-muted: #b7bdcd;
-  --tx-red-halo: #ff23445c;
-  --tx-red-halo-strong: #ff345aaf;
-  --tx-accent: #d90019;
-  --tx-accent-hover: #be0016;
-  --tx-accent-soft: #ff929d;
-  --tx-accent-tint: #4b1b26;
-  --tx-focus: #ff5b6a;
-  --tx-featured: linear-gradient(145deg,#800018,#38000a);
-  --tx-featured-line: #a83145;
-  --tx-accent-ink: #fff;
-  --tx-danger: #ffa5b7;
-  --tx-danger-surface: #402532;
-  --tx-frame: linear-gradient(145deg,#20222b,#181a23);
-  --tx-frame-line: #373b49;
+  --tx-muted: #b5b8c0;
+  --tx-red-halo: #f5993a42;
+  --tx-red-halo-strong: #f5993a80;
+  --tx-accent: #f5993a;
+  --tx-accent-hover: #ffac58;
+  --tx-accent-soft: #ffb878;
+  --tx-accent-tint: #453024;
+  --tx-focus: #f5993a;
+  --tx-featured: linear-gradient(145deg,#422c20,#24272d);
+  --tx-featured-line: #9d5c2c;
+  --tx-accent-ink: #21170f;
+  --tx-danger: #ffc591;
+  --tx-danger-surface: #443125;
+  --tx-frame: linear-gradient(145deg,#24272d,#1b1d22);
+  --tx-frame-line: #343740;
   --tx-frame-inset: #ffffff06;
-  --tx-backdrop: radial-gradient(ellipse at 85% 0%,#401c27,transparent 65%);
+  --tx-backdrop: radial-gradient(ellipse at 85% 0%,#382c25,transparent 65%);
   --chart-revenue: #f5f5f5;
-  --chart-expense: #ff4659;
+  --chart-expense: #f5993a;
   --chart-surplus: #f5f5f5;
   --chart-deficit: var(--chart-expense);
-  --chart-attendance: #ff8793;
-  --chart-hourly: #bdbdbd;
-  --chart-membership: #dc4254;
+  --chart-attendance: #ffac64;
+  --chart-hourly: #f5993a;
+  --chart-membership: #f5993a;
   --chart-utilities: #ababab;
-  --chart-other: #bc727c;
+  --chart-other: #bc9572;
   --chart-guide: #474747;
   --chart-baseline: #a0a0a0;
   --chart-tooltip: #262626;

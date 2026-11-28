@@ -577,6 +577,40 @@ button.secondary{border:1px solid var(--tx-line)}
   .analytics-membership .insight-panels{grid-template-columns:minmax(0,1fr)}
   .analytics .card{padding:11px}
 }
+
+/* Charcoal and tangerine workspace */
+.shell{border-radius:28px;box-shadow:0 18px 46px #0002}
+:root[data-theme="dark"] .shell{background:var(--tx-bg);box-shadow:0 18px 46px #0005}
+.shell .card,.insight .card,.analytics .card{border-radius:24px}
+:root[data-theme="dark"] .shell .card{box-shadow:0 5px 18px #0002}
+#nav{border-radius:24px}
+#nav .nav-link{border-radius:999px}
+#nav .nav-link.active{box-shadow:0 0 15px var(--tx-red-halo)}
+.insight .insight-summary .insight-featured .insight-stat-icon{background:var(--tx-accent);color:var(--tx-accent-ink)}
+.insight-summary .insight-stat strong,.analytics-total strong{font-weight:800}
+.insight .dashboard-revenue .trend-chart{--plot-height:155px}
+.insight .dashboard-growth .trend-chart{--plot-height:133px}
+.trend-dot.trend-end-marker{width:8px;height:8px;box-shadow:0 0 0 2px var(--chart-tooltip),0 0 9px var(--tx-red-halo-strong)}
+.member-card .member-avatar{border-radius:50%;background:var(--tx-accent-tint);color:var(--tx-accent-soft)}
+.member-card .member-person{align-items:center}
+.member-plan-tag:empty{display:none}
+.member-plan-tag{display:inline-block;padding:3px 8px;border-radius:999px;background:var(--tx-subtle);color:var(--tx-text);font-size:11px}
+.member-card .member-status:not(.inactive):not(.expired){background:var(--tx-accent);color:var(--tx-accent-ink)}
+@media(min-width:1120px){
+  .grid:has(.insight,.analytics) #nav{border-radius:24px}
+}
+@media(max-width:520px){
+  .shell .card,.insight .card,.analytics .card{border-radius:18px}
+  .insight .dashboard-revenue .trend-chart,.insight .dashboard-growth .trend-chart{--plot-height:110px}
+  .member-card .member-person{gap:6px}
+}
+
+.header-avatar,.header-notifications{display:grid;place-items:center;width:35px;height:35px;flex:none;border-radius:50%}
+.header-avatar{background:var(--tx-subtle);color:var(--tx-text);font-weight:800}
+.header-notifications{position:relative;padding:0}
+.header-notifications svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.header-notifications .sidebar-count{position:absolute;top:-5px;right:-5px;min-width:16px;padding:1px 3px;font-size:9px}
+@media(max-width:520px){.header-avatar{display:none}}
 </style></head><body>
 <div class="shell"><header>
   <div class="header-brand" translate="no">
@@ -585,7 +619,7 @@ button.secondary{border:1px solid var(--tx-line)}
       <span class="header-wordmark">TRAINER<span class="brand-x">X</span><small>.io</small></span>
       <span class="header-brand-subtitle">Gym Management Suite</span>
     </div>
-  </div><div class="row"><span id="identity" class="sub"></span><button id="logout" class="secondary hidden">Log out</button></div></header>
+  </div><div class="row"><button id="headerNotifications" type="button" class="secondary header-notifications hidden" aria-haspopup="dialog" aria-label="Notifications"></button><span class="header-avatar hidden" id="headerAvatar" aria-hidden="true"></span><span id="identity" class="sub"></span><button id="logout" class="secondary hidden">Log out</button></div></header>
 <section id="setup" class="card hidden" style="max-width:500px;margin:16px auto"><h1>Set up TrainerX</h1><p>Create the first platform administrator. Enter the BOOTSTRAP_TOKEN from your Railway service variables, along with your administrator credentials.</p><form id="setupForm" class="form"><label>Admin email<input name="email" type="email" required autocomplete="email"></label><label>Admin password (12+ characters)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><label>Setup token<input name="token" type="password" required autocomplete="off"></label><button class="primary" type="submit">Create administrator</button></form><p id="setupNotice" role="status"></p></section><section id="login" class="card"><div class="sub" style="letter-spacing:.08em;color:var(--tx-accent)">TRAINERX ACCESS PORTAL</div><h1 id="portalTitle">Welcome to TrainerX.</h1><p id="portalDescription">Sign in to access your gym management dashboard.</p><form id="loginForm" class="form"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary" type="submit">Sign in</button><p id="loginNotice" role="status" style="grid-column:1/-1"></p></form><div style="margin-top:24px;display:flex;flex-direction:column;align-items:flex-start;gap:12px"><a id="adminAccess" href="/admin" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Super Admin access</a><a id="backToGym" href="/gym" class="hidden" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Back to gym owner sign in</a><button id="recoverToggle" type="button" style="font-size:12px;font-weight:400;background:transparent;color:var(--tx-muted);padding:0;text-decoration:underline;text-underline-offset:3px" class="hidden">Forgot Super Admin password?</button></div><form id="recoverForm" class="form hidden" style="margin-top:18px"><label>Super Admin email<input name="email" type="email" required></label><label>New password (12+ characters)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><label>Railway BOOTSTRAP_TOKEN<input name="token" type="password" required autocomplete="off"></label><button class="primary" type="submit">Reset Super Admin password</button></form><p id="recoverNotice" role="status"></p></section>
 <footer id="loginFooter" style="text-align:center;margin:14px auto 8px;font-size:12px;color:var(--tx-muted);line-height:1.9"><div>Designed &amp; Developed by <strong style="color:var(--tx-accent-soft);font-weight:600">JFUIX</strong></div><div>© 2026 ARTIOSIS – Digital Solutions. All rights reserved.</div></footer>
 <div id="workspace" class="grid hidden"><a class="skip-link" href="#mainContent">Skip to content</a><nav id="nav" aria-label="Main navigation"></nav>
@@ -682,7 +716,7 @@ function stopView(){
   if(gateTimer){clearInterval(gateTimer);gateTimer=null}
   if(scannerStream){scannerStream.getTracks().forEach(t=>t.stop());scannerStream=null}
 }
-function showShell(){const logged=!!me;$('#setup').classList.add('hidden');$('#login').classList.toggle('hidden',logged);$('#workspace').classList.toggle('hidden',!logged);$('#loginFooter').classList.toggle('hidden',logged);$('#logout').classList.toggle('hidden',!logged);$('#identity').textContent=logged?me.role+' · '+me.email:'';if(logged){view=viewFromURL();render({replaceURL:true});startOwnerNotifications()}else{stopOwnerNotifications();$('#sidebarPanel').close();stopView();financeDates=null}}
+function showShell(){const logged=!!me;$('#setup').classList.add('hidden');$('#login').classList.toggle('hidden',logged);$('#workspace').classList.toggle('hidden',!logged);$('#loginFooter').classList.toggle('hidden',logged);$('#logout').classList.toggle('hidden',!logged);$('#identity').textContent=logged?me.role+' · '+me.email:'';$('#headerAvatar').textContent=logged?me.email.slice(0,1).toUpperCase():'';$('#headerAvatar').classList.toggle('hidden',!logged);$('#headerNotifications').classList.toggle('hidden',me?.role!=='owner');if(logged){view=viewFromURL();render({replaceURL:true});startOwnerNotifications()}else{stopOwnerNotifications();$('#sidebarPanel').close();stopView();financeDates=null}}
 const request=api;
 async function render({enrollMember=false,replaceURL=false,openGymSettings=false,reminderTarget=null,duesKind='overdue'}={}){
   if(new URL(location.href).searchParams.get('view')!==routeSlug(view)){
@@ -765,7 +799,7 @@ if(view==='Financials'){
         ${renderTrendChart('monthly-attendance','Check-ins for the last six months',monthlyChartPoints(trends,'visits'),[{color:'var(--chart-attendance)',format:chartVisitLabel}])}
       </section>
       <section class="card"><h2>Membership growth</h2>
-        ${renderTrendChart('membership-growth','New members for the last six months',monthlyChartPoints(trends,'joined'),[{color:'var(--chart-membership)',format:count=>count+(count===1?' new member':' new members')}])}
+        ${renderTrendChart('membership-growth','New members for the last six months',monthlyChartPoints(trends,'joined'),[{color:'var(--chart-membership)',format:count=>count+(count===1?' new member':' new members')}],{smooth:true,endMarker:true})}
       </section>
     </div>
         <details class="card insight-disclosure">
@@ -820,6 +854,7 @@ if(view==='Financials'){
 if(view==='Insight'){
   const attendanceTrendUrl='/attendance-trends';
   const accountRequest=api('/gym-account').catch(()=>null);
+  const growthRequest=api('/membership-trends').catch(()=>null);
   const initialTrend=api(attendanceTrendUrl).catch(()=>null);
   const duesRequest=api('/alerts').catch(()=>null);
   const [report,insights,attendance]=await Promise.all([
@@ -827,6 +862,13 @@ if(view==='Insight'){
   ]);
   signal.throwIfAborted();
   renderInsight(el,report,insights);
+  void growthRequest.then(trends=>{
+    if(signal.aborted)return;
+    const panel=el.querySelector('#dashboardGrowthChart');
+    panel.innerHTML=trends?renderTrendChart('dashboard-member-growth','New members by month',monthlyChartPoints(trends,'joined'),
+      [{color:'var(--chart-membership)',format:count=>count+(count===1?' new member':' new members')}],{smooth:true,endMarker:true})
+      :'<p class="sub">Member growth is temporarily unavailable.</p>';
+  });
   const lookup=el.querySelector('#quickMemberSearch');
   const field=lookup.querySelector('input');
   const results=lookup.querySelector('[data-lookup-results]');
@@ -949,7 +991,9 @@ const memberCard=member=>{
   return `<article class="card member-card" data-card-member="${safe(member.id)}">
     <div class="member-card-head">
       <div class="member-person">
+        <span class="member-avatar" aria-hidden="true">${safe(name.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('').toUpperCase())}</span>
         <div><h2>${safe(name)}</h2><p>Membership #${safe(member.membership_no||'—')}</p>
+          <span class="member-plan-tag">${safe(member.plan)}</span>
           <p class="member-card-joined">Joined ${safe(termDate(member.joined_on))}</p></div>
       </div>
       <div class="member-card-state">
@@ -1298,7 +1342,7 @@ function financialPoints(entries,dates){
 
 const chartAxisFormat=new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:2});
 const chartVisitLabel=count=>count+(count===1?' check-in':' check-ins');
-function renderTrendChart(id,label,points,series,{bars=false,minStep=1}={}){
+function renderTrendChart(id,label,points,series,{bars=false,minStep=1,smooth=false,endMarker=false}={}){
   if(!points.length)return '<p class="sub">No data for this period.</p>';
   const values=points.flatMap(point=>point.values);
   const peak=Math.max(...values),trough=Math.min(...values);
@@ -1313,14 +1357,14 @@ function renderTrendChart(id,label,points,series,{bars=false,minStep=1}={}){
   const width=700;
   const slot=width/points.length;
   const x=index=>slot*(index+.5);
-  const barColor=value=>value<0?'var(--chart-deficit)':'var(--chart-surplus)';
+  const barColor=value=>series[0].color||(value<0?'var(--chart-deficit)':'var(--chart-surplus)');
   const pointColor=(value,index)=>bars?barColor(value):series[index].color;
   const barsMarkup=()=>points.map((point,index)=>{
     const value=point.values[0];
     const base=y(0),tip=y(value);
     const barWidth=Math.min(48,slot*.5);
     return `<rect x="${x(index)-barWidth/2}" y="${Math.min(base,tip)}" width="${barWidth}" height="${Math.abs(base-tip)}"
-      rx="3"${value<0?' class="chart-glow-mark"':''} fill="${barColor(value)}" fill-opacity=".86"/>`;
+      rx="${series[0].color?barWidth/2:3}"${value<0?' class="chart-glow-mark"':''} fill="${barColor(value)}" fill-opacity=".86"/>`;
   }).join('');
   const paths=bars?barsMarkup():series.map(({color,dash},index)=>{
     const gradient=id+'-fill-'+index;
@@ -1330,7 +1374,10 @@ function renderTrendChart(id,label,points,series,{bars=false,minStep=1}={}){
     </linearGradient></defs>`;
     const coordinates=points.map((point,i)=>x(i)+','+y(point.values[index]));
     if(points.length===1)coordinates[0]=`0,${y(points[0].values[index])} L${width},${y(points[0].values[index])}`;
-    const line='M'+coordinates.join(' L');
+    const line=smooth&&points.length>1?'M'+coordinates[0]+points.slice(1).map((point,i)=>{
+      const middle=(x(i)+x(i+1))/2;
+      return ` C${middle},${y(points[i].values[index])} ${middle},${y(point.values[index])} ${coordinates[i+1]}`;
+    }).join(''):'M'+coordinates.join(' L');
     const start=points.length===1?0:x(0);
     const end=points.length===1?width:x(points.length-1);
     return shade+`<path d="${line} L${end},100 H${start} Z" fill="${fill}"/>
@@ -1350,7 +1397,7 @@ function renderTrendChart(id,label,points,series,{bars=false,minStep=1}={}){
           const values=series.map((item,i)=>item.format(point.values[i]));
           return `<div class="trend-point${index>=points.length/2?' trend-point-right':''}" tabindex="${index===points.length-1?0:-1}" role="group"
             aria-label="${safe([detail,...values].join(', '))}">
-            ${point.values.map((value,i)=>`<span class="trend-dot${bars||point.sparse?' inspection-only':''}${glowingChartColors.has(pointColor(value,i))?' chart-glow-dot':''}" aria-hidden="true" style="top:${y(value)}%;background:${pointColor(value,i)}"></span>`).join('')}
+            ${point.values.map((value,i)=>`<span class="trend-dot${bars||point.sparse?' inspection-only':''}${endMarker&&index===points.length-1?' trend-end-marker':''}${glowingChartColors.has(pointColor(value,i))?' chart-glow-dot':''}" aria-hidden="true" style="top:${y(value)}%;background:${pointColor(value,i)}"></span>`).join('')}
             <span class="trend-label${point.sparse?' sparse':''}" aria-hidden="true">${safe(point.label)}</span>
             <span class="trend-tooltip" aria-hidden="true"><strong>${safe(detail)}</strong>${values.map((value,i)=>`<span class="trend-tooltip-value"><i${glowingChartColors.has(pointColor(point.values[i],i))?' class="chart-glow-dot"':''} style="--point-color:${pointColor(point.values[i],i)}"></i><span>${safe(value)}</span></span>`).join('')}</span>
           </div>`;
@@ -1407,8 +1454,8 @@ function renderWeeklyAttendance(trend){
   </div>
   ${renderTrendChart('weekly-attendance','Daily check-ins for the last seven days',dailyPoints,[{color:'var(--chart-attendance)',format:chartVisitLabel}])}
   <div class="attendance-hourly">
-    <h3>Check-ins by hour</h3>
-    ${renderTrendChart('hourly-attendance','Check-ins by hour in '+timezone,hourlyPoints,[{color:'var(--chart-hourly)',format:chartVisitLabel}])}
+    <h3>Peak gym hours</h3>
+    ${renderTrendChart('hourly-attendance','Check-ins by hour in '+timezone,hourlyPoints,[{color:'var(--chart-hourly)',format:chartVisitLabel}],{bars:true})}
   </div>`;
 }
 
@@ -1487,6 +1534,10 @@ function renderInsight(el,report,insights,attendanceTrend){
           </details>
       </div>
       <div class="insight-main">
+        <section class="card dashboard-growth">
+          <div class="insight-panel-head"><h2>Member growth</h2><span class="insight-period">New members · Last 6 months</span></div>
+          <div id="dashboardGrowthChart"><p class="sub">Loading member growth…</p></div>
+        </section>
         <div class="insight-panels dashboard-revenue">
             <section class="card">
               <div class="insight-panel-head"><h2>Revenue</h2><span class="insight-period">Last 7 days</span></div>
@@ -2041,14 +2092,18 @@ function renderSidebar(navView){
     <div class="sidebar-tools"><span class="nav-group-label">Workspace</span>${tool('Help')}${tool('Settings')}${tool('Share')}</div>`;
   updateNotificationBadge();
 }
+const headerNotifications=$('#headerNotifications');
+headerNotifications.innerHTML=navIcon('Notifications')+'<span class="sidebar-count hidden" aria-hidden="true"></span>';
+headerNotifications.onclick=()=>openSidebarPanel('Notifications');
 function updateNotificationBadge(){
-  const button=$('[data-sidebar-panel="Notifications"]');
-  if(!button)return;
   const count=notificationData?.unread??0;
-  const badge=button.querySelector('.sidebar-count');
-  badge.textContent=count>99?'99+':String(count);
-  badge.classList.toggle('hidden',count===0);
-  button.setAttribute('aria-label',count?`Notifications, ${count} unread reminders`:'Notifications');
+  for(const button of [headerNotifications,$('[data-sidebar-panel="Notifications"]')]){
+    if(!button)continue;
+    const badge=button.querySelector('.sidebar-count');
+    badge.textContent=count>99?'99+':String(count);
+    badge.classList.toggle('hidden',count===0);
+    button.setAttribute('aria-label',count?`Notifications, ${count} unread reminders`:'Notifications');
+  }
 }
 function stopOwnerNotifications(){
   reminderToast.classList.add('hidden');
