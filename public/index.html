@@ -553,11 +553,15 @@ button.secondary{border:1px solid var(--tx-line)}
 .analytics-activity .trend-chart{--plot-height:150px}
 .analytics-cashflow .trend-chart{--plot-height:115px}
 .analytics-membership,.analytics-ledger{display:grid;gap:10px;min-width:0}
-.analytics-membership .insight-panels{gap:10px}
+.analytics-membership{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.analytics-membership>details{grid-column:1/-1}
+.analytics-membership .insight-disclosure-title{font-size:19px;font-weight:700}
 .analytics-membership .card>h2{margin-bottom:8px}
 .analytics-ledger .analytics-table-wrap{max-height:420px;overscroll-behavior:contain}
 .analytics-ledger .analytics-table thead{position:sticky;top:0;background:var(--tx-raised)}
 @media(min-width:980px){
+  .analytics-membership{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .analytics-membership>details{grid-column:auto}
   .analytics-grid,.analytics-ledger{grid-template-columns:minmax(0,1fr) minmax(250px,32%)}
   .analytics-grid{grid-template-areas:"activity breakdown" "cashflow breakdown";grid-template-rows:auto auto}
   .analytics-ledger{grid-template-areas:"transactions expense";align-items:start}
@@ -567,7 +571,7 @@ button.secondary{border:1px solid var(--tx-line)}
 @media(max-width:520px){
   .analytics-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
   .analytics-controls button{padding-inline:5px}
-  .analytics-membership .insight-panels{grid-template-columns:minmax(0,1fr)}
+  .analytics-membership{grid-template-columns:minmax(0,1fr)}
   .analytics .card{padding:11px}
 }
 
@@ -971,28 +975,26 @@ if(view==='Financials'){
       </section>
     </div>
     <div class="analytics-membership">
-    <div class="insight-panels">
+      <details class="card insight-disclosure">
+        <summary>
+          <div><span class="insight-disclosure-title">Retention and churn</span><span class="insight-period">Last 6 months</span></div>
+        </summary>
+        <div class="insight-disclosure-body">
+          <p class="insight-retention-hint">Based on members whose memberships were in force at the start of each month.</p>
+          <div class="analytics-table-wrap" tabindex="0" role="region" aria-label="Retention and churn"><table class="insight-table insight-retention">
+            <thead><tr><th scope="col">Month</th><th scope="col">Opening members</th><th scope="col">Retained</th><th scope="col">Churned</th></tr></thead>
+            <tbody>${trends.map(row=>`<tr><th scope="row">${safe(row.month)}</th><td>${row.opening}</td>
+              <td>${row.opening?Math.round(row.retained/row.opening*100)+'%':'—'}</td>
+              <td>${row.opening?row.opening-row.retained:'—'}</td></tr>`).join('')}</tbody>
+          </table></div>
+        </div>
+      </details>
       <section class="card"><h2>Monthly attendance</h2>
         ${renderTrendChart('monthly-attendance','Check-ins for the last six months',monthlyChartPoints(trends,'visits'),[{color:'var(--chart-attendance)',format:chartVisitLabel}])}
       </section>
       <section class="card"><h2>Membership growth</h2>
         ${renderTrendChart('membership-growth','New members for the last six months',monthlyChartPoints(trends,'joined'),[{color:'var(--chart-membership)',format:count=>count+(count===1?' new member':' new members')}],{smooth:true,endMarker:true})}
       </section>
-    </div>
-        <details class="card insight-disclosure">
-          <summary>
-            <div><span class="insight-disclosure-title">Retention and churn</span><span class="insight-period">Last 6 months</span></div>
-          </summary>
-          <div class="insight-disclosure-body">
-            <p class="insight-retention-hint">Based on members whose memberships were in force at the start of each month.</p>
-            <div class="analytics-table-wrap" tabindex="0" role="region" aria-label="Retention and churn"><table class="insight-table insight-retention">
-              <thead><tr><th scope="col">Month</th><th scope="col">Opening members</th><th scope="col">Retained</th><th scope="col">Churned</th></tr></thead>
-              <tbody>${trends.map(row=>`<tr><th scope="row">${safe(row.month)}</th><td>${row.opening}</td>
-                <td>${row.opening?Math.round(row.retained/row.opening*100)+'%':'—'}</td>
-                <td>${row.opening?row.opening-row.retained:'—'}</td></tr>`).join('')}</tbody>
-            </table></div>
-          </div>
-        </details>
     </div>
     <div class="analytics-ledger">
     <section class="card analytics-expense-form">
