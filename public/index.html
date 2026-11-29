@@ -694,7 +694,7 @@ button.secondary{border:1px solid var(--tx-line)}
   .members-roster-layout{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}
 }
 .members-roster #memberList{min-width:0}
-.members-roster #memberList .member-directory{border-radius:6px;}
+.members-roster #memberList .member-directory{border-radius:14px;}
 .members-roster .member-directory>table{min-width:0}
 .members-roster .member-directory-row>*{padding:6px 8px}
 .members-roster .member-directory-row>*:nth-child(2){display:none}
@@ -1286,7 +1286,7 @@ const memberCard=member=>{
     ['Address',member.residential_address]
   ];
   return `<tbody data-card-member="${safe(member.id)}">
-    <tr class="member-directory-row">
+    <tr class="member-directory-row" data-member-status="${safe(state)}">
       <th scope="row"><div class="member-person">
         <span class="member-avatar" aria-hidden="true">${safe(memberInitials(name))}</span>
         <div><button type="button" class="member-select" data-member-action="select">${safe(name)}</button><span class="sub">#${safe(member.membership_no||'—')}</span></div>

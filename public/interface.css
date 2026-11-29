@@ -263,3 +263,60 @@ button.secondary:hover { background:var(--tx-hover); }
 }
 .analytics-donut-total span { color:var(--tx-muted); font-size:11px; }
 .expense-swatch { width:9px; height:9px; flex:none; border-radius:50%; background:var(--expense-color); }
+
+/* Member directory */
+.members-roster #memberList .member-directory {
+  padding:10px;
+  background:var(--tx-panel);
+  box-shadow:none;
+}
+.member-directory > table { border-collapse:separate; border-spacing:0; }
+.member-directory > table > thead { background:transparent; }
+.member-directory > table > thead th {
+  padding:10px 9px;
+  border:0;
+  background:var(--tx-subtle);
+  color:var(--tx-text);
+  font-weight:600;
+}
+.member-directory > table > thead th:first-child { border-radius:20px 0 0 20px; }
+.member-directory > table > thead th:last-child { border-radius:0 20px 20px 0; }
+.members-roster .member-directory-row > * { padding:7px 9px; font-size:13px; }
+.member-directory-row td:nth-child(4),.member-directory-row td:nth-child(5) { font-variant-numeric:tabular-nums; }
+.member-directory-row .member-avatar {
+  width:28px;
+  height:28px;
+  flex:none;
+  font-size:11px;
+}
+.member-directory-row .member-select { font-weight:650; }
+.members-roster [data-member-selected] .member-directory-row {
+  background:color-mix(in srgb,var(--tx-accent) 9%,var(--tx-panel));
+}
+.members-roster [data-member-selected] .member-directory-row th {
+  box-shadow:inset 2px 0 var(--tx-accent-soft);
+}
+.members-roster .member-directory-actions button.secondary {
+  min-height:32px;
+  padding:4px 8px;
+  background:transparent;
+}
+.members-roster .member-directory-actions button.secondary:hover { background:var(--tx-hover); }
+.member-directory .member-directory-row .member-status {
+  padding:4px 8px;
+  border:0;
+  border-radius:999px;
+  background:var(--tx-subtle);
+  color:var(--tx-muted);
+}
+.member-directory [data-member-status="Active"] .member-status { background:#dceddf; color:#235d36; }
+.member-directory [data-member-status="Expired"] .member-status { background:#f6e2e4; color:#872d41; }
+.member-directory [data-member-status="Frozen"] .member-status { background:#f5e9d4; color:#774a15; }
+:root[data-theme="dark"] .member-directory [data-member-status="Active"] .member-status { background:#204638; color:#a3dfad; }
+:root[data-theme="dark"] .member-directory [data-member-status="Expired"] .member-status { background:#472a36; color:#ffb2c1; }
+:root[data-theme="dark"] .member-directory [data-member-status="Frozen"] .member-status { background:#493a26; color:#f3d394; }
+@media(max-width:720px) {
+  .members-roster .member-directory-row > * { padding:0; }
+  .members-roster [data-member-selected] .member-directory-row th { box-shadow:none; }
+  .members-roster [data-member-selected] .member-directory-row { box-shadow:inset 2px 0 var(--tx-accent-soft); }
+}
