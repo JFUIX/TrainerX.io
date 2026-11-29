@@ -99,6 +99,7 @@ async function render({enrollMember=false,replaceURL=false,openGymSettings=false
   let memberData;
   const navView=me.role==='owner'&&['Alerts','Workouts'].includes(view)?'Insight':view;
   notice('');
+  $('#headerPage').textContent=pageLabel(view);
   renderSidebar(navView);
   const el=$('#content');
   el.innerHTML=`<div class="page-loading" role="status"><p>Loading ${safe(pageLabel(view))}…</p>
