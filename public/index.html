@@ -836,11 +836,28 @@ button.secondary{border:1px solid var(--tx-line)}
       <span class="header-wordmark">TRAINER<span class="brand-x">X</span><small>.io</small></span>
       <span class="header-brand-subtitle">Gym Management Suite</span>
     </div>
-  </div><div class="row"><button id="headerNotifications" type="button" class="secondary header-notifications hidden" aria-haspopup="dialog" aria-label="Notifications"></button><span class="header-avatar hidden" id="headerAvatar" aria-hidden="true"></span><span id="identity" class="sub"></span><button id="logout" class="secondary hidden">Log out</button></div></header>
+  </div>
+  <nav class="public-topbar" aria-label="TrainerX">
+    <a href="#trainerxProduct" aria-current="location">Product</a>
+    <button type="button" data-public-info="workflow" aria-haspopup="dialog">How it works</button>
+    <button type="button" data-public-info="pricing" aria-haspopup="dialog">Pricing</button>
+    <button type="button" data-public-info="security" aria-haspopup="dialog">Security</button>
+    <button type="button" data-public-info="docs" aria-haspopup="dialog">Docs</button>
+  </nav>
+  <div class="public-topbar-actions">
+    <a href="#login" id="topLogin">Login</a>
+    <button type="button" id="topTrial" data-public-info="trial" aria-haspopup="dialog">Free Trial</button>
+  </div>
+  <div class="row"><button id="headerNotifications" type="button" class="secondary header-notifications hidden" aria-haspopup="dialog" aria-label="Notifications"></button><span class="header-avatar hidden" id="headerAvatar" aria-hidden="true"></span><span id="identity" class="sub"></span><button id="logout" class="secondary hidden">Log out</button></div></header>
 <section id="setup" class="card hidden" style="max-width:500px;margin:16px auto"><h1>Set up TrainerX</h1><p>Create the first platform administrator. Enter the BOOTSTRAP_TOKEN from your Railway service variables, along with your administrator credentials.</p><form id="setupForm" class="form"><label>Admin email<input name="email" type="email" required autocomplete="email"></label><label>Admin password (12+ characters)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><label>Setup token<input name="token" type="password" required autocomplete="off"></label><button class="primary" type="submit">Create administrator</button></form><p id="setupNotice" role="status"></p></section><div class="auth-workspace">
-<section class="auth-editorial" aria-label="About TrainerX"><div><h2>Gym Management Suite</h2><p>Manage memberships, attendance, payments and reports.</p></div></section>
+<section id="trainerxProduct" class="auth-editorial" aria-label="About TrainerX"><div><h2>Gym Management Suite</h2><p>Manage memberships, attendance, payments and reports.</p></div></section>
 <section id="login" class="card"><h1 id="portalTitle">Welcome to TrainerX.</h1><p id="portalDescription">Sign in to access your gym management dashboard.</p><form id="loginForm" class="form"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary" type="submit">Sign in</button><p id="loginNotice" role="status" style="grid-column:1/-1"></p></form><div style="margin-top:24px;display:flex;flex-direction:column;align-items:flex-start;gap:12px"><a id="adminAccess" href="/admin" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Super Admin access</a><a id="backToGym" href="/gym" class="hidden" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Back to gym owner sign in</a><button id="recoverToggle" type="button" style="font-size:12px;font-weight:400;background:transparent;color:var(--tx-muted);padding:0;text-decoration:underline;text-underline-offset:3px" class="hidden">Forgot Super Admin password?</button></div><form id="recoverForm" class="form hidden" style="margin-top:18px"><label>Super Admin email<input name="email" type="email" required></label><label>New password (12+ characters)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><label>Railway BOOTSTRAP_TOKEN<input name="token" type="password" required autocomplete="off"></label><button class="primary" type="submit">Reset Super Admin password</button></form><p id="recoverNotice" role="status"></p></section>
 </div>
+<dialog id="trialInfo" aria-labelledby="trialTitle">
+  <h2 id="trialTitle"></h2>
+  <p id="publicInfoText"></p>
+  <form method="dialog"><button class="secondary" type="submit">Close</button></form>
+</dialog>
 <footer id="loginFooter">© 2026 Artiosis</footer>
 <div id="workspace" class="grid hidden"><a class="skip-link" href="#mainContent">Skip to content</a><nav id="nav" aria-label="Main navigation"></nav>
 <aside class="reminder-toast hidden" id="reminderToast" aria-label="Sign-in reminders">
@@ -2825,6 +2842,22 @@ $('#content').addEventListener('focusin',event=>{
 });
 $('#setupForm').onsubmit=async e=>{e.preventDefault();try{await api('/bootstrap','POST',formData(e.target));$('#setup').classList.add('hidden');$('#login').classList.remove('hidden');$('#setupNotice').textContent='';alert('Administrator created. Sign in using your new credentials.')}catch(err){$('#setupNotice').textContent=err.message;$('#setupNotice').className='error'}};
 const loginEmail=$('#loginForm input[name="email"]'),recoveryEmail=$('#recoverForm input[name="email"]');
+$('#topLogin').onclick=()=>loginEmail.focus();
+const publicInfo={
+  workflow:['How it works','Add members, assign programs, record payments, and track attendance from your gym workspace.'],
+  pricing:['Pricing','Pricing is shared during onboarding.'],
+  security:['Security','TrainerX uses separate sign-in roles for gym owners, staff, trainers, and members.'],
+  docs:['Docs','Sign in and open Help in the sidebar for guidance on members, payments, check-ins, and other tools available to your role.'],
+  trial:['Free Trial','Trial access is arranged by invitation. If you already have trial credentials, sign in to open your gym workspace.']
+};
+for(const button of document.querySelectorAll('[data-public-info]')){
+  button.onclick=()=>{
+    const [title,description]=publicInfo[button.dataset.publicInfo];
+    $('#trialTitle').textContent=title;
+    $('#publicInfoText').textContent=description;
+    $('#trialInfo').showModal();
+  };
+}
 const rememberedEmail=localStorage.getItem('tx-login-email');if(rememberedEmail)loginEmail.value=rememberedEmail;
 loginEmail.addEventListener('input',()=>localStorage.setItem('tx-login-email',loginEmail.value));
 recoveryEmail.addEventListener('input',()=>localStorage.setItem('tx-login-email',recoveryEmail.value));
