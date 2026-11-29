@@ -194,16 +194,10 @@ nav a.nav-link.active{background:var(--tx-accent);color:var(--tx-accent-ink)}
 .analytics-totals{grid-template-columns:repeat(3,minmax(0,1fr))}
 .analytics-grid{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:repeat(2,1fr)}
 .analytics-breakdown{grid-row:span 2}
-.analytics-donut{position:relative;display:grid;place-items:center;width:min(100%,166px);aspect-ratio:1;margin:10px auto 12px;border-radius:50%;background:conic-gradient(var(--segments))}
-.analytics-donut::before{content:'';position:absolute;inset:17%;border-radius:50%;background:var(--tx-panel)}
-.analytics-donut-total{position:relative;width:63%;text-align:center;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.analytics-donut-total strong{display:block;font-size:15px}
-.analytics-donut-total span{color:var(--tx-muted);font-size:11px}
 .analytics-legend-label,.analytics-legend-value{display:flex;align-items:center;gap:6px}
 .analytics-legend-label{min-width:0;overflow-wrap:anywhere}
 .analytics-legend-value{justify-content:end;flex-wrap:wrap;text-align:right;font-variant-numeric:tabular-nums}
 .analytics-legend-value small{min-width:3.5ch;color:var(--tx-muted)}
-.analytics-gain{--swatch:var(--chart-surplus)}.analytics-loss{--swatch:var(--chart-deficit)}
 .trend-baseline{stroke:var(--chart-baseline);vector-effect:non-scaling-stroke}
 .analytics .card{margin:0;border-radius:6px;padding:11px;min-width:0;}
 .analytics .analytics-total{display:grid;align-content:start;gap:5px;padding:10px 12px}
@@ -219,11 +213,6 @@ nav a.nav-link.active{background:var(--tx-accent);color:var(--tx-accent-ink)}
 .analytics-legend{display:grid;gap:8px;list-style:none;margin:12px 0 0;padding:0}
 .analytics-legend li{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
 .analytics-legend li+li{border-top:1px solid var(--tx-line);padding-top:8px}
-.analytics-keys span{display:flex;align-items:center;gap:6px}
-.analytics-swatch{width:8px;height:8px;background:var(--swatch);border-radius:50%;flex:none}
-.analytics-keys{display:flex;flex-wrap:wrap;gap:12px;color:var(--tx-muted);font-size:12px}
-.analytics-revenue{--swatch:var(--chart-revenue)}
-.analytics-expense{--swatch:var(--chart-expense)}
 .analytics-table-wrap{overflow-x:auto}
 .analytics-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
 .analytics-table th,.analytics-table td{padding:6px 8px;border-bottom:1px solid var(--tx-line)}
@@ -554,7 +543,6 @@ button.secondary{border:1px solid var(--tx-line)}
 .insight-summary .insight-stat strong,.analytics-total strong{font-weight:800}
 .insight .dashboard-revenue .trend-chart{--plot-height:155px}
 .insight .dashboard-growth .trend-chart{--plot-height:133px}
-.trend-dot.trend-end-marker{width:8px;height:8px;}
 .member-card .member-avatar{border-radius:50%;background:var(--tx-accent-tint);color:var(--tx-accent-soft)}
 .member-card .member-person{align-items:center}
 .member-plan-tag:empty{display:none}
@@ -1017,25 +1005,19 @@ if(view==='Financials'){
     <div class="analytics-grid">
       <section class="card analytics-breakdown">
         <div class="analytics-panel-head"><h2>Expenses by category</h2></div>
-        ${renderExpenseDonut(categories,money)}
+        ${renderExpenseBreakdown(categories,money,account.currency)}
       </section>
       <section class="card analytics-activity">
-        <div class="analytics-panel-head"><h2>Financial activity</h2>
-          <div class="analytics-keys"><span><i class="analytics-swatch analytics-revenue" aria-hidden="true"></i>Revenue</span>
-          <span><i class="analytics-swatch analytics-expense" aria-hidden="true"></i>Expenses</span></div>
-        </div>
+        <div class="analytics-panel-head"><h2>Financial activity</h2></div>
         ${renderTrendChart('financial-activity','Financial activity in '+account.currency,points,[
-          {color:'var(--chart-revenue)',format:value=>'Revenue '+money(value)},
-          {color:'var(--chart-expense)',dash:'5 4',format:value=>'Expenses '+money(value)}
-        ],{minStep:.01})}
+          {label:'Revenue',format:money},
+          {label:'Expenses',format:money}
+        ],{minStep:.01,unit:account.currency,domain:'Reporting period'})}
       </section>
       <section class="card analytics-cashflow">
-        <div class="analytics-panel-head"><h2>Net cash flow by period</h2>
-          <div class="analytics-keys"><span><i class="analytics-swatch analytics-gain" aria-hidden="true"></i>Surplus</span>
-          <span><i class="analytics-swatch analytics-loss" aria-hidden="true"></i>Deficit</span></div>
-        </div>
+        <div class="analytics-panel-head"><h2>Net cash flow by period</h2></div>
         ${renderTrendChart('net-cash-flow','Net cash flow in '+account.currency,
-          points.map(point=>({...point,values:[point.net]})),[{format:money}],{bars:true,minStep:.01})}
+          points.map(point=>({...point,values:[point.net]})),[{label:'Net cash flow',format:money}],{minStep:.01,unit:account.currency,domain:'Reporting period'})}
       </section>
     </div>
     <div class="analytics-membership">
@@ -1054,10 +1036,10 @@ if(view==='Financials'){
         </div>
       </details>
       <section class="card"><h2>Monthly attendance</h2>
-        ${renderTrendChart('monthly-attendance','Check-ins for the last six months',monthlyChartPoints(trends,'visits'),[{color:'var(--chart-attendance)',format:chartVisitLabel}])}
+        ${renderTrendChart('monthly-attendance','Check-ins for the last six months',monthlyChartPoints(trends,'visits'),[{label:'Attendance',format:chartVisitLabel}],{domain:'Month'})}
       </section>
       <section class="card"><h2>Membership growth</h2>
-        ${renderTrendChart('membership-growth','New members for the last six months',monthlyChartPoints(trends,'joined'),[{color:'var(--chart-membership)',format:count=>count+(count===1?' new member':' new members')}],{smooth:true,endMarker:true})}
+        ${renderTrendChart('membership-growth','New members for the last six months',monthlyChartPoints(trends,'joined'),[{label:'New members',format:count=>count.toLocaleString()}],{unit:'Members',domain:'Month'})}
       </section>
     </div>
     <div class="analytics-ledger">
@@ -1109,7 +1091,7 @@ if(view==='Insight'){
     if(signal.aborted)return;
     const panel=el.querySelector('#dashboardGrowthChart');
     panel.innerHTML=trends?renderTrendChart('dashboard-member-growth','New members by month',monthlyChartPoints(trends,'joined'),
-      [{color:'var(--chart-membership)',format:count=>count+(count===1?' new member':' new members')}],{smooth:true,endMarker:true})
+      [{label:'New members',format:count=>count.toLocaleString()}],{unit:'Members',domain:'Month'})
       :'<p class="sub">Member growth is temporarily unavailable.</p>';
   });
   const lookup=el.querySelector('#quickMemberSearch');
@@ -1686,32 +1668,18 @@ if(view==='Renewals'){const r=await api('/renewals');el.innerHTML='<h1>Upcoming 
 
 if(view==='My plans'){const p=await api('/plans');el.innerHTML='<h1>Available plans</h1><div class="card">'+rows(p,x=>'<div class="item"><b>'+safe(x.name)+'</b> · '+safe(x.months)+' months · '+safe(x.price)+'</div>')+'</div>'}
 }catch(e){if(!signal.aborted)el.innerHTML='<p class="error">'+safe(e.message)+'</p>'}}
-function renderExpenseDonut(categories,money){
+function renderExpenseBreakdown(categories,money,currency){
   if(!categories.length)return '<p class="sub">No expenses recorded for this period.</p>';
-  const categoryColors=new Map([
-    ['Rent','var(--chart-revenue)'],
-    ['Payroll','var(--chart-membership)'],
-    ['Utilities','var(--chart-utilities)'],
-    ['Equipment','var(--chart-attendance)'],
-    ['Marketing','var(--chart-expense)'],
-    ['Other','var(--chart-other)']
-  ]);
-  const colors=categories.map(([category])=>categoryColors.get(category)||categoryColors.get('Other'));
   const total=categories.reduce((sum,[,cents])=>sum+cents,0);
-  let end=0;
-  const segments=categories.map(([,cents],index)=>{
-    const start=end;
-    end+=100*cents/total;
-    const range=' '+start+'% '+end+'%';
-    return colors[index]+range;
-  }).join(',');
   const share=new Intl.NumberFormat(undefined,{style:'percent',maximumFractionDigits:1});
-  return `<div class="analytics-donut" style="--segments:${segments}">
-    <div class="analytics-donut-total"><strong>${safe(money(total/100))}</strong><span>Total expenses</span></div>
-  </div><ul class="analytics-legend">${categories.map(([category,cents],index)=>`<li>
-    <span class="analytics-legend-label"><i class="analytics-swatch" aria-hidden="true" style="--swatch:${colors[index]}"></i>${safe(category)}</span>
-    <span class="analytics-legend-value"><strong>${safe(money(cents/100))}</strong><small>${safe(share.format(cents/total))}</small></span>
-  </li>`).join('')}</ul>`;
+  const points=categories.map(([category,cents])=>({label:category,values:[cents/100]}));
+  return renderTrendChart('expense-breakdown','Expenses by category',points,[
+    {label:'Expenses',format:money}
+  ],{minStep:.01,unit:currency,domain:'Expense category'})+
+    `<ul class="analytics-legend">${categories.map(([category,cents])=>`<li>
+      <span class="analytics-legend-label">${safe(category)}</span>
+      <span class="analytics-legend-value"><strong>${safe(money(cents/100))}</strong><small>${safe(share.format(cents/total))}</small></span>
+    </li>`).join('')}</ul>`;
 }
 
 function financialPoints(entries,dates){
@@ -1742,7 +1710,7 @@ function financialPoints(entries,dates){
 
 const chartAxisFormat=new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:2});
 const chartVisitLabel=count=>count+(count===1?' check-in':' check-ins');
-function renderTrendChart(id,label,points,series,{bars=false,minStep=1,smooth=false,endMarker=false}={}){
+function renderTrendChart(id,label,points,series,{minStep=1,unit='Check-ins',domain='Date'}={}){
   if(!points.length)return '<p class="sub">No data for this period.</p>';
   const values=points.flatMap(point=>point.values);
   const peak=Math.max(...values),trough=Math.min(...values);
@@ -1757,45 +1725,43 @@ function renderTrendChart(id,label,points,series,{bars=false,minStep=1,smooth=fa
   const width=700;
   const slot=width/points.length;
   const x=index=>slot*(index+.5);
-  const barColor=value=>series[0].color||(value<0?'var(--chart-deficit)':'var(--chart-surplus)');
-  const pointColor=(value,index)=>bars?barColor(value):series[index].color;
-  const barsMarkup=()=>points.map((point,index)=>{
-    const value=point.values[0];
-    const base=y(0),tip=y(value);
-    const barWidth=Math.min(48,slot*.5);
-    return `<rect x="${x(index)-barWidth/2}" y="${Math.min(base,tip)}" width="${barWidth}" height="${Math.abs(base-tip)}"
-      rx="${series[0].color?barWidth/2:3}" fill="${barColor(value)}" fill-opacity=".86"/>`;
-  }).join('');
-  const paths=bars?barsMarkup():series.map(({color,dash},index)=>{
-    const coordinates=points.map((point,i)=>x(i)+','+y(point.values[index]));
-    if(points.length===1)coordinates[0]=`0,${y(points[0].values[index])} L${width},${y(points[0].values[index])}`;
-    const line=smooth&&points.length>1?'M'+coordinates[0]+points.slice(1).map((point,i)=>{
+  const plots=series.map((item,index)=>{
+    const color=index===0?'var(--trend-primary)':'var(--trend-secondary)';
+    const values=points.map(point=>y(point.values[index]));
+    const line=`M0,${values[0]} H${x(0)}`+values.slice(1).map((next,i)=>{
       const middle=(x(i)+x(i+1))/2;
-      return ` C${middle},${y(points[i].values[index])} ${middle},${y(point.values[index])} ${coordinates[i+1]}`;
-    }).join(''):'M'+coordinates.join(' L');
-    return `<path class="trend-trace" d="${line}" stroke="${color}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
-  }).join('');
+      return ` C${middle},${values[i]} ${middle},${next} ${x(i+1)},${next}`;
+    }).join('')+` H${width}`;
+    return {color,line,gradient:`${id}-fill-${index}`,dash:index>0};
+  });
   return `<div class="trend-chart" id="${safe(id)}" role="group" aria-label="${safe(label)}">
+    <div class="trend-heading"><span>${safe(unit)}</span><div class="trend-key">${series.map((item,i)=>`
+      <span><i class="${plots[i].dash?'dashed':''}" style="--point-color:${plots[i].color}" aria-hidden="true"></i>${safe(item.label)}</span>`).join('')}</div></div>
     <div class="trend-axis" aria-hidden="true">${ticks.map(tick=>`<span style="--tick-y:${tick.y}%">${safe(tick.value)}</span>`).join('')}</div>
     <div class="trend-plot">
       <svg viewBox="0 0 ${width} 100" preserveAspectRatio="none" aria-hidden="true">
         <path class="trend-guides" d="${ticks.map(tick=>`M0 ${tick.y}H${width}`).join(' ')}"/>
-        ${paths}
-        ${bars?`<line class="trend-baseline" x2="${width}" y1="${y(0)}" y2="${y(0)}"/>`: ''}
+        <defs>${plots.map(({color,gradient})=>`<linearGradient id="${gradient}" x1="0" y1="0" x2="0" y2="100%" gradientUnits="userSpaceOnUse">
+          <stop stop-color="${color}" stop-opacity=".44"/><stop offset="1" stop-color="${color}" stop-opacity="0"/>
+        </linearGradient>`).join('')}</defs>
+        ${plots.map(({line,gradient})=>`<path class="trend-area" d="${line} V${y(0)} H0 Z" fill="url(#${gradient})"/>`).join('')}
+        <line class="trend-baseline" x2="${width}" y1="${y(0)}" y2="${y(0)}"/>
+        ${plots.map(({color,line,dash})=>`<path class="trend-trace" d="${line}" stroke="${color}"${dash?' stroke-dasharray="5 4"':''}/>`).join('')}
       </svg>
       <div class="trend-points">
         ${points.map((point,index)=>{
           const detail=point.detail||point.label;
-          const values=series.map((item,i)=>item.format(point.values[i]));
+          const values=series.map((item,i)=>item.label+': '+item.format(point.values[i]));
           return `<div class="trend-point${index>=points.length/2?' trend-point-right':''}" tabindex="${index===points.length-1?0:-1}" role="group"
             aria-label="${safe([detail,...values].join(', '))}">
-            ${point.values.map((value,i)=>`<span class="trend-dot${bars||point.sparse?' inspection-only':''}${endMarker&&index===points.length-1?' trend-end-marker':''}" aria-hidden="true" style="top:${y(value)}%;background:${pointColor(value,i)}"></span>`).join('')}
+            ${point.values.map((value,i)=>`<span class="trend-dot inspection-only" aria-hidden="true" style="top:${y(value)}%;background:${plots[i].color}"></span>`).join('')}
             <span class="trend-label${point.sparse?' sparse':''}" aria-hidden="true">${safe(point.label)}</span>
-            <span class="trend-tooltip" aria-hidden="true"><strong>${safe(detail)}</strong>${values.map((value,i)=>`<span class="trend-tooltip-value"><i style="--point-color:${pointColor(point.values[i],i)}"></i><span>${safe(value)}</span></span>`).join('')}</span>
+            <span class="trend-tooltip" aria-hidden="true"><strong>${safe(detail)}</strong>${values.map((value,i)=>`<span class="trend-tooltip-value"><i style="--point-color:${plots[i].color}"></i><span>${safe(value)}</span></span>`).join('')}</span>
           </div>`;
         }).join('')}
       </div>
     </div>
+    <div class="trend-domain">${safe(domain)}</div>
   </div>`;
 }
 
@@ -1844,10 +1810,10 @@ function renderWeeklyAttendance(trend){
     <div class="attendance-peak" title="${safe(timezone)}"><strong>Peak hour</strong>
       <span>${hourlyMax?safe(hourRange(peak)+' · '+chartVisitLabel(hourlyMax)):'No check-ins yet'}</span></div>
   </div>
-  ${renderTrendChart('weekly-attendance','Daily check-ins for the last seven days',dailyPoints,[{color:'var(--chart-attendance)',format:chartVisitLabel}])}
+  ${renderTrendChart('weekly-attendance','Daily check-ins for the last seven days',dailyPoints,[{label:'Attendance',format:chartVisitLabel}])}
   <div class="attendance-hourly">
     <h3>Peak gym hours</h3>
-    ${renderTrendChart('hourly-attendance','Check-ins by hour in '+timezone,hourlyPoints,[{color:'var(--chart-hourly)',format:chartVisitLabel}],{bars:true})}
+    ${renderTrendChart('hourly-attendance','Check-ins by hour in '+timezone,hourlyPoints,[{label:'Attendance',format:chartVisitLabel}],{domain:'Hour · '+timezone})}
   </div>`;
 }
 
@@ -1934,7 +1900,7 @@ function renderInsight(el,report,insights,attendanceTrend){
         <div class="insight-panels dashboard-revenue">
             <section class="card">
               <div class="insight-panel-head"><h2>Revenue</h2><span class="insight-period">Last 7 days</span></div>
-              ${renderTrendChart('weekly-revenue','Revenue for the last seven days',weeklyRevenue,[{color:'var(--chart-revenue)',format:money}],{minStep:.01})}
+              ${renderTrendChart('weekly-revenue','Revenue for the last seven days',weeklyRevenue,[{label:'Revenue',format:money}],{minStep:.01,unit:report.currency||'PKR',domain:'Day'})}
               <div class="insight-details">
                 ${stat('Collected this month',report.revenue_month,{key:'revenue'})}
                 ${stat('Collected in the past 30 days',insights.collected_30d,{key:'rolling'})}

@@ -214,3 +214,30 @@ button.secondary:hover { background:var(--tx-hover); }
   .public-topbar-actions :is(a,button) { padding-inline:7px; }
   .shell:not(:has(#workspace:not(.hidden))) .header-brand-mark { display:none; }
 }
+
+/* Shared area chart appearance for dashboard and analytics. */
+.trend-chart {
+  --trend-primary:#087b68;
+  --trend-secondary:#176d84;
+  --trend-surface:#f3faf9;
+  font-size:11px;
+}
+:root[data-theme="dark"] .trend-chart {
+  --trend-primary:#39e6b7;
+  --trend-secondary:#65cdd8;
+  --trend-surface:#071517;
+}
+.trend-heading { grid-column:1/-1; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; }
+.trend-heading > span,.trend-domain { font-weight:600; }
+.trend-key { display:flex; flex-wrap:wrap; gap:6px 12px; color:var(--tx-text); }
+.trend-key span { display:flex; align-items:center; gap:5px; }
+.trend-key i { width:16px; border-top:2px solid var(--point-color); }
+.trend-key i.dashed { border-top-style:dashed; }
+.trend-plot svg { background:var(--trend-surface); border-radius:6px; }
+.trend-plot { padding-bottom:24px; }
+.trend-point:is(:hover,:focus)::before { border-left-style:dashed; }
+.trend-point:is(:hover,:focus) .trend-dot { width:10px; height:10px; border:1px solid var(--tx-panel); }
+.trend-tooltip { max-width:150px; }
+.trend-domain { grid-column:2; text-align:center; }
+#expense-breakdown .trend-label { width:100%; white-space:normal; text-align:center; overflow-wrap:anywhere; line-height:1.1; padding-inline:1px; }
+#expense-breakdown .trend-plot { padding-bottom:34px; }
