@@ -7,6 +7,8 @@
 }
 
 :root {
+  --tx-font-ui: Inter, system-ui, sans-serif;
+  --tx-font-display: Georgia, "Times New Roman", serif;
   --ocean-deep: #06242b;
   --ocean-blue: #126471;
   --ocean-cyan: #22b5ba;
@@ -38,7 +40,7 @@
   --chart-tooltip: #f8fbfb;
   --chart-ink: #202020;
   color-scheme: light;
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--tx-font-ui);
   color: var(--tx-text);
   background: var(--tx-bg);
   --tx-bg: #fff;
@@ -199,4 +201,10 @@ button, input, select, textarea, optgroup, option {
 
 :root:is([data-accent-preset],[data-custom-accent]) {
   --tx-gradient: linear-gradient(122deg,var(--tx-featured),var(--tx-accent));
+}
+
+/* Display titles pair the sign-in serif accent with the shared interface font. */
+h1:not(.header-wordmark) {
+  font-family:var(--tx-font-display);
+  font-style:italic;
 }

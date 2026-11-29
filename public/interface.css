@@ -13,7 +13,6 @@
   --chart-attendance: #222; --chart-membership: #0e7482; --chart-revenue: #222;
   --chart-expense: #a46a36; --chart-guide: #e2e6ed; --chart-tooltip: #fff;
   --studio-shadow: 0 1px 2px #16203307, 0 8px 30px #16203305;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
   font-optical-sizing: auto;
 }
 :root[data-theme="dark"] {
@@ -48,7 +47,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible { outline:2px so
 #workspace #nav .nav-link.active { background:var(--tx-accent-tint); color:var(--tx-accent-soft); border:0; box-shadow:none; padding-left:12px; font-weight:700; }
 #workspace #nav .nav-link:not(.active):hover { background:var(--tx-hover); color:var(--tx-text); }
 #workspace #nav .nav-group-label { font-size:11px; letter-spacing:.04em; text-transform:none; margin-bottom:4px; }
-#content h1,#login h1 { font-weight:720; letter-spacing:-.045em; line-height:1.08; }
+#content h1,#login h1 { font-weight:400; letter-spacing:-.035em; line-height:1.12; }
 #content .card,#login,.members-roster,.members-preview,.member-hero-card { border-radius:20px; box-shadow:var(--studio-shadow); }
 #content .card { border-color:var(--tx-card-line); padding:20px; }
 #content .card:hover { border-color:var(--tx-card-line); }
@@ -365,7 +364,7 @@ button.secondary:hover { background:var(--tx-hover); }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial h2 em {
   display:block;
   color:#d8c6ff;
-  font-family:Georgia,serif;
+  font-family:var(--tx-font-display);
   font-style:italic;
   font-weight:400;
   letter-spacing:-.065em;
