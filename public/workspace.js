@@ -1638,7 +1638,6 @@ function renderSidebar(navView){
   const brand=document.querySelector('.shell>header .header-brand').outerHTML;
   $('#nav').innerHTML=`<div class="workspace-sidebar-heading">${brand}
       <button type="button" id="sidebarToggle" aria-controls="sidebarLinks"><span aria-hidden="true">‹</span></button></div>
-    <div class="workspace-sidebar-welcome"><strong>Welcome back</strong><span>Gym Management Suite</span></div>
     <div id="sidebarLinks" class="sidebar-navigation">${navigation}</div>
     <div class="sidebar-tools"><span class="nav-group-label">Workspace</span>${tool('Help')}${tool('Settings')}${tool('Share')}</div>`;
   updateSidebarLayout();
