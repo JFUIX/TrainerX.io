@@ -103,6 +103,15 @@ test('health and role-isolated membership and payment journey',async()=>{
  assert.equal(ledger.data.net,850);
  assert.equal(ledger.data.entries.length,2);
  assert.equal((await request(ledgerPath,'GET',null,memberLogin.data.token)).status,403);
+ const summaryPath=ledgerPath+'&summary=payments';
+ const summary=await request(summaryPath,'GET',null,ownerToken);
+ assert.equal(summary.status,200);
+ const methods={};
+ for(const row of ledger.data.entries.filter(entry=>entry.type==='Payment')){
+   methods[row.category]=(methods[row.category]??0)+Number(row.amount);
+ }
+ assert.deepEqual(summary.data,{revenue:ledger.data.revenue,methods});
+ assert.equal((await request(summaryPath,'GET',null,memberLogin.data.token)).status,403);
 
  const staffEmail='staff-'+Date.now()+'@example.test';
  const staff=await request('/users','POST',{email:staffEmail,password,role:'reception'},ownerToken);

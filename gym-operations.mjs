@@ -261,6 +261,16 @@ export function registerGymOperations(app,db,auth) {
   app.get('/financial-report',auth,owner,privateData,async (req,res) => {
     const {from,to} = req.query;
     if (!isoDate(from) || !isoDate(to) || to < from || Date.parse(to)-Date.parse(from) > 365*86400000) return res.sendStatus(400);
+    if(req.query.summary==='payments'){
+      const {rows}=await db.query(`SELECT method, SUM(amount)::text AS total
+        FROM fee_payments
+        WHERE gym_id=$1 AND paid_at >= ($2::date::timestamp AT TIME ZONE gym_timezone($1))
+          AND paid_at < (($3::date+1)::timestamp AT TIME ZONE gym_timezone($1))
+        GROUP BY method`,[req.user.gym_id,from,to]);
+      const methods=Object.fromEntries(rows.map(({method,total})=>[method,Number(total)]));
+      const revenue=rows.reduce((sum,row)=>sum+Math.round(Number(row.total)*100),0)/100;
+      return res.json({revenue,methods});
+    }
     const {rows} = await db.query(`SELECT * FROM (
       SELECT (f.paid_at AT TIME ZONE gym_timezone($1))::date::text AS date,'Payment' AS type,f.id,f.method AS category,u.email AS description,f.amount
       FROM fee_payments f JOIN memberships m ON m.gym_id=f.gym_id AND m.id=f.membership_id
