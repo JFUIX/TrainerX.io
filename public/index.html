@@ -671,12 +671,25 @@ button.secondary{border:1px solid var(--tx-line)}
 .members-payment-methods>div,.members-preview-facts>section{padding:8px;border:1px solid var(--tx-line);border-radius:6px;background:var(--tx-subtle);overflow-wrap:anywhere}
 .members-payment-methods>div:first-child{background:var(--tx-accent-tint);border-color:var(--tx-featured-line)}
 .member-hero-card>.secondary{background:#edf1f3;color:#0d1117}
-.members-workspace .member-toolbar{padding:10px;background:var(--tx-panel);border:1px solid var(--tx-line);border-radius:6px}
-.members-workspace .member-toolbar label{font-size:11px}
-.members-workspace .member-toolbar input[type=date]{width:auto;min-height:42px}
-.members-workspace .member-toolbar select{min-width:0;max-width:145px}
-.members-filter-count{align-self:center;font-size:12px;white-space:nowrap}
-.members-filter-count b{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--tx-accent);color:var(--tx-accent-ink)}
+.members-workspace .member-toolbar{
+  display:grid;container-type:inline-size;gap:12px;padding:14px;
+  background:var(--tx-panel);border:1px solid var(--tx-card-line);border-radius:var(--tx-radius);
+}
+.member-toolbar-header{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  padding-bottom:10px;border-bottom:1px solid var(--tx-line);
+}
+.members-filter-count{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.members-filter-count b{display:inline-grid;place-items:center;min-width:21px;height:21px;border-radius:50%;background:var(--tx-accent-tint);color:var(--tx-accent-soft)}
+.member-toolbar-fields{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr));
+  align-items:end;gap:10px;
+}
+.member-toolbar-fields :is(label,.member-search-field){display:grid;gap:4px;min-width:0;font-size:12px}
+.member-toolbar-fields :is(input,select){width:100%;min-width:0;min-height:42px;margin:0}
+@container (min-width:970px){
+  .member-toolbar-fields{grid-template-columns:minmax(0,2.2fr) repeat(5,minmax(0,1fr))}
+}
 .members-roster{container-type:inline-size;padding:clamp(10px,1.5vw,20px);border:1px solid var(--tx-card-line)}
 .members-roster-tabs{margin-bottom:12px}
 .members-roster-tabs .member-filter-pills{
@@ -1377,11 +1390,23 @@ planFilter.innerHTML='<option value="">All plans</option>'+[...new Set(m.map(mem
 const toolbar=el.querySelector('.member-toolbar');
 roster.querySelector('.members-roster-tabs').append(memberFilters);
 $('#memberFilter').insertAdjacentHTML('beforeend','<option value="Pending">Pending payment</option>');
-toolbar.insertAdjacentHTML('afterbegin','<span class="members-filter-count">Active filters <b id="memberFilterCount">0</b></span><select id="memberTrainerFilter" aria-label="Filter by trainer"><option value="">All trainers</option>'+
-  trainers.map(trainer=>option(trainer.id,trainer.email)).join('')+'</select><label>Expiry from<input type="date" id="memberExpiryFrom"></label><label>Expiry through<input type="date" id="memberExpiryThrough"></label>');
+const searchField=toolbar.querySelector('.member-search-field');
+const statusFilter=toolbar.querySelector('#memberFilter');
+const exportButton=toolbar.querySelector('#exportMembers');
+toolbar.insertAdjacentHTML('afterbegin',`<div class="member-toolbar-header"><span class="members-filter-count">Active filters <b id="memberFilterCount">0</b></span></div>
+  <div class="member-toolbar-fields">
+    <label>Trainer<select id="memberTrainerFilter"><option value="">All trainers</option>${trainers.map(trainer=>option(trainer.id,trainer.email)).join('')}</select></label>
+    <label>Expiry from<input type="date" id="memberExpiryFrom"></label>
+    <label>Expiry through<input type="date" id="memberExpiryThrough"></label>
+    <label data-plan-field>Plan</label>
+    <label data-status-field>Status</label>
+  </div>`);
+toolbar.querySelector('.member-toolbar-header').append(exportButton);
+toolbar.querySelector('.member-toolbar-fields').prepend(searchField);
+toolbar.querySelector('[data-plan-field]').append(planFilter);
+toolbar.querySelector('[data-status-field]').append(statusFilter);
 const trainerFilter=$('#memberTrainerFilter'),expiryFrom=$('#memberExpiryFrom'),expiryThrough=$('#memberExpiryThrough'),filterCount=$('#memberFilterCount');
 for(const control of [trainerFilter,expiryFrom,expiryThrough])control.onchange=list;
-toolbar.insertBefore(planFilter,$('#memberFilter'));
 planFilter.onchange=list;
 memberFilters.onclick=event=>{
   const button=event.target.closest('[data-member-filter]');
