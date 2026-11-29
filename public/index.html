@@ -2842,7 +2842,7 @@ $('#content').addEventListener('focusin',event=>{
 });
 $('#setupForm').onsubmit=async e=>{e.preventDefault();try{await api('/bootstrap','POST',formData(e.target));$('#setup').classList.add('hidden');$('#login').classList.remove('hidden');$('#setupNotice').textContent='';alert('Administrator created. Sign in using your new credentials.')}catch(err){$('#setupNotice').textContent=err.message;$('#setupNotice').className='error'}};
 const loginEmail=$('#loginForm input[name="email"]'),recoveryEmail=$('#recoverForm input[name="email"]');
-$('#topLogin').onclick=()=>loginEmail.focus();
+$('#topLogin').onclick=event=>{event.preventDefault();loginEmail.focus()};
 const publicInfo={
   workflow:['How it works','Add members, assign programs, record payments, and track attendance from your gym workspace.'],
   pricing:['Pricing','Pricing is shared during onboarding.'],
