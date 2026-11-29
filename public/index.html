@@ -373,10 +373,6 @@ button.secondary{border:1px solid var(--tx-line)}
 .sidebar-reminder-link:hover strong{text-decoration:underline}
 .sidebar-reminder-controls{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
 .sidebar-reminders [data-unread] strong::before{color:var(--tx-accent-soft);content:'● ';font-size:.65em}
-.sidebar-preferences{margin-top:12px;padding:10px;border:1px solid var(--tx-line);border-radius:8px}
-.sidebar-preferences label{display:flex;align-items:center;gap:8px;margin:6px 0}
-.sidebar-preferences input[type="checkbox"]{width:auto}
-.sidebar-preferences input[type="color"]{width:52px;height:32px;padding:2px;cursor:pointer}
 .sidebar-panel-actions{display:flex;flex-wrap:wrap;gap:7px}
 @media(max-width:720px){
   .shell #nav{max-height:none;min-height:0;overflow:visible;gap:6px}
@@ -870,7 +866,7 @@ function pageHeading(title,description){
 function rows(data,fn){return data.length?data.map(fn).join(''):'<p>No records yet.</p>'}
 const views={superadmin:['Gyms'],owner:['Insight','Members','Plans','Fees','Gate QR','Financials'],reception:['Alerts','Members','Fees','Attendance','Gate QR'],trainer:['Trainer Clients','Workouts','Diets'],member:['My attendance','Scan QR','My plans','Workouts','Diets']};
 function routeSlug(id){
-  return ({Insight:'dashboard',Plans:'memberships',Fees:'payments','Gate QR':'check-in-qr',Financials:'analytics'})[id]??id.toLowerCase().replaceAll(' ','-');
+  return ({Insight:'dashboard',Plans:'programs',Fees:'payments','Gate QR':'check-in-qr',Financials:'analytics'})[id]??id.toLowerCase().replaceAll(' ','-');
 }
 function viewURL(id){
   const url=new URL(location.href);
@@ -880,11 +876,12 @@ function viewURL(id){
 }
 function viewFromURL(){
   const allowed=me.role==='owner'?[...views.owner,'Alerts','Workouts']:views[me.role];
-  const slug=new URL(location.href).searchParams.get('view');
+  const requested=new URL(location.href).searchParams.get('view');
+  const slug=requested==='memberships'?'programs':requested;
   return allowed.find(id=>routeSlug(id)===slug)??allowed[0];
 }
 const sharedLabels={Alerts:'Front desk',Fees:'Fee Collection',Plans:'Membership Plans','Gate QR':'Check-in QR'};
-const ownerLabels={Insight:'Dashboard',Plans:'Memberships',Fees:'Payments',Financials:'Analytics',Workouts:'Workout'};
+const ownerLabels={Insight:'Dashboard',Plans:'Programs',Fees:'Payments',Financials:'Analytics',Workouts:'Workout'};
 const pageLabel=id=>(me.role==='owner'&&ownerLabels[id])||sharedLabels[id]||id;
 const navIcons={
   Alerts:'<path d="M5 6h14M5 12h14M5 18h8"/><circle cx="19" cy="18" r="2"/>',
@@ -2629,29 +2626,32 @@ function openSidebarPanel(name){
     sidebarBody.innerHTML='<dl>'+topics.map(([label,detail])=>'<dt><strong>'+safe(label)+'</strong></dt><dd>'+safe(detail)+'</dd>').join('')+'</dl>';
   }
   if(name==='Settings'){
-    sidebarBody.innerHTML=`<label>App appearance<select id="appTheme">${option('light','Light',document.documentElement.dataset.theme||'light')}${option('dark','Dark',document.documentElement.dataset.theme||'light')}</select></label>
-      <fieldset class="sidebar-preferences"><legend>Colors</legend>
+    sidebarBody.innerHTML=`<div class="settings-panel"><section class="settings-section" aria-labelledby="appearanceHeading"><h3 id="appearanceHeading">Appearance</h3><label class="settings-row">App theme<select id="appTheme">${option('light','Light',document.documentElement.dataset.theme||'light')}${option('dark','Dark',document.documentElement.dataset.theme||'light')}</select></label>
+        <h4>Accent themes</h4>
         <div class="accent-presets" role="group" aria-label="Accent themes">
           ${window.trainerXColors.presets().map(preset=>`<button class="secondary accent-preset" type="button" data-accent-preset="${preset.id}" aria-pressed="false">
             <span class="accent-swatches" aria-hidden="true">${preset.shades.map(shade=>`<span style="background:${shade}"></span>`).join('')}</span>
             <span>${preset.name}</span>
           </button>`).join('')}
         </div>
-        <label>App accent <input type="color" id="appAccent"></label>
-        <label>Entrance QR <input type="color" id="qrAccent"></label>
+        <div class="settings-colors">
+          <div><label class="settings-row">App accent <input type="color" id="appAccent"></label>
+            <button class="secondary" type="button" id="resetAccent">Reset app accent</button></div>
+          <div><label class="settings-row">Entrance QR <input type="color" id="qrAccent"></label>
+            <button class="secondary" type="button" id="resetQr">Reset QR color</button></div>
+        </div>
         <p class="sub">Colors are saved on this browser. Light QR colors are darkened for scanning.</p>
-        <button class="secondary" type="button" id="resetAccent">Reset app accent</button>
-        <button class="secondary" type="button" id="resetQr">Reset QR color</button>
-      </fieldset>
-      ${me.role==='owner'?'<p><button class="secondary" type="button" data-gym-settings>Open gym settings</button></p>':''}`;
+      </section>
+      ${me.role==='owner'?'<section class="settings-section"><h3>Gym settings</h3><button class="secondary" type="button" data-gym-settings>Open gym settings</button></section>':''}</div>`;
     if(me.role==='owner'){
-      sidebarBody.insertAdjacentHTML('beforeend',`<form id="sidebarReminderPreferences">
-        <fieldset class="sidebar-preferences" disabled><legend>Owner notifications</legend>
-          <label><input type="checkbox" name="login_popups"> Show reminders when signing in</label>
-          <label><input type="checkbox" data-reminder-kind value="expiry"> Memberships expiring within 7 days</label>
-          <label><input type="checkbox" data-reminder-kind value="fee_due"> Fees due within 3 days</label>
-          <label><input type="checkbox" data-reminder-kind value="overdue"> Overdue balances</label>
-          <button class="secondary" type="submit">Save notification preferences</button>
+      sidebarBody.querySelector('.settings-panel').insertAdjacentHTML('beforeend',`<form id="sidebarReminderPreferences" class="settings-section" aria-labelledby="notificationSettingsHeading">
+        <h3 id="notificationSettingsHeading">Owner notifications</h3>
+        <fieldset class="settings-notifications" aria-labelledby="notificationSettingsHeading" disabled>
+          <label class="settings-row"><span>Show reminders when signing in</span><input type="checkbox" name="login_popups"></label>
+          <label class="settings-row"><span>Memberships expiring within 7 days</span><input type="checkbox" data-reminder-kind value="expiry"></label>
+          <label class="settings-row"><span>Fees due within 3 days</span><input type="checkbox" data-reminder-kind value="fee_due"></label>
+          <label class="settings-row"><span>Overdue balances</span><input type="checkbox" data-reminder-kind value="overdue"></label>
+          <button class="primary" type="submit">Save notification preferences</button>
         </fieldset><p role="status"></p>
       </form>`);
       const form=$('#sidebarReminderPreferences');

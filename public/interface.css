@@ -120,3 +120,38 @@ button.secondary:hover { background:var(--tx-hover); }
   background:linear-gradient(110deg,var(--tx-featured) 48%,color-mix(in srgb,var(--tx-featured) 80%,transparent)),var(--tx-gradient);
   border-color:var(--tx-glass-line);
 }
+
+/* Settings use compact rows and keep each action with its controls. */
+.settings-panel { display:grid; gap:12px; }
+.settings-section {
+  display:grid;
+  gap:12px;
+  padding:14px;
+  min-width:0;
+  background:var(--tx-panel);
+  border:1px solid var(--tx-line);
+  border-radius:14px;
+}
+.sidebar-panel-body .settings-section :is(h3,h4,p) { margin:0; }
+.settings-section h3 { font-size:16px; }
+.settings-section h4 { font-size:13px; }
+.settings-section > button { justify-self:start; }
+#sidebarPanel .settings-row {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:8px;
+  align-items:center;
+  text-align:left;
+}
+#sidebarPanel .settings-row select { width:auto; margin:0; }
+.settings-panel .accent-presets { margin:0; grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr)); }
+.settings-panel .accent-preset.secondary { border-radius:9px; border-color:var(--tx-line); }
+.settings-colors { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.settings-colors > div { display:grid; align-content:start; gap:8px; padding:8px; border-radius:9px; background:var(--tx-subtle); }
+#sidebarPanel .settings-row input[type="color"] { width:36px; height:32px; padding:2px; margin:0; cursor:pointer; }
+.settings-colors button { padding-inline:7px; font-size:12px; }
+.settings-notifications { display:grid; gap:0; border:0; margin:0; padding:0; min-width:0; }
+.settings-notifications label { min-height:44px; padding:6px 0; border-bottom:1px solid var(--tx-line); cursor:pointer; }
+#sidebarPanel .settings-notifications input[type="checkbox"] { width:18px; height:18px; margin:0; accent-color:var(--tx-accent); }
+.settings-notifications button { justify-self:start; margin-top:12px; }
+.settings-section p[role="status"]:empty { display:none; }
