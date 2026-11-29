@@ -47,7 +47,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible { outline:2px so
 #workspace #nav .nav-link.active { background:var(--tx-accent-tint); color:var(--tx-accent-soft); border:0; box-shadow:none; padding-left:12px; font-weight:700; }
 #workspace #nav .nav-link:not(.active):hover { background:var(--tx-hover); color:var(--tx-text); }
 #workspace #nav .nav-group-label { font-size:11px; letter-spacing:.04em; text-transform:none; margin-bottom:4px; }
-#content h1,#login h1 { font-weight:400; letter-spacing:-.035em; line-height:1.12; }
+#content h1,#login h1 { font-weight:650; letter-spacing:-.035em; line-height:1.12; }
 #content .card,#login,.members-roster,.members-preview,.member-hero-card { border-radius:20px; box-shadow:var(--studio-shadow); }
 #content .card { border-color:var(--tx-card-line); padding:20px; }
 #content .card:hover { border-color:var(--tx-card-line); }
@@ -365,8 +365,8 @@ button.secondary:hover { background:var(--tx-hover); }
   display:block;
   color:#d8c6ff;
   font-family:var(--tx-font-display);
-  font-style:italic;
-  font-weight:400;
+  font-style:normal;
+  font-weight:650;
   letter-spacing:-.065em;
 }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial p {
@@ -395,4 +395,14 @@ button.secondary:hover { background:var(--tx-hover); }
   .auth-workspace:has(#backToGym.hidden) { grid-template-columns:minmax(0,1fr); }
   .auth-workspace:has(#backToGym.hidden) .auth-editorial { min-height:220px; }
   .auth-workspace:has(#backToGym.hidden) .auth-editorial h2 { font-size:clamp(36px,9vw,52px); }
+}
+
+/* Typeface roles keep branding, workflow, and numeric content consistent. */
+.header-wordmark,.auth-editorial h2 { font-family:"Space Grotesk",var(--tx-font-ui); }
+#login,.public-topbar,.public-topbar-actions,#trialInfo { font-family:"Plus Jakarta Sans",var(--tx-font-ui); }
+#content .form,.members-workspace .member-toolbar,.settings-panel { font-family:"DM Sans",var(--tx-font-ui); }
+#content table,.insight-summary { font-family:Inter,var(--tx-font-ui); }
+#content .analytics :is(table,.analytics-totals,.analytics-legend),.trend-chart {
+  font-family:"IBM Plex Sans",var(--tx-font-ui);
+  font-variant-numeric:tabular-nums;
 }
