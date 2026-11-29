@@ -845,8 +845,8 @@ button.secondary{border:1px solid var(--tx-line)}
     <button type="button" data-public-info="docs" aria-haspopup="dialog">Docs</button>
   </nav>
   <div class="public-topbar-actions">
-    <a href="#login" id="topLogin">Login</a>
-    <button type="button" id="topTrial" data-public-info="trial" aria-haspopup="dialog">Free Trial</button>
+    <button type="button" data-public-info="trial" aria-haspopup="dialog">Start Free Trial</button>
+    <a href="#login" id="topLogin">Log in <span aria-hidden="true">↗</span></a>
   </div>
   <div class="row"><button id="headerNotifications" type="button" class="secondary header-notifications hidden" aria-haspopup="dialog" aria-label="Notifications"></button><span class="header-avatar hidden" id="headerAvatar" aria-hidden="true"></span><span id="identity" class="sub"></span><button id="logout" class="secondary hidden">Log out</button></div></header>
 <section id="setup" class="card hidden" style="max-width:500px;margin:16px auto"><h1>Set up TrainerX</h1><p>Create the first platform administrator. Enter the BOOTSTRAP_TOKEN from your Railway service variables, along with your administrator credentials.</p><form id="setupForm" class="form"><label>Admin email<input name="email" type="email" required autocomplete="email"></label><label>Admin password (12+ characters)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><label>Setup token<input name="token" type="password" required autocomplete="off"></label><button class="primary" type="submit">Create administrator</button></form><p id="setupNotice" role="status"></p></section><div class="auth-workspace">
