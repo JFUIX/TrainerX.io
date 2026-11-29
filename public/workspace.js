@@ -1013,13 +1013,13 @@ function renderInsight(el,report,insights,attendanceTrend){
           <h1>Dashboard</h1><p class="sub">Your gym at a glance.</p>
         </div>
         <div class="insight-shortcuts">
-          <div class="workspace-search" id="quickMemberSearch">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
-            <input id="workspaceMemberSearch" type="search" aria-label="Find a member" aria-controls="workspaceMemberResults" placeholder="Find a member" autocomplete="off">
-            <div id="workspaceMemberResults" class="workspace-search-results" data-lookup-results hidden></div>
-          </div>
           <button type="button" class="primary" data-insight-view="Attendance">${navIcon('Attendance')}Check in member</button>
           <button type="button" class="secondary" data-insight-view="Members" data-enroll-member>Add member</button>
+          <div class="workspace-search" id="quickMemberSearch">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+            <input id="workspaceMemberSearch" type="search" aria-label="Find a member" aria-controls="workspaceMemberResults" placeholder="Search members…" autocomplete="off">
+            <div id="workspaceMemberResults" class="workspace-search-results" data-lookup-results hidden></div>
+          </div>
         </div>
       </div>
       <div class="dashboard-clock" aria-label="Local date and time">
@@ -1061,6 +1061,7 @@ function renderInsight(el,report,insights,attendanceTrend){
         <div class="insight-panels dashboard-revenue">
             <section class="card">
               <div class="insight-panel-head"><h2>Revenue</h2><span class="insight-period">Last 7 days</span></div>
+              <div class="revenue-chart-total">${stat('Collected in the last 7 days',weeklyRevenue.reduce((total,day)=>total+day.values[0],0),{key:'weekly-revenue-total'})}</div>
               ${renderTrendChart('weekly-revenue','Revenue for the last seven days',weeklyRevenue,[{label:'Revenue',format:money}],{minStep:.01,unit:report.currency||'PKR',domain:'Day'})}
               <div class="insight-details">
                 ${stat('Collected this month',report.revenue_month,{key:'revenue'})}
@@ -1613,6 +1614,14 @@ const sidebarBody=sidebarPanel.querySelector('.sidebar-panel-body');
 let notificationController,notificationTimer,notificationRequest,notificationData;
 let panelType, completedReminders, showingDone=false, panelRequest=0;
 const reminderLabels={expiry:'Membership expires',overdue:'Overdue balance',fee_due:'Fee due soon'};
+let sidebarCollapsed=false;
+try{sidebarCollapsed=localStorage.getItem('tx-sidebar-collapsed')==='true'}catch{}
+function updateSidebarLayout(){
+  $('#workspace').toggleAttribute('data-sidebar-collapsed',sidebarCollapsed);
+  const toggle=$('#sidebarToggle');
+  toggle.setAttribute('aria-expanded',String(!sidebarCollapsed));
+  toggle.setAttribute('aria-label',sidebarCollapsed?'Expand sidebar':'Collapse sidebar');
+}
 function renderSidebar(navView){
   const link=id=>`<a class="nav-link${navView===id?' active':''}" href="${safe(viewURL(id))}"
     title="${safe(pageLabel(id))}" data-view="${safe(id)}"${navView===id?' aria-current="page"':''}>${navIcon(id)}<span class="nav-label">${safe(pageLabel(id))}</span></a>`;
@@ -1626,8 +1635,13 @@ function renderSidebar(navView){
     group('Operations',available.filter(id=>!finance.includes(id)).map(link).join(''))+
     group('Finance',available.filter(id=>finance.includes(id)).map(link).join(''))+
     group('Alerts',alerts):available.map(link).join('');
-  $('#nav').innerHTML=`<div class="sidebar-navigation">${navigation}</div>
+  const brand=document.querySelector('.shell>header .header-brand').outerHTML;
+  $('#nav').innerHTML=`<div class="workspace-sidebar-heading">${brand}
+      <button type="button" id="sidebarToggle" aria-controls="sidebarLinks"><span aria-hidden="true">‹</span></button></div>
+    <div class="workspace-sidebar-welcome"><strong>Welcome back</strong><span>Gym Management Suite</span></div>
+    <div id="sidebarLinks" class="sidebar-navigation">${navigation}</div>
     <div class="sidebar-tools"><span class="nav-group-label">Workspace</span>${tool('Help')}${tool('Settings')}${tool('Share')}</div>`;
+  updateSidebarLayout();
   updateNotificationBadge();
 }
 const headerNotifications=$('#headerNotifications');
@@ -1980,6 +1994,12 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 $('#nav').onclick=event=>{
+  if(event.target.closest('#sidebarToggle')){
+    sidebarCollapsed=!sidebarCollapsed;
+    try{localStorage.setItem('tx-sidebar-collapsed',String(sidebarCollapsed))}catch{}
+    updateSidebarLayout();
+    return;
+  }
   const tool=event.target.closest('[data-sidebar-panel]');
   if(tool){openSidebarPanel(tool.dataset.sidebarPanel);return}
   const next=event.target.closest('a[data-view]')?.dataset.view;
