@@ -835,7 +835,7 @@ button.secondary{border:1px solid var(--tx-line)}
     <button type="button" data-public-info="docs" aria-haspopup="dialog">Docs</button>
   </nav>
   <div class="public-topbar-actions">
-    <button type="button" data-public-info="trial" aria-haspopup="dialog">Start Free Trial</button>
+    <a href="/signup">Start Free Trial</a>
     <a href="#login" id="topLogin">Log in <span aria-hidden="true">↗</span></a>
   </div>
   <div class="row header-session"><button id="headerNotifications" type="button" class="secondary header-notifications hidden" aria-haspopup="dialog" aria-label="Notifications"></button><span class="header-avatar hidden" id="headerAvatar" aria-hidden="true"></span><span id="identity" class="sub"></span><button id="logout" class="secondary hidden">Log out</button></div></header>
@@ -2884,8 +2884,7 @@ const publicInfo={
   workflow:['How it works','Add members, assign programs, record payments, and track attendance from your gym workspace.'],
   pricing:['Pricing','Pricing is shared during onboarding.'],
   security:['Security','TrainerX uses separate sign-in roles for gym owners, staff, trainers, and members.'],
-  docs:['Docs','Sign in and open Help in the sidebar for guidance on members, payments, check-ins, and other tools available to your role.'],
-  trial:['Free Trial','Trial access is arranged by invitation. If you already have trial credentials, sign in to open your gym workspace.']
+  docs:['Docs','Sign in and open Help in the sidebar for guidance on members, payments, check-ins, and other tools available to your role.']
 };
 for(const button of document.querySelectorAll('[data-public-info]')){
   button.onclick=()=>{
