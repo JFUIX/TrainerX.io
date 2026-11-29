@@ -1,16 +1,16 @@
 /* TrainerX — Studio: purpose-led, adaptive, original visual system. */
 :root {
   --tx-space-4: 1rem; --tx-space-6: 1.5rem; --tx-radius: 20px;
-  --tx-bg: #f3f4f6; --tx-panel: #fff; --tx-raised: #fff;
-  --tx-control: #f5f6f8; --tx-subtle: #edf0f3; --tx-hover: #e6eaf0;
-  --tx-line: #dfe3e8; --tx-card-line: #e6e9ed; --tx-line-hover: #c5cbd3;
-  --tx-text: #191d25; --tx-muted: #626b78;
-  --tx-sidebar: #f8f9fb; --tx-sidebar-ink: #242a34; --tx-sidebar-muted: #68717d;
-  --tx-accent: var(--ocean-blue); --tx-accent-hover: #0e5260; --tx-accent-soft: var(--ocean-blue);
-  --tx-accent-tint: #dceff0; --tx-focus: var(--ocean-blue); --tx-accent-ink: #fff;
+  --tx-bg: #fff; --tx-panel: #fff; --tx-raised: #fff;
+  --tx-control: #f7f7f7; --tx-subtle: #f2f2f2; --tx-hover: #eaeaea;
+  --tx-line: #dedede; --tx-card-line: #e5e5e5; --tx-line-hover: #c8c8c8;
+  --tx-text: #111; --tx-muted: #555;
+  --tx-sidebar: #fff; --tx-sidebar-ink: #111; --tx-sidebar-muted: #555;
+  --tx-accent: #222; --tx-accent-hover: #3a3a3a; --tx-accent-soft: #222;
+  --tx-accent-tint: #eee; --tx-focus: #222; --tx-accent-ink: #fff;
   --tx-danger: #a92b37; --tx-danger-surface: #fcebed;
-  --tx-featured: #123a44; --tx-featured-line: #507d87;
-  --chart-attendance: var(--ocean-blue); --chart-membership: #0e7482; --chart-revenue: var(--ocean-blue);
+  --tx-featured: #222; --tx-featured-line: #5c5c5c;
+  --chart-attendance: #222; --chart-membership: #0e7482; --chart-revenue: #222;
   --chart-expense: #a46a36; --chart-guide: #e2e6ed; --chart-tooltip: #fff;
   --studio-shadow: 0 1px 2px #16203307, 0 8px 30px #16203305;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
@@ -320,3 +320,14 @@ button.secondary:hover { background:var(--tx-hover); }
   .members-roster [data-member-selected] .member-directory-row th { box-shadow:none; }
   .members-roster [data-member-selected] .member-directory-row { box-shadow:inset 2px 0 var(--tx-accent-soft); }
 }
+
+/* Keep the default light appearance simple and readable. */
+:root[data-theme="light"] .header-brand-mark { background:var(--tx-text); box-shadow:none; }
+:root[data-theme="light"] #content :is(.dashboard-growth,.analytics-activity) { background:var(--tx-panel); }
+:root[data-theme="light"] #content .analytics .card.analytics-total:first-child,
+:root[data-theme="light"] #content .insight .insight-summary .insight-featured {
+  background:var(--tx-panel);
+  border-color:var(--tx-card-line);
+  color:var(--tx-text);
+}
+:root[data-theme="light"] #content :is(.analytics-total:first-child,.insight-featured) :is(span,strong,.insight-stat-link,.money-toggle) { color:var(--tx-text); }

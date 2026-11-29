@@ -3,8 +3,8 @@
   // Keep the saved preference from the earlier sidebar-only setting.
   const key = 'tx-sidebar-style';
   try {
-    root.dataset.theme = localStorage.getItem(key) === 'light' ? 'light' : 'dark';
-  } catch { root.dataset.theme = 'dark'; }
+    root.dataset.theme = localStorage.getItem(key) === 'dark' ? 'dark' : 'light';
+  } catch { root.dataset.theme = 'light'; }
   const colorKeys = {accent: 'tx-accent-color', qr: 'tx-qr-color'};
   const defaults = {accent: '#91afc5', qr: '#000000'};
   const presets = [

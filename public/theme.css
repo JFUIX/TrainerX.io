@@ -41,8 +41,8 @@
   font-family: Inter, system-ui, sans-serif;
   color: var(--tx-text);
   background: var(--tx-bg);
-  --tx-bg: #edf3f4;
-  --tx-panel: #f8fbfb;
+  --tx-bg: #fff;
+  --tx-panel: #fff;
   --tx-control: #f5f5f6;
   --tx-raised: #f3f5f6;
   --tx-subtle: #e7e8eb;
@@ -54,7 +54,7 @@
   --tx-danger: #404859;
   --tx-danger-surface: #eceef3;
   --tx-line: #cbd4d0;
-  --tx-text: #192321;
+  --tx-text: #111;
   --tx-muted: #52625e;
   --tx-accent: var(--ocean-blue);
   --tx-accent-hover: #11554d;
