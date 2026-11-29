@@ -512,14 +512,16 @@ button.secondary{border:1px solid var(--tx-line)}
 .analytics-cashflow .trend-chart{--plot-height:115px}
 .analytics-membership,.analytics-ledger{display:grid;gap:10px;min-width:0}
 .analytics-membership{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
-.analytics-membership>details{grid-column:1/-1}
+.analytics-retention{grid-column:1/-1}
+.analytics-retention .insight-period{margin:0 0 8px}
+.retention-breakdown{border-top:1px solid var(--tx-line);margin-top:10px;padding-top:8px}
 .analytics-membership .insight-disclosure-title{font-size:19px;font-weight:700}
 .analytics-membership .card>h2{margin-bottom:8px}
 .analytics-ledger .analytics-table-wrap{max-height:420px;overscroll-behavior:contain}
 .analytics-ledger .analytics-table thead{position:sticky;top:0;background:var(--tx-raised)}
 @media(min-width:980px){
   .analytics-membership{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .analytics-membership>details{grid-column:auto}
+  .analytics-retention{grid-column:auto}
   .analytics-grid,.analytics-ledger{grid-template-columns:minmax(0,1fr) minmax(250px,32%)}
   .analytics-grid{grid-template-areas:"activity breakdown" "cashflow breakdown";grid-template-rows:auto auto}
   .analytics-ledger{grid-template-areas:"transactions expense";align-items:start}
@@ -989,6 +991,10 @@ if(view==='Financials'){
   }
   const categories=[...expenseTotals].sort((a,b)=>b[1]-a[1]);
   const points=financialPoints(report.entries,dates);
+  const retentionPoints=monthlyChartPoints(trends.filter(row=>row.opening>0),row=>[
+    100*row.retained/row.opening,100*(row.opening-row.retained)/row.opening
+  ]);
+  const formatRate=value=>value.toLocaleString(undefined,{maximumFractionDigits:1})+'%';
   el.innerHTML=`<div class="analytics">
     <div class="analytics-header">
       <h1>${safe(pageLabel(view))}</h1>
@@ -1021,12 +1027,17 @@ if(view==='Financials'){
       </section>
     </div>
     <div class="analytics-membership">
-      <details class="card insight-disclosure">
-        <summary>
-          <div><span class="insight-disclosure-title">Retention and churn</span><span class="insight-period">Last 6 months</span></div>
-        </summary>
+      <section class="card analytics-retention">
+        <h2>Retention and churn</h2>
+        <p class="insight-period">Last 6 months</p>
+        ${retentionPoints.length?renderTrendChart('retention-and-churn','Monthly retention and churn rates',retentionPoints,[
+          {label:'Retention',format:formatRate},{label:'Churn',format:formatRate}
+        ],{minStep:25,unit:'Share of opening members (%)',domain:'Month'}):
+          '<p class="sub">Retention and churn will appear once a month starts with active memberships.</p>'}
+        <details class="insight-disclosure retention-breakdown">
+          <summary>Monthly breakdown</summary>
         <div class="insight-disclosure-body">
-          <p class="insight-retention-hint">Based on members whose memberships were in force at the start of each month.</p>
+          <p class="insight-retention-hint">Rates use memberships active at the start of each month. Months without opening members have no rate.</p>
           <div class="analytics-table-wrap" tabindex="0" role="region" aria-label="Retention and churn"><table class="insight-table insight-retention">
             <thead><tr><th scope="col">Month</th><th scope="col">Opening members</th><th scope="col">Retained</th><th scope="col">Churned</th></tr></thead>
             <tbody>${trends.map(row=>`<tr><th scope="row">${safe(row.month)}</th><td>${row.opening}</td>
@@ -1034,12 +1045,13 @@ if(view==='Financials'){
               <td>${row.opening?row.opening-row.retained:'—'}</td></tr>`).join('')}</tbody>
           </table></div>
         </div>
-      </details>
+        </details>
+      </section>
       <section class="card"><h2>Monthly attendance</h2>
-        ${renderTrendChart('monthly-attendance','Check-ins for the last six months',monthlyChartPoints(trends,'visits'),[{label:'Attendance',format:chartVisitLabel}],{domain:'Month'})}
+        ${renderTrendChart('monthly-attendance','Check-ins for the last six months',monthlyChartPoints(trends,row=>[Number(row.visits)]),[{label:'Attendance',format:chartVisitLabel}],{domain:'Month'})}
       </section>
       <section class="card"><h2>Membership growth</h2>
-        ${renderTrendChart('membership-growth','New members for the last six months',monthlyChartPoints(trends,'joined'),[{label:'New members',format:count=>count.toLocaleString()}],{unit:'Members',domain:'Month'})}
+        ${renderTrendChart('membership-growth','New members for the last six months',monthlyChartPoints(trends,row=>[Number(row.joined)]),[{label:'New members',format:count=>count.toLocaleString()}],{unit:'Members',domain:'Month'})}
       </section>
     </div>
     <div class="analytics-ledger">
@@ -1090,7 +1102,7 @@ if(view==='Insight'){
   void growthRequest.then(trends=>{
     if(signal.aborted)return;
     const panel=el.querySelector('#dashboardGrowthChart');
-    panel.innerHTML=trends?renderTrendChart('dashboard-member-growth','New members by month',monthlyChartPoints(trends,'joined'),
+    panel.innerHTML=trends?renderTrendChart('dashboard-member-growth','New members by month',monthlyChartPoints(trends,row=>[Number(row.joined)]),
       [{label:'New members',format:count=>count.toLocaleString()}],{unit:'Members',domain:'Month'})
       :'<p class="sub">Member growth is temporarily unavailable.</p>';
   });
@@ -1817,12 +1829,12 @@ function renderWeeklyAttendance(trend){
   </div>`;
 }
 
-function monthlyChartPoints(trends,key){
+function monthlyChartPoints(trends,valuesForRow){
   const shortMonth=new Intl.DateTimeFormat(undefined,{month:'short',timeZone:'UTC'});
   const fullMonth=new Intl.DateTimeFormat(undefined,{month:'long',year:'numeric',timeZone:'UTC'});
   return trends.map(row=>{
     const date=new Date(row.month+'-01T00:00:00Z');
-    return {label:shortMonth.format(date),detail:fullMonth.format(date),values:[Number(row[key])]};
+    return {label:shortMonth.format(date),detail:fullMonth.format(date),values:valuesForRow(row)};
   });
 }
 
