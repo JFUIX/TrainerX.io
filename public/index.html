@@ -2663,7 +2663,25 @@ function openSidebarPanel(name){
     sidebarBody.innerHTML='<dl>'+topics.map(([label,detail])=>'<dt><strong>'+safe(label)+'</strong></dt><dd>'+safe(detail)+'</dd>').join('')+'</dl>';
   }
   if(name==='Settings'){
-    sidebarBody.innerHTML=`<div class="settings-panel"><section class="settings-section" aria-labelledby="appearanceHeading"><h3 id="appearanceHeading">Appearance</h3><label class="settings-row">App theme<select id="appTheme">${option('light','Light',document.documentElement.dataset.theme||'light')}${option('dark','Dark',document.documentElement.dataset.theme||'light')}</select></label>
+    const appearance=window.trainerXAppearance;
+    const accents=[['Blue','#2794ff'],['Green','#18cf91'],['Yellow','#ffd530'],['Orange','#ff891c'],['Red','#f94a50'],['Pink','#e85adf'],['Violet','#9b6dff'],['Cyan','#27d8ef'],['Coral','#ff7669']];
+    const densityLabels=['Relaxed','Standard','Tight'];
+    sidebarBody.innerHTML=`<div class="settings-panel"><section class="settings-section theme-settings" aria-labelledby="appearanceHeading">
+      <div><h3 id="appearanceHeading">Themes</h3><p>Customize the visual style of your workspace.</p></div>
+      <div class="theme-segments" role="group" aria-label="App theme">
+        ${['auto','light','dark'].map(mode=>`<button type="button" data-app-theme="${mode}" aria-pressed="${appearance.theme()===mode}">${mode[0].toUpperCase()+mode.slice(1)}</button>`).join('')}
+      </div>
+      <div><h4 id="accentHeading">Accent color</h4><div class="theme-swatches" role="group" aria-labelledby="accentHeading">
+        ${accents.map(([name,color])=>`<button type="button" data-accent-color="${color}" style="--swatch:${color}" aria-label="${name}" title="${name}" aria-pressed="false"></button>`).join('')}
+      </div></div>
+      <div><label for="themeDensity">Density</label><input id="themeDensity" type="range" min="0" max="2" step="1" value="${densityLabels.findIndex(label=>label.toLowerCase()===appearance.get('density'))}">
+        <div class="theme-ticks" aria-hidden="true"><span>Relaxed</span><span>Standard</span><span>Tight</span></div></div>
+      <label class="theme-font">Interface font<select id="themeFont">${appearance.fonts().map(font=>option(font,font,appearance.get('font'))).join('')}</select></label>
+      <div><label for="themeRadius">Corner radius</label><input id="themeRadius" type="range" min="4" max="16" step="4" value="${appearance.get('radius')}">
+        <div class="theme-ticks" aria-hidden="true"><span>4</span><span>8</span><span>12</span><span>16</span></div></div>
+      <label class="theme-switch"><input type="checkbox" role="switch" id="themeMotion" ${appearance.get('motion')==='on'?'checked':''}><span>Smooth animations<small>Animate interface transitions.</small></span></label>
+      <label class="theme-switch"><input type="checkbox" role="switch" id="themeFocus" ${appearance.get('focus')==='bold'?'checked':''}><span>Bold focus rings<small>Make keyboard focus easier to see.</small></span></label>
+      <details class="theme-extra"><summary>More colors and entrance QR</summary>
         <h4>Accent themes</h4>
         <div class="accent-presets" role="group" aria-label="Accent themes">
           ${window.trainerXColors.presets().map(preset=>`<button class="secondary accent-preset" type="button" data-accent-preset="${preset.id}" aria-pressed="false">
@@ -2678,7 +2696,7 @@ function openSidebarPanel(name){
             <button class="secondary" type="button" id="resetQr">Reset QR color</button></div>
         </div>
         <p class="sub">Colors are saved on this browser. Light QR colors are darkened for scanning.</p>
-      </section>
+      </details></section>
       ${me.role==='owner'?'<section class="settings-section"><h3>Gym settings</h3><button class="secondary" type="button" data-gym-settings>Open gym settings</button></section>':''}</div>`;
     if(me.role==='owner'){
       sidebarBody.querySelector('.settings-panel').insertAdjacentHTML('beforeend',`<form id="sidebarReminderPreferences" class="settings-section" aria-labelledby="notificationSettingsHeading">
@@ -2708,10 +2726,34 @@ function openSidebarPanel(name){
         finally{fieldset.disabled=false}
       };
     }
-    $('#appTheme').onchange=event=>window.setTrainerXTheme(event.target.value);
+    const themeButtons=sidebarBody.querySelectorAll('[data-app-theme]');
+    themeButtons.forEach(button=>button.onclick=()=>{
+      window.setTrainerXTheme(button.dataset.appTheme);
+      themeButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+    });
+    const density=$('#themeDensity'),radius=$('#themeRadius');
+    const syncRanges=()=>{
+      density.setAttribute('aria-valuetext',densityLabels[density.value]);
+      radius.setAttribute('aria-valuetext',radius.value+' pixels');
+    };
+    syncRanges();
+    density.oninput=()=>{appearance.set('density',densityLabels[density.value].toLowerCase());syncRanges()};
+    radius.oninput=()=>{appearance.set('radius',radius.value);syncRanges()};
+    $('#themeFont').onchange=event=>appearance.set('font',event.target.value);
+    $('#themeMotion').onchange=event=>appearance.set('motion',event.target.checked?'on':'off');
+    $('#themeFocus').onchange=event=>appearance.set('focus',event.target.checked?'bold':'standard');
     const presetButtons=sidebarBody.querySelectorAll('button[data-accent-preset]');
-    const syncPresets=()=>presetButtons.forEach(button=>
-      button.setAttribute('aria-pressed',String(button.dataset.accentPreset===window.trainerXColors.selectedPreset())));
+    const swatches=sidebarBody.querySelectorAll('[data-accent-color]');
+    const syncPresets=()=>{
+      const selected=window.trainerXColors.selectedPreset();
+      presetButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.accentPreset===selected)));
+      swatches.forEach(button=>button.setAttribute('aria-pressed',String(!selected&&button.dataset.accentColor===window.trainerXColors.get('accent'))));
+    };
+    swatches.forEach(button=>button.onclick=()=>{
+      window.trainerXColors.set('accent',button.dataset.accentColor);
+      $('#appAccent').value=window.trainerXColors.get('accent');
+      syncPresets();
+    });
     syncPresets();
     presetButtons.forEach(button=>button.onclick=()=>{
       window.trainerXColors.selectPreset(button.dataset.accentPreset);

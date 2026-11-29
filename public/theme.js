@@ -2,9 +2,44 @@
   const root = document.documentElement;
   // Keep the saved preference from the earlier sidebar-only setting.
   const key = 'tx-sidebar-style';
-  try {
-    root.dataset.theme = localStorage.getItem(key) === 'dark' ? 'dark' : 'light';
-  } catch { root.dataset.theme = 'light'; }
+  const read = name => { try { return localStorage.getItem(name); } catch { return null; } };
+  const save = (name,value) => { try { localStorage.setItem(name,value); } catch {} };
+  const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+  const themeOptions = ['auto','light','dark'];
+  let theme = read(key);
+  if(!themeOptions.includes(theme))theme='light';
+  const applyTheme = () => { root.dataset.theme = theme==='auto' ? (systemTheme.matches?'dark':'light') : theme; };
+  applyTheme();
+  const fonts = ['Default','Geist','Inter','Manrope','Plus Jakarta Sans','DM Sans','IBM Plex Sans','Space Grotesk'];
+  const options = {
+    density:['relaxed','standard','tight'],
+    radius:['4','8','12','16'],
+    font:fonts,
+    motion:['on','off'],
+    focus:['standard','bold']
+  };
+  const appearance = {density:'standard',radius:'12',font:'Default',motion:'on',focus:'standard'};
+  function applyPreference(name,value){
+    appearance[name]=value;
+    if(name==='font'){
+      root.toggleAttribute('data-user-font',value!=='Default');
+      root.style.setProperty('--tx-user-font',value==='Default'?'':`"${value}", system-ui, sans-serif`);
+    }
+    else root.dataset[name==='focus'?'focusRings':name]=value;
+  }
+  for(const name of Object.keys(appearance)){
+    const saved=read('tx-appearance-'+name);
+    applyPreference(name,options[name].includes(saved)?saved:appearance[name]);
+  }
+  window.trainerXAppearance = {
+    theme:()=>theme, fonts:()=>fonts,
+    get:name=>appearance[name],
+    set(name,value){
+      if(!options[name]?.includes(value))return;
+      applyPreference(name,value);
+      save('tx-appearance-'+name,value);
+    }
+  };
   const colorKeys = {accent: 'tx-accent-color', qr: 'tx-qr-color'};
   const defaults = {accent: '#91afc5', qr: '#000000'};
   const presets = [
@@ -100,9 +135,14 @@
     themeColor.content = selectedPreset ? selectedPreset.shades.at(dark ? 0 : -1) : dark ? '#101216' : '#f3f4f6';
   };
   updateBrowserColor();
-  window.setTrainerXTheme = theme => {
-    root.dataset.theme = theme === 'dark' ? 'dark' : 'light';
-    try { localStorage.setItem(key, root.dataset.theme); } catch {}
+  window.setTrainerXTheme = value => {
+    if(!themeOptions.includes(value))return;
+    theme=value;
+    save(key,value);
+    applyTheme();
     updateBrowserColor();
   };
+  systemTheme.addEventListener('change',()=>{
+    if(theme==='auto'){applyTheme();updateBrowserColor();}
+  });
 })();
