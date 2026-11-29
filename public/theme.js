@@ -7,8 +7,12 @@
   const systemTheme = matchMedia('(prefers-color-scheme: dark)');
   const themeOptions = ['auto','light','dark'];
   let theme = read(key);
-  if(!themeOptions.includes(theme))theme='light';
-  const applyTheme = () => { root.dataset.theme = theme==='auto' ? (systemTheme.matches?'dark':'light') : theme; };
+  if(!themeOptions.includes(theme))theme=null;
+  let workspaceOpen=false;
+  const applyTheme = () => {
+    const preference=theme??(workspaceOpen?'dark':'light');
+    root.dataset.theme = preference==='auto' ? (systemTheme.matches?'dark':'light') : preference;
+  };
   applyTheme();
   const fonts = ['Default','Geist','Inter','Manrope','Plus Jakarta Sans','DM Sans','IBM Plex Sans','Space Grotesk'];
   const options = {
@@ -32,7 +36,8 @@
     applyPreference(name,options[name].includes(saved)?saved:appearance[name]);
   }
   window.trainerXAppearance = {
-    theme:()=>theme, fonts:()=>fonts,
+    theme:()=>theme??root.dataset.theme, fonts:()=>fonts,
+    setWorkspaceOpen(value){workspaceOpen=value;applyTheme();updateBrowserColor();},
     get:name=>appearance[name],
     set(name,value){
       if(!options[name]?.includes(value))return;

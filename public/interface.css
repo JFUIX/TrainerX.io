@@ -519,3 +519,61 @@ button.secondary:hover { background:var(--tx-hover); }
 :root[data-user-font] #sidebarPanel :is(h2,h4) { font-family:var(--tx-user-font); }
 :root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
 :root[data-focus-rings="bold"] :focus-visible { outline:3px solid var(--tx-focus); outline-offset:3px; }
+
+/* Charcoal workspace */
+:root[data-theme="dark"]:where(:has(#workspace:not(.hidden))) {
+  --tx-bg:#0c0d11;
+  --tx-panel:#12141a;
+  --tx-raised:#191c24;
+  --tx-control:#101218;
+  --tx-subtle:#1c1f28;
+  --tx-hover:#232734;
+  --tx-line:#323644;
+  --tx-card-line:#262936;
+  --tx-line-hover:#474d61;
+  --tx-text:#f1f2f7;
+  --tx-muted:#a5adc0;
+  --tx-sidebar:#101118;
+  --tx-sidebar-ink:#e4e7f2;
+  --tx-sidebar-muted:#a5adc0;
+  --tx-featured:#191825;
+  --tx-featured-line:#49425e;
+  --chart-guide:#323644;
+  --chart-tooltip:#191c24;
+}
+:root[data-theme="dark"]:not([data-custom-accent],[data-accent-preset]):where(:has(#workspace:not(.hidden))) {
+  --tx-accent:#c3b5f1;
+  --tx-accent-soft:#d8cff8;
+  --tx-accent-tint:#252235;
+  --tx-accent-hover:#ded3ff;
+  --tx-accent-ink:#1a1429;
+  --tx-focus:#d8cff8;
+}
+:root[data-theme="dark"] #workspace #nav {
+  background:linear-gradient(165deg,color-mix(in srgb,var(--tx-sidebar) 82%,#645785),var(--tx-sidebar) 52%);
+}
+:root[data-theme="dark"] #workspace #nav .nav-link.active {
+  position:relative;
+  background:var(--tx-accent-tint);
+  box-shadow:inset 0 0 0 1px var(--tx-line);
+}
+:root[data-theme="dark"] #workspace #nav .nav-link.active::after {
+  position:absolute;
+  inset-inline-end:8px;
+  width:2px;
+  height:16px;
+  background:var(--tx-accent-soft);
+  border-radius:2px;
+  content:"";
+}
+:root[data-theme="dark"] #workspace :is(.dashboard-growth,.analytics-activity) {
+  background:linear-gradient(155deg,var(--tx-panel) 55%,var(--tx-featured));
+}
+:root[data-theme="dark"] #workspace .trend-chart {
+  --trend-primary:var(--tx-accent-soft);
+  --trend-secondary:#9bb9e9;
+  --trend-surface:var(--tx-control);
+}
+:root[data-theme="dark"] #workspace .insight .insight-summary .insight-stat.card {
+  background:linear-gradient(150deg,var(--tx-raised),var(--tx-panel) 78%);
+}
