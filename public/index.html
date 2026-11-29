@@ -1219,8 +1219,11 @@ const filtersButton=document.createElement('button');
 filtersButton.type='button';
 filtersButton.className='secondary members-filter-button';
 filtersButton.textContent='Filters';
-heading.querySelector('#addMember')?.before(filtersButton);
-filtersButton.onclick=()=>$('#memberSearch').focus();
+const addMemberButton=heading.querySelector('#addMember');
+if(addMemberButton)addMemberButton.before(filtersButton);
+else heading.append(filtersButton);
+filtersButton.setAttribute('aria-controls','memberAdvancedFilters');
+filtersButton.setAttribute('aria-expanded','false');
 const overview=workspace.querySelector('.member-mini');
 const finance=me.role==='owner'?'<section class="member-hero-card" id="membersRevenue"><h2>Monthly revenue</h2><p class="sub">Loading collections…</p></section>':'';
 const dateAt=offset=>{
@@ -1377,6 +1380,7 @@ roster.className='members-roster';
 roster.setAttribute('aria-label','Members and profile');
 roster.innerHTML='<div class="members-roster-tabs"></div><div class="members-roster-layout"><aside class="members-preview" aria-label="Selected member"></aside></div>';
 memberList.before(roster);
+roster.after(overview);
 const preview=roster.querySelector('.members-preview');
 preview.before(memberList);
 preview.onclick=event=>{
@@ -1405,7 +1409,7 @@ const searchField=toolbar.querySelector('.member-search-field');
 const statusFilter=toolbar.querySelector('#memberFilter');
 const exportButton=toolbar.querySelector('#exportMembers');
 toolbar.insertAdjacentHTML('afterbegin',`<div class="member-toolbar-header"><span class="members-filter-count">Active filters <b id="memberFilterCount">0</b></span></div>
-  <div class="member-toolbar-fields">
+  <div class="member-toolbar-fields hidden" id="memberAdvancedFilters">
     <label>Trainer<select id="memberTrainerFilter"><option value="">All trainers</option>${trainers.map(trainer=>option(trainer.id,trainer.email)).join('')}</select></label>
     <label>Expiry from<input type="date" id="memberExpiryFrom"></label>
     <label>Expiry through<input type="date" id="memberExpiryThrough"></label>
@@ -1413,7 +1417,13 @@ toolbar.insertAdjacentHTML('afterbegin',`<div class="member-toolbar-header"><spa
     <label data-status-field>Status</label>
   </div>`);
 toolbar.querySelector('.member-toolbar-header').append(exportButton);
-toolbar.querySelector('.member-toolbar-fields').prepend(searchField);
+toolbar.querySelector('.member-toolbar-header').prepend(searchField);
+filtersButton.onclick=()=>{
+  const fields=$('#memberAdvancedFilters');
+  const expanded=!fields.classList.toggle('hidden');
+  filtersButton.setAttribute('aria-expanded',String(expanded));
+  if(expanded)fields.querySelector('select').focus();
+};
 toolbar.querySelector('[data-plan-field]').append(planFilter);
 toolbar.querySelector('[data-status-field]').append(statusFilter);
 const trainerFilter=$('#memberTrainerFilter'),expiryFrom=$('#memberExpiryFrom'),expiryThrough=$('#memberExpiryThrough'),filterCount=$('#memberFilterCount');
