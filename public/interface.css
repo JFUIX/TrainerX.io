@@ -337,6 +337,24 @@ button.secondary:hover { background:var(--tx-hover); }
 :root[data-theme="light"] #content :is(.analytics-total:first-child,.insight-featured) :is(span,strong,.insight-stat-link,.money-toggle) { color:var(--tx-text); }
 
 /* Public gym sign-in */
+.shell:has(#login:not(.hidden)):has(#backToGym.hidden) {
+  --signin-current-deep:#1a2980;
+  --signin-current-bright:#26d0ce;
+  --signin-abyss:#000428;
+  --signin-blue:#004e92;
+  --tx-focus:var(--signin-blue);
+}
+.shell:has(#login:not(.hidden)):has(#backToGym.hidden) :is(.header-brand-mark,#topLogin,#loginForm .primary) {
+  background:linear-gradient(135deg,var(--signin-abyss),var(--signin-blue));
+  color:#fff;
+}
+.shell:has(#login:not(.hidden)):has(#backToGym.hidden) :is(#topLogin,#loginForm .primary):hover {
+  background:var(--signin-blue);
+}
+.shell:has(#login:not(.hidden)):has(#backToGym.hidden) #topLogin span { color:var(--signin-current-bright); }
+:root[data-theme="dark"] .shell:has(#login:not(.hidden)):has(#backToGym.hidden) {
+  --tx-focus:var(--signin-current-bright);
+}
 .auth-workspace:has(#backToGym.hidden) {
   width:min(100%,1320px);
   max-width:1320px;
@@ -354,10 +372,9 @@ button.secondary:hover { background:var(--tx-hover); }
   padding:clamp(26px,6vw,90px);
   border:0;
   background:
-    radial-gradient(ellipse at 15% 116%,#e8dcff 0%,#8963e0 13%,#472ba5 27%,transparent 55%),
-    radial-gradient(ellipse at 95% -20%,#553cb2 0%,transparent 49%),
-    #100c23;
-  color:#f9f6ff;
+    linear-gradient(135deg,var(--signin-abyss),transparent 74%),
+    linear-gradient(28deg,var(--signin-current-deep) 12%,var(--signin-blue) 52%,var(--signin-current-bright));
+  color:#fff;
 }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial h2 {
   max-width:12ch;
@@ -366,19 +383,20 @@ button.secondary:hover { background:var(--tx-hover); }
   line-height:.98;
   letter-spacing:-.07em;
   margin-bottom:20px;
+  text-shadow:0 2px 10px var(--signin-abyss);
 }
 .auth-editorial h2 em { font:inherit; }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial h2 em {
   display:block;
-  color:#d8c6ff;
+  color:#a9f2ef;
   font-family:var(--tx-font-display);
   font-style:normal;
   font-weight:650;
   letter-spacing:-.065em;
 }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial p {
-  color:#e6def8;
-  text-shadow:0 1px 8px #100c23;
+  color:#fff;
+  text-shadow:0 1px 8px var(--signin-abyss);
 }
 .auth-workspace:has(#backToGym.hidden) #login {
   background:var(--tx-panel);
