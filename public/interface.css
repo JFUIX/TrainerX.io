@@ -156,6 +156,12 @@ button.secondary:hover { background:var(--tx-hover); }
 .settings-notifications button { justify-self:start; margin-top:12px; }
 .settings-section p[role="status"]:empty { display:none; }
 
+.shell:not(:has(#workspace:not(.hidden),#backToGym:not(.hidden))) > header {
+  display:grid;
+  grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);
+  align-items:center;
+}
+.shell:not(:has(#workspace:not(.hidden))) .header-session { display:none; }
 .public-topbar {
   position:static;
   display:flex;
@@ -167,7 +173,7 @@ button.secondary:hover { background:var(--tx-hover); }
   border:1px solid var(--tx-line);
   border-radius:10px;
 }
-.public-topbar-actions { display:flex; align-items:center; gap:4px; }
+.public-topbar-actions { display:flex; align-items:center; justify-self:end; gap:4px; }
 .shell:has(#workspace:not(.hidden)) :is(.public-topbar,.public-topbar-actions),
 .shell:has(#backToGym:not(.hidden)) :is(.public-topbar,.public-topbar-actions) { display:none; }
 :is(.public-topbar,.public-topbar-actions) :is(a,button) {
@@ -186,6 +192,8 @@ button.secondary:hover { background:var(--tx-hover); }
 .public-topbar [aria-current],:is(.public-topbar,.public-topbar-actions) :is(a,button):hover { background:var(--tx-subtle); }
 #topLogin { gap:6px; color:var(--tx-bg); background:var(--tx-text); }
 #topLogin:hover { background:var(--tx-muted); }
+#topLogin span { color:var(--ocean-mint); }
+:root[data-theme="dark"] #topLogin span { color:var(--ocean-blue); }
 #trainerxProduct,#login { scroll-margin-top:110px; }
 #trialInfo {
   width:min(420px,calc(100% - 24px));
@@ -197,6 +205,12 @@ button.secondary:hover { background:var(--tx-hover); }
 }
 #trialInfo::backdrop { background:#10172270; }
 @media(max-width:920px) {
-  .shell:not(:has(#workspace:not(.hidden))) > header { flex-wrap:wrap; }
-  .public-topbar { max-width:100%; }
+  .shell:not(:has(#workspace:not(.hidden),#backToGym:not(.hidden))) > header {
+    grid-template-columns:minmax(0,1fr) auto;
+  }
+  .public-topbar { grid-column:1/-1; grid-row:2; justify-self:center; max-width:100%; }
+}
+@media(max-width:440px) {
+  .public-topbar-actions :is(a,button) { padding-inline:7px; }
+  .shell:not(:has(#workspace:not(.hidden))) .header-brand-mark { display:none; }
 }
