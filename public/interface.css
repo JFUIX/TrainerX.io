@@ -239,5 +239,27 @@ button.secondary:hover { background:var(--tx-hover); }
 .trend-point:is(:hover,:focus) .trend-dot { width:10px; height:10px; border:1px solid var(--tx-panel); }
 .trend-tooltip { max-width:150px; }
 .trend-domain { grid-column:2; text-align:center; }
-#expense-breakdown .trend-label { width:100%; white-space:normal; text-align:center; overflow-wrap:anywhere; line-height:1.1; padding-inline:1px; }
-#expense-breakdown .trend-plot { padding-bottom:34px; }
+.analytics-donut {
+  display:grid;
+  place-items:center;
+  width:min(100%,184px);
+  aspect-ratio:1;
+  margin:16px auto;
+  padding:0;
+  border-radius:50%;
+  background:conic-gradient(var(--expense-segments));
+}
+.analytics-donut-total {
+  display:grid;
+  place-content:center;
+  gap:3px;
+  width:72%;
+  height:72%;
+  border-radius:50%;
+  background:var(--tx-panel);
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.analytics-donut-total span { color:var(--tx-muted); font-size:11px; }
+.expense-swatch { width:9px; height:9px; flex:none; border-radius:50%; background:var(--expense-color); }

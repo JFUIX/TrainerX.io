@@ -1011,7 +1011,7 @@ if(view==='Financials'){
     <div class="analytics-grid">
       <section class="card analytics-breakdown">
         <div class="analytics-panel-head"><h2>Expenses by category</h2></div>
-        ${renderExpenseBreakdown(categories,money,account.currency)}
+        ${renderExpenseBreakdown(categories,money)}
       </section>
       <section class="card analytics-activity">
         <div class="analytics-panel-head"><h2>Financial activity</h2></div>
@@ -1680,18 +1680,25 @@ if(view==='Renewals'){const r=await api('/renewals');el.innerHTML='<h1>Upcoming 
 
 if(view==='My plans'){const p=await api('/plans');el.innerHTML='<h1>Available plans</h1><div class="card">'+rows(p,x=>'<div class="item"><b>'+safe(x.name)+'</b> · '+safe(x.months)+' months · '+safe(x.price)+'</div>')+'</div>'}
 }catch(e){if(!signal.aborted)el.innerHTML='<p class="error">'+safe(e.message)+'</p>'}}
-function renderExpenseBreakdown(categories,money,currency){
-  if(!categories.length)return '<p class="sub">No expenses recorded for this period.</p>';
+function renderExpenseBreakdown(categories,money){
   const total=categories.reduce((sum,[,cents])=>sum+cents,0);
+  if(total<=0)return '<p class="sub">No expenses recorded for this period.</p>';
   const share=new Intl.NumberFormat(undefined,{style:'percent',maximumFractionDigits:1});
-  const points=categories.map(([category,cents])=>({label:category,values:[cents/100]}));
-  return renderTrendChart('expense-breakdown','Expenses by category',points,[
-    {label:'Expenses',format:money}
-  ],{minStep:.01,unit:currency,domain:'Expense category'})+
-    `<ul class="analytics-legend">${categories.map(([category,cents])=>`<li>
-      <span class="analytics-legend-label">${safe(category)}</span>
-      <span class="analytics-legend-value"><strong>${safe(money(cents/100))}</strong><small>${safe(share.format(cents/total))}</small></span>
-    </li>`).join('')}</ul>`;
+  const palette=['#147d73','#39c4a6','#287da7','#8de5da','#5576af','#aabdc8'];
+  let cumulative=0;
+  const slices=categories.map(([category,cents],index)=>{
+    const start=cumulative/total*100;
+    cumulative+=cents;
+    const end=cumulative/total*100;
+    return {category,cents,color:palette[index%palette.length],start,end};
+  });
+  const segments=slices.map(({color,start,end})=>`${color} ${start}% ${end}%`).join(',');
+  return `<div class="analytics-donut" style="--expense-segments:${segments}">
+    <div class="analytics-donut-total"><strong>${safe(money(total/100))}</strong><span>Total expenses</span></div>
+  </div><ul class="analytics-legend" aria-label="Expense amounts and shares">${slices.map(({category,cents,color})=>`<li>
+    <span class="analytics-legend-label"><i class="expense-swatch" style="--expense-color:${color}" aria-hidden="true"></i>${safe(category)}</span>
+    <span class="analytics-legend-value"><strong>${safe(money(cents/100))}</strong><small>${safe(share.format(cents/total))}</small></span>
+  </li>`).join('')}</ul>`;
 }
 
 function financialPoints(entries,dates){
