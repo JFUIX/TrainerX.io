@@ -33,8 +33,17 @@ test('marketing homepage preserves the existing sign-in and trial routes',()=>{
  assert.ok(marketing.includes('src="/theme.js"'));
  assert.ok(marketing.includes('href="/theme.css"'));
  assert.ok(login.includes('id="loginFooter"'));
- assert.ok(login.includes('One workspace. A better-running gym.'));
+ assert.ok(login.includes('One workspace. A gym that runs better.'));
  const script=marketing.match(/<script>([\s\S]*?)<\/script>/);
  assert.ok(script);
  new Function(script[1]);
+});
+
+// Keep visual headings and interface copy free from decorative dash separators.
+test('public marketing and workspace text have no decorative dash separators',()=>{
+ const marketing=readFileSync('public/marketing.html','utf8');
+ const workspace=readFileSync('public/workspace.js','utf8');
+ assert.doesNotMatch(marketing,/\.kicker::?before\s*\{/);
+ assert.doesNotMatch(marketing,/[\u2013\u2014\u2212]/);
+ assert.doesNotMatch(workspace,/[\u2013\u2014]/);
 });

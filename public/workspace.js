@@ -32,7 +32,7 @@ function viewFromURL(){
   const slug=requested==='memberships'?'programs':requested;
   return allowed.find(id=>routeSlug(id)===slug)??allowed[0];
 }
-const sharedLabels={Alerts:'Front desk',Fees:'Fee Collection',Plans:'Membership Plans','Gate QR':'Check-in QR'};
+const sharedLabels={Alerts:'Front desk',Fees:'Fee Collection',Plans:'Membership Plans','Gate QR':'Attendance QR'};
 const ownerLabels={Insight:'Dashboard',Plans:'Programs',Fees:'Payments',Financials:'Analytics',Workouts:'Workout'};
 const pageLabel=id=>(me.role==='owner'&&ownerLabels[id])||sharedLabels[id]||id;
 const navIcons={
@@ -173,14 +173,14 @@ if(view==='Financials'){
           <div class="analytics-table-wrap" tabindex="0" role="region" aria-label="Retention and churn"><table class="insight-table insight-retention">
             <thead><tr><th scope="col">Month</th><th scope="col">Opening members</th><th scope="col">Retained</th><th scope="col">Churned</th></tr></thead>
             <tbody>${trends.map(row=>`<tr><th scope="row">${safe(row.month)}</th><td>${row.opening}</td>
-              <td>${row.opening?Math.round(row.retained/row.opening*100)+'%':'—'}</td>
-              <td>${row.opening?row.opening-row.retained:'—'}</td></tr>`).join('')}</tbody>
+              <td>${row.opening?Math.round(row.retained/row.opening*100)+'%':'N/A'}</td>
+              <td>${row.opening?row.opening-row.retained:'N/A'}</td></tr>`).join('')}</tbody>
           </table></div>
         </div>
         </details>
       </section>
       <section class="card"><h2>Monthly attendance</h2>
-        ${renderTrendChart('monthly-attendance','Check-ins for the last six months',monthlyChartPoints(trends,row=>[Number(row.visits)]),[{label:'Attendance',format:chartVisitLabel}],{domain:'Month'})}
+        ${renderTrendChart('monthly-attendance','Visits for the last six months',monthlyChartPoints(trends,row=>[Number(row.visits)]),[{label:'Attendance',format:chartVisitLabel}],{domain:'Month'})}
       </section>
       <section class="card"><h2>Membership growth</h2>
         ${renderTrendChart('membership-growth','New members for the last six months',monthlyChartPoints(trends,row=>[Number(row.joined)]),[{label:'New members',format:count=>count.toLocaleString()}],{unit:'Members',domain:'Month'})}
@@ -202,7 +202,7 @@ if(view==='Financials'){
       ${report.entries.length?`<div class="analytics-table-wrap" role="region" aria-label="Transactions" tabindex="0"><table class="analytics-table">
         <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Category</th><th scope="col">Description</th><th scope="col">Amount</th></tr></thead>
         <tbody>${report.entries.slice(0,100).map(row=>`<tr><td>${safe(row.date)}</td><td>${safe(row.type)}</td>
-          <td>${safe(row.category)}</td><td>${safe(row.description||'—')}</td><td>${safe(money(row.amount))}</td></tr>`).join('')}</tbody>
+          <td>${safe(row.category)}</td><td>${safe(row.description||'None')}</td><td>${safe(money(row.amount))}</td></tr>`).join('')}</tbody>
       </table></div>`:'<p class="sub">No transactions in this period.</p>'}
       ${report.entries.length>100?`<p class="sub analytics-table-note">Showing 100 transactions. The CSV includes all ${report.entries.length}.</p>`:''}
     </section>
@@ -332,7 +332,7 @@ const [m,trainers,plans,memberships]=await Promise.all([
 ]);
 memberData={members:m,plans,memberships};
 const enrollmentPlans=plans;
-const today=localDay();const status=x=>!x.active?'Inactive':x.cancelled_on?'Cancelled':!x.ends_on?'No Plan':String(x.starts_on).slice(0,10)>today?'Upcoming':String(x.ends_on).slice(0,10)<today?'Expired':x.frozen?'Frozen':'Active';const active=m.filter(x=>status(x)==='Active').length,expired=m.filter(x=>status(x)==='Expired').length;const urgent=m.filter(x=>x.active&&!x.cancelled_on&&x.ends_on&&String(x.ends_on).slice(0,10)<=new Date(Date.now()+7*86400000).toISOString().slice(0,10));el.innerHTML='<div class="row" style="justify-content:space-between"><div><h1>'+safe(pageLabel(view))+'</h1><p>Manage members, memberships and renewals.</p></div>'+(canCreate?'<button id="addMember" class="primary" aria-expanded="false" aria-controls="enrollWrap">+ Add Member</button>':'')+'</div><div class="member-mini"><div class="card"><span class="sub">Total</span><strong>'+m.length+'</strong></div><div class="card"><span class="sub">Active</span><strong id="memberActiveTotal">'+active+'</strong></div><div class="card"><span class="sub">Expired</span><strong>'+expired+'</strong></div></div>'+(canCreate?'<div class="member-form-wrap" id="enrollWrap"><form id="memberForm" class="card form"><label>Member ID<input value="Automatically generated" disabled></label><label>Join Date<input name="joined_on" type="date" required></label><label>Full Name<input name="full_name" maxlength="150" required></label><label>Phone<input name="phone" type="tel" maxlength="40" required></label><label>Age<input name="age" type="number" min="1" max="120" required></label><label>Email<input name="email" type="email" required></label><label>Address<input name="residential_address" maxlength="500" required></label><label>Plan<select name="plan_id" required><option value="">Select plan</option>'+enrollmentPlans.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+' · '+safe(p.months)+' mo · '+safe(p.price)+' PKR</option>').join('')+'</select></label><label>Fee (PKR)<input name="amount" type="number" readonly required></label><label>Duration (months)<input name="membership_months" type="number" min="1" max="120" step="1" required placeholder="Enter months"></label><label>Trainer<select name="trainer_id"><option value="">Unassigned / General Training</option>'+trainers.map(t=>'<option value="'+safe(t.id)+'">'+safe(t.email)+'</option>').join('')+'</select></label><button class="primary" type="submit" >Enroll Member</button></form></div>':'')+'<div class="member-toolbar"><div class="member-search-field"><label for="memberSearch">Find a member</label><input id="memberSearch" type="search" autocomplete="off" placeholder="Name, phone, member number, or email"></div><select id="memberFilter" aria-label="Membership status"><option value="All">All statuses</option><option>Active</option><option>Expired</option><option>Inactive</option><option>Cancelled</option><option>Frozen</option><option>Upcoming</option><option>No Plan</option></select><button class="secondary" id="exportMembers">Export CSV</button></div><div id="memberList"></div>'+'<section class="card" id="memberAttention"><h2>Needs attention · '+urgent.length+'</h2>'+(urgent.length?urgent.map(x=>'<div class="item row" style="justify-content:space-between"><div><b>'+safe(x.full_name||x.email)+'</b><p>Membership ends '+safe(String(x.ends_on).slice(0,10))+'</p></div>'+(canCreate?'<button class="secondary" data-renew="'+safe(x.id)+'">Renew</button>':'')+'</div>').join(''):'<p>No memberships expiring within 7 days.</p>')+'</section>';const termDate=value=>value?String(value).slice(0,10):'—';
+const today=localDay();const status=x=>!x.active?'Inactive':x.cancelled_on?'Cancelled':!x.ends_on?'No Plan':String(x.starts_on).slice(0,10)>today?'Upcoming':String(x.ends_on).slice(0,10)<today?'Expired':x.frozen?'Frozen':'Active';const active=m.filter(x=>status(x)==='Active').length,expired=m.filter(x=>status(x)==='Expired').length;const urgent=m.filter(x=>x.active&&!x.cancelled_on&&x.ends_on&&String(x.ends_on).slice(0,10)<=new Date(Date.now()+7*86400000).toISOString().slice(0,10));el.innerHTML='<div class="row" style="justify-content:space-between"><div><h1>'+safe(pageLabel(view))+'</h1><p>Manage members, memberships and renewals.</p></div>'+(canCreate?'<button id="addMember" class="primary" aria-expanded="false" aria-controls="enrollWrap">+ Add Member</button>':'')+'</div><div class="member-mini"><div class="card"><span class="sub">Total</span><strong>'+m.length+'</strong></div><div class="card"><span class="sub">Active</span><strong id="memberActiveTotal">'+active+'</strong></div><div class="card"><span class="sub">Expired</span><strong>'+expired+'</strong></div></div>'+(canCreate?'<div class="member-form-wrap" id="enrollWrap"><form id="memberForm" class="card form"><label>Member ID<input value="Automatically generated" disabled></label><label>Join Date<input name="joined_on" type="date" required></label><label>Full Name<input name="full_name" maxlength="150" required></label><label>Phone<input name="phone" type="tel" maxlength="40" required></label><label>Age<input name="age" type="number" min="1" max="120" required></label><label>Email<input name="email" type="email" required></label><label>Address<input name="residential_address" maxlength="500" required></label><label>Plan<select name="plan_id" required><option value="">Select plan</option>'+enrollmentPlans.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+' · '+safe(p.months)+' mo · '+safe(p.price)+' PKR</option>').join('')+'</select></label><label>Fee (PKR)<input name="amount" type="number" readonly required></label><label>Duration (months)<input name="membership_months" type="number" min="1" max="120" step="1" required placeholder="Enter months"></label><label>Trainer<select name="trainer_id"><option value="">Unassigned / General Training</option>'+trainers.map(t=>'<option value="'+safe(t.id)+'">'+safe(t.email)+'</option>').join('')+'</select></label><button class="primary" type="submit" >Enroll Member</button></form></div>':'')+'<div class="member-toolbar"><div class="member-search-field"><label for="memberSearch">Find a member</label><input id="memberSearch" type="search" autocomplete="off" placeholder="Name, phone, member number, or email"></div><select id="memberFilter" aria-label="Membership status"><option value="All">All statuses</option><option>Active</option><option>Expired</option><option>Inactive</option><option>Cancelled</option><option>Frozen</option><option>Upcoming</option><option>No Plan</option></select><button class="secondary" id="exportMembers">Export CSV</button></div><div id="memberList"></div>'+'<section class="card" id="memberAttention"><h2>Needs attention · '+urgent.length+'</h2>'+(urgent.length?urgent.map(x=>'<div class="item row" style="justify-content:space-between"><div><b>'+safe(x.full_name||x.email)+'</b><p>Membership ends '+safe(String(x.ends_on).slice(0,10))+'</p></div>'+(canCreate?'<button class="secondary" data-renew="'+safe(x.id)+'">Renew</button>':'')+'</div>').join(''):'<p>No memberships expiring within 7 days.</p>')+'</section>';const termDate=value=>value?String(value).slice(0,10):'N/A';
 const workspace=document.createElement('div');
 workspace.className='members-workspace';
 workspace.append(...el.childNodes);
@@ -417,7 +417,7 @@ const renderMemberCardDetails=member=>{
       <div><dt>Days attended</dt><dd>${safe(member.attended)}</dd></div>
       <div><dt>Days skipped</dt><dd>${safe(member.skipped)}</dd></div>
     </dl>
-    <dl class="member-card-info">${info.map(([label,value])=>`<div><dt>${label}</dt><dd>${safe(value||'—')}</dd></div>`).join('')}</dl>
+    <dl class="member-card-info">${info.map(([label,value])=>`<div><dt>${label}</dt><dd>${safe(value||'N/A')}</dd></div>`).join('')}</dl>
     <div class="member-card-actions">
       <button type="button" class="secondary" data-member-action="profile">Edit profile</button>
       ${canCreate?`<button type="button" class="secondary" data-member-action="renew">Renew plan</button>
@@ -438,9 +438,9 @@ const memberCard=member=>{
     <tr class="member-directory-row" data-member-status="${safe(state)}">
       <th scope="row"><div class="member-person">
         <span class="member-avatar" aria-hidden="true">${safe(memberInitials(name))}</span>
-        <div><button type="button" class="member-select" data-member-action="select">${safe(name)}</button><span class="sub">#${safe(member.membership_no||'—')}</span></div>
+        <div><button type="button" class="member-select" data-member-action="select">${safe(name)}</button><span class="sub">#${safe(member.membership_no||'N/A')}</span></div>
       </div></th>
-      <td><span class="member-plan-tag">${safe(member.plan||'—')}</span></td>
+      <td><span class="member-plan-tag">${safe(member.plan||'Not assigned')}</span></td>
       <td>${canToggleFreeze?`<button type="button" class="${statusClass}" data-member-action="freeze"
           aria-label="${safe((frozen?'Frozen. Unfreeze ':'Active. Freeze ')+name)}"
           title="${frozen?'Unfreeze member':'Freeze member'}">${safe(state)}</button>`:
@@ -474,7 +474,7 @@ function renderMemberPreview(member){
   const name=member.full_name||member.email;
   preview.innerHTML=`<div class="members-preview-header">
     <span class="member-avatar" aria-hidden="true">${safe(memberInitials(name))}</span>
-    <div><span class="sub">Member profile #${safe(member.membership_no||'—')}</span><h2>${safe(name)}</h2></div>
+    <div><span class="sub">Member profile #${safe(member.membership_no||'N/A')}</span><h2>${safe(name)}</h2></div>
     <span class="badge">${safe(status(member))}</span>
   </div>
   <div class="members-preview-facts">
@@ -607,7 +607,7 @@ memberList.addEventListener('click',async event=>{
         list();
         const nextButton=memberList.querySelector('[data-card-member="'+CSS.escape(member.id)+'"] button.member-status');
         (nextButton||$('#memberFilter')).focus({preventScroll:true});
-        notice(frozen?'Member frozen. Check-in access paused.':'Member unfrozen. Check-in access restored.');
+        notice(frozen?'Member frozen. Attendance access paused.':'Member unfrozen. Attendance access restored.');
       }catch(error){if(!signal.aborted)notice(error.message,true)}
       finally{button.disabled=false}
       return;
@@ -655,10 +655,10 @@ while(attendedDays.has(streakDate.toISOString().slice(0,10))){
   streakDate.setUTCDate(streakDate.getUTCDate()-1);
 }
 d.innerHTML=`<div class="member-profile-header">
-  <div class="member-person"><span class="member-avatar" aria-hidden="true">${safe(memberInitials(x.full_name||x.email))}</span><div><h3>${safe(x.full_name||x.email)}</h3><span class="sub">Member #${safe(x.membership_no||'—')}</span></div></div>
+  <div class="member-person"><span class="member-avatar" aria-hidden="true">${safe(memberInitials(x.full_name||x.email))}</span><div><h3>${safe(x.full_name||x.email)}</h3><span class="sub">Member #${safe(x.membership_no||'N/A')}</span></div></div>
   <div class="member-profile-actions">${canCreate?'<button class="primary" type="button" id="profileRenew">Renew plan</button>':''}${memberContactLink(x)}<button class="secondary" id="closeMember">Close</button></div>
   </div><div class="member-profile-metrics"><section><span>Membership</span><strong>${safe(x.plan||'No plan')}</strong><small>Ends ${safe(termDate(x.ends_on))}</small></section>
-  <section><span>Attendance streak</span><strong>${streak}${streak===60?'+':''} ${streak===1?'day':'days'}</strong><small>Consecutive check-in days</small></section></div>
+  <section><span>Attendance streak</span><strong>${streak}${streak===60?'+':''} ${streak===1?'day':'days'}</strong><small>Consecutive attendance days</small></section></div>
   <div class="member-tabs">${tabs.map(t=>'<button data-tab="'+t+'">'+t+'</button>').join('')}</div><div id="memberTabContent"></div>`;
 if(canCreate)$('#profileRenew').onclick=()=>window.openRenewalFor(x.id);
 $('#closeMember').onclick=()=>{
@@ -669,7 +669,7 @@ $('#closeMember').onclick=()=>{
   d.replaceChildren();
   action?.focus();
 };
-const renderTab=t=>{d.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));const content=$('#memberTabContent');if(t==='Details'){content.innerHTML=canCreate?'<form id="editMemberForm" class="form"><label>Name<input name="full_name" required maxlength="150" value="'+safe(x.full_name||'')+'"></label><label>Phone<input name="phone" maxlength="40" value="'+safe(x.phone||'')+'"></label><label>Age<input name="age" type="number" min="1" max="120" value="'+safe(x.age||'')+'"></label><label>Weight (kg)<input name="weight_kg" type="number" min="0.1" max="500" step="0.1" value="'+safe(x.weight_kg??'')+'"></label><label>Address<input name="residential_address" maxlength="500" value="'+safe(x.residential_address||'')+'"></label><label>Trainer<select name="trainer_id"><option value="">Unassigned</option>'+trainers.map(t=>'<option value="'+safe(t.id)+'" '+(x.trainer_id===t.id?'selected':'')+'>'+safe(t.email)+'</option>').join('')+'</select></label><label>Emergency Name<input name="emergency_name" maxlength="150" value="'+safe(x.emergency_name||'')+'"></label><label>Emergency Phone<input name="emergency_phone" maxlength="150" value="'+safe(x.emergency_phone||'')+'"></label><button class="primary" type="submit">Save Changes</button></form>':'<p class="sub">Member details are shown above.</p>';if(canCreate){$('#editMemberForm').onsubmit=async e=>{e.preventDefault();try{const data=formData(e.target);if(data.age==='')delete data.age;else data.age=Number(data.age);data.weight_kg=data.weight_kg===''?null:Number(data.weight_kg);const saved=await api('/members/'+encodeURIComponent(x.id),'PATCH',data);Object.assign(x,saved,{joined_on:x.joined_on});notice('Member updated');renderTab('Details');list()}catch(err){notice(err.message,true)}}}}else if(t==='Memberships'){content.innerHTML=rows(h.memberships,v=>'<div class="item" tabindex="-1" data-membership-card="'+safe(v.id)+'"><b>'+safe(v.plan)+(v.cancelled_on?' · Cancelled':'')+'</b><p>'+safe(String(v.starts_on).slice(0,10))+' → '+safe(String(v.ends_on).slice(0,10))+' · PKR '+safe(v.price)+'</p>'+(canCreate&&!v.cancelled_on?'<button class="secondary" data-edit-membership="'+safe(v.id)+'">Edit membership</button>':'')+'</div>')+(canCreate?'<button class="secondary" id="renewMember">Renew / Change Plan</button>':'');if(canCreate){$('#renewMember').onclick=()=>window.openRenewalFor(x.id);content.querySelectorAll('[data-edit-membership]').forEach(button=>button.onclick=async()=>{const v=h.memberships.find(item=>item.id===button.dataset.editMembership);const plans=enrollmentPlans;const current=plans.find(p=>p.id===v.plan_id);content.innerHTML='<form id="editMembershipForm" class="form"><h3>Edit existing membership</h3><label>Plan<select name="plan_id" required>'+plans.map(p=>'<option value="'+safe(p.id)+'" '+(p.id===v.plan_id?'selected':'')+'>'+safe(p.name)+'</option>').join('')+'</select></label><label>Start date<input name="starts_on" type="date" value="'+safe(String(v.starts_on).slice(0,10))+'" required></label><label>Duration (months)<input name="months" type="number" min="1" max="120" required></label><label>Total fee (PKR)<input id="editMembershipTotal" readonly></label><button class="primary" type="submit">Save membership changes</button><button class="secondary" type="button" id="cancelMembershipEdit">Cancel</button></form>';const fm=$('#editMembershipForm');fm.elements.months.value=current?Math.max(1,Math.round(Number(v.price)/Number(current.price)))||current.months:1;const update=()=>{const p=plans.find(p=>p.id===fm.elements.plan_id.value);$('#editMembershipTotal').value=p?(Number(p.price)*Number(fm.elements.months.value)).toFixed(2):''};fm.elements.plan_id.onchange=update;fm.elements.months.oninput=update;update();$('#cancelMembershipEdit').onclick=()=>renderTab('Memberships');fm.onsubmit=async e=>{e.preventDefault();try{await api('/memberships/'+encodeURIComponent(v.id),'PATCH',{plan_id:fm.elements.plan_id.value,starts_on:fm.elements.starts_on.value,months:Number(fm.elements.months.value)});notice('Membership updated');await render()}catch(err){notice(err.message,true)}}})}}else if(t==='Attendance'){content.innerHTML='<p>'+h.attendance.length+' recent check-ins</p>'+rows(h.attendance,v=>'<div class="item">'+safe(new Date(v.checked_at).toLocaleString())+'</div>')}else if(t==='Access & reminders'){renderMemberAccess(content,x,api,signal,list)}else{content.innerHTML='<p>Private staff notes</p>'+(canCreate?'<form id="memberNotes"><textarea name="staff_notes" maxlength="2000" rows="5" style="width:100%;background:var(--tx-control);color:var(--tx-text);border:1px solid var(--tx-line);border-radius:10px;padding:12px">'+safe(x.staff_notes||'')+'</textarea><button class="primary" type="submit">Save Notes</button></form>':'<p>'+safe(x.staff_notes||'No notes')+'</p>');if(canCreate)$('#memberNotes').onsubmit=async e=>{e.preventDefault();try{const saved=await api('/members/'+encodeURIComponent(x.id),'PATCH',{staff_notes:e.target.elements.staff_notes.value});Object.assign(x,saved);notice('Notes saved')}catch(err){notice(err.message,true)}}}};d.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>renderTab(b.dataset.tab));renderTab(initialTab);if(editMembershipId)d.querySelector('[data-edit-membership="'+CSS.escape(editMembershipId)+'"]')?.click();d.scrollIntoView({block:'nearest'});(d.querySelector('#memberTabContent input:not([readonly]),#memberTabContent select')||d.querySelector('#closeMember'))?.focus({preventScroll:true})};$('#memberSearch').oninput=list;$('#memberFilter').onchange=list;$('#exportMembers').onclick=()=>{const columns=['membership_no','attendance_code','full_name','email','phone','age','residential_address','joined_on','plan','trainer_email','ends_on'];downloadCsv('trainerx-members.csv',columns,m.map(x=>columns.map(k=>x[k])))};list();if(canCreate){const addMember=$('#addMember'),enrollWrap=$('#enrollWrap'),memberForm=$('#memberForm');
+const renderTab=t=>{d.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));const content=$('#memberTabContent');if(t==='Details'){content.innerHTML=canCreate?'<form id="editMemberForm" class="form"><label>Name<input name="full_name" required maxlength="150" value="'+safe(x.full_name||'')+'"></label><label>Phone<input name="phone" maxlength="40" value="'+safe(x.phone||'')+'"></label><label>Age<input name="age" type="number" min="1" max="120" value="'+safe(x.age||'')+'"></label><label>Weight (kg)<input name="weight_kg" type="number" min="0.1" max="500" step="0.1" value="'+safe(x.weight_kg??'')+'"></label><label>Address<input name="residential_address" maxlength="500" value="'+safe(x.residential_address||'')+'"></label><label>Trainer<select name="trainer_id"><option value="">Unassigned</option>'+trainers.map(t=>'<option value="'+safe(t.id)+'" '+(x.trainer_id===t.id?'selected':'')+'>'+safe(t.email)+'</option>').join('')+'</select></label><label>Emergency Name<input name="emergency_name" maxlength="150" value="'+safe(x.emergency_name||'')+'"></label><label>Emergency Phone<input name="emergency_phone" maxlength="150" value="'+safe(x.emergency_phone||'')+'"></label><button class="primary" type="submit">Save Changes</button></form>':'<p class="sub">Member details are shown above.</p>';if(canCreate){$('#editMemberForm').onsubmit=async e=>{e.preventDefault();try{const data=formData(e.target);if(data.age==='')delete data.age;else data.age=Number(data.age);data.weight_kg=data.weight_kg===''?null:Number(data.weight_kg);const saved=await api('/members/'+encodeURIComponent(x.id),'PATCH',data);Object.assign(x,saved,{joined_on:x.joined_on});notice('Member updated');renderTab('Details');list()}catch(err){notice(err.message,true)}}}}else if(t==='Memberships'){content.innerHTML=rows(h.memberships,v=>'<div class="item" tabindex="-1" data-membership-card="'+safe(v.id)+'"><b>'+safe(v.plan)+(v.cancelled_on?' · Cancelled':'')+'</b><p>'+safe(String(v.starts_on).slice(0,10))+' → '+safe(String(v.ends_on).slice(0,10))+' · PKR '+safe(v.price)+'</p>'+(canCreate&&!v.cancelled_on?'<button class="secondary" data-edit-membership="'+safe(v.id)+'">Edit membership</button>':'')+'</div>')+(canCreate?'<button class="secondary" id="renewMember">Renew / Change Plan</button>':'');if(canCreate){$('#renewMember').onclick=()=>window.openRenewalFor(x.id);content.querySelectorAll('[data-edit-membership]').forEach(button=>button.onclick=async()=>{const v=h.memberships.find(item=>item.id===button.dataset.editMembership);const plans=enrollmentPlans;const current=plans.find(p=>p.id===v.plan_id);content.innerHTML='<form id="editMembershipForm" class="form"><h3>Edit existing membership</h3><label>Plan<select name="plan_id" required>'+plans.map(p=>'<option value="'+safe(p.id)+'" '+(p.id===v.plan_id?'selected':'')+'>'+safe(p.name)+'</option>').join('')+'</select></label><label>Start date<input name="starts_on" type="date" value="'+safe(String(v.starts_on).slice(0,10))+'" required></label><label>Duration (months)<input name="months" type="number" min="1" max="120" required></label><label>Total fee (PKR)<input id="editMembershipTotal" readonly></label><button class="primary" type="submit">Save membership changes</button><button class="secondary" type="button" id="cancelMembershipEdit">Cancel</button></form>';const fm=$('#editMembershipForm');fm.elements.months.value=current?Math.max(1,Math.round(Number(v.price)/Number(current.price)))||current.months:1;const update=()=>{const p=plans.find(p=>p.id===fm.elements.plan_id.value);$('#editMembershipTotal').value=p?(Number(p.price)*Number(fm.elements.months.value)).toFixed(2):''};fm.elements.plan_id.onchange=update;fm.elements.months.oninput=update;update();$('#cancelMembershipEdit').onclick=()=>renderTab('Memberships');fm.onsubmit=async e=>{e.preventDefault();try{await api('/memberships/'+encodeURIComponent(v.id),'PATCH',{plan_id:fm.elements.plan_id.value,starts_on:fm.elements.starts_on.value,months:Number(fm.elements.months.value)});notice('Membership updated');await render()}catch(err){notice(err.message,true)}}})}}else if(t==='Attendance'){content.innerHTML='<p>'+h.attendance.length+' recent visits</p>'+rows(h.attendance,v=>'<div class="item">'+safe(new Date(v.checked_at).toLocaleString())+'</div>')}else if(t==='Access & reminders'){renderMemberAccess(content,x,api,signal,list)}else{content.innerHTML='<p>Private staff notes</p>'+(canCreate?'<form id="memberNotes"><textarea name="staff_notes" maxlength="2000" rows="5" style="width:100%;background:var(--tx-control);color:var(--tx-text);border:1px solid var(--tx-line);border-radius:10px;padding:12px">'+safe(x.staff_notes||'')+'</textarea><button class="primary" type="submit">Save Notes</button></form>':'<p>'+safe(x.staff_notes||'No notes')+'</p>');if(canCreate)$('#memberNotes').onsubmit=async e=>{e.preventDefault();try{const saved=await api('/members/'+encodeURIComponent(x.id),'PATCH',{staff_notes:e.target.elements.staff_notes.value});Object.assign(x,saved);notice('Notes saved')}catch(err){notice(err.message,true)}}}};d.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>renderTab(b.dataset.tab));renderTab(initialTab);if(editMembershipId)d.querySelector('[data-edit-membership="'+CSS.escape(editMembershipId)+'"]')?.click();d.scrollIntoView({block:'nearest'});(d.querySelector('#memberTabContent input:not([readonly]),#memberTabContent select')||d.querySelector('#closeMember'))?.focus({preventScroll:true})};$('#memberSearch').oninput=list;$('#memberFilter').onchange=list;$('#exportMembers').onclick=()=>{const columns=['membership_no','attendance_code','full_name','email','phone','age','residential_address','joined_on','plan','trainer_email','ends_on'];downloadCsv('trainerx-members.csv',columns,m.map(x=>columns.map(k=>x[k])))};list();if(canCreate){const addMember=$('#addMember'),enrollWrap=$('#enrollWrap'),memberForm=$('#memberForm');
 const showEnrollment=open=>{
   enrollWrap.classList.toggle('open',open);
   addMember.setAttribute('aria-expanded',String(open));
@@ -700,10 +700,10 @@ if(reminderTarget){
   }else notice('This member is no longer available.',true);
 }
 }
-if(view==='Trainer Clients'){const members=await api('/members');el.innerHTML='<h1>Trainer clients</h1><p>Member directory for assigning workout and diet plans.</p><div class="card">'+rows(members,x=>'<div class="item"><b>'+safe(x.full_name||x.email)+'</b><p>#'+safe(x.membership_no||'—')+' · '+safe(x.phone||'')+'</p></div>')+'</div>'}
+if(view==='Trainer Clients'){const members=await api('/members');el.innerHTML='<h1>Trainer clients</h1><p>Member directory for assigning workout and diet plans.</p><div class="card">'+rows(members,x=>'<div class="item"><b>'+safe(x.full_name||x.email)+'</b><p>#'+safe(x.membership_no||'N/A')+' · '+safe(x.phone||'')+'</p></div>')+'</div>'}
 if(view==='Attendance'||view==='My attendance'){const a=await api('/attendance');el.innerHTML='<h1>Today’s attendance</h1>'+((me.role==='owner'||me.role==='reception')?'<form id="codeCheckinForm" class="card form"><label>4-digit member attendance code<input name="code" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" required placeholder="0000"></label><button class="primary">Check In</button></form>':'')+'<div class="card">'+rows(a,x=>'<div class="item">'+safe(x.email)+' <span class="badge">'+safe(new Date(x.checked_at).toLocaleTimeString())+'</span></div>')+'</div>';if($('#codeCheckinForm'))bind('codeCheckinForm',async d=>{const result=await api('/attendance/code','POST',d);notice(result.name+' checked in')})}
 
-if(view==='Members'&&['owner','reception'].includes(me.role)){const {members:m,plans:p,memberships:a}=memberData;const membersById=new Map(m.map(member=>[member.id,member]));const opts=(items,label)=>items.map(x=>'<option value="'+safe(x.id)+'">'+safe(label(x))+'</option>').join('');$('#memberAttention').insertAdjacentHTML('beforebegin','<section id="renewalSection" class="hidden"><h2 style="margin-top:30px">Renew / Change Plan</h2><p>New members receive their plan automatically at enrollment. Use this form only for renewals or plan changes.</p><form id="membershipForm" class="card form"><label>Find Member<input id="renewalMemberSearch" placeholder="Name or Member ID" autocomplete="off"></label><label>Member<select name="member_id" required><option value="">Select member</option>'+opts(m,x=>(x.membership_no?'#'+x.membership_no+' · ':'')+(x.full_name||x.email))+'</select></label><label>Plan<select name="plan_id" required><option value="">Select plan</option>'+opts(p,x=>x.name+' · '+x.months+' mo · '+x.price+' PKR')+'</select></label><label>Start Date<input name="starts_on" type="date" required></label><label>Fee (PKR)<input id="renewFee" readonly></label><label>Duration<input id="renewDuration" readonly></label><button class="primary" type="submit">Renew / Change Plan</button></form><div class="card">'+rows(a,x=>'<div class="item"><b>'+safe(x.full_name||x.email)+'</b> · #'+safe(x.membership_no||'—')+' · '+safe(x.plan)+'<p>'+safe(String(x.starts_on).slice(0,10))+' to '+safe(String(x.ends_on).slice(0,10))+' · Paid '+safe(x.paid)+' / '+safe(x.price)+'</p></div>')+'</div></section>');const fm=$('#membershipForm');const updatePlan=()=>{const p0=p.find(x=>x.id===fm.elements.plan_id.value);$('#renewFee').value=p0?p0.price:'';$('#renewDuration').value=p0?p0.months+' months':''};fm.elements.plan_id.addEventListener('change',updatePlan);let renewalRequest=0;
+if(view==='Members'&&['owner','reception'].includes(me.role)){const {members:m,plans:p,memberships:a}=memberData;const membersById=new Map(m.map(member=>[member.id,member]));const opts=(items,label)=>items.map(x=>'<option value="'+safe(x.id)+'">'+safe(label(x))+'</option>').join('');$('#memberAttention').insertAdjacentHTML('beforebegin','<section id="renewalSection" class="hidden"><h2 style="margin-top:30px">Renew / Change Plan</h2><p>New members receive their plan automatically at enrollment. Use this form only for renewals or plan changes.</p><form id="membershipForm" class="card form"><label>Find Member<input id="renewalMemberSearch" placeholder="Name or Member ID" autocomplete="off"></label><label>Member<select name="member_id" required><option value="">Select member</option>'+opts(m,x=>(x.membership_no?'#'+x.membership_no+' · ':'')+(x.full_name||x.email))+'</select></label><label>Plan<select name="plan_id" required><option value="">Select plan</option>'+opts(p,x=>x.name+' · '+x.months+' mo · '+x.price+' PKR')+'</select></label><label>Start Date<input name="starts_on" type="date" required></label><label>Fee (PKR)<input id="renewFee" readonly></label><label>Duration<input id="renewDuration" readonly></label><button class="primary" type="submit">Renew / Change Plan</button></form><div class="card">'+rows(a,x=>'<div class="item"><b>'+safe(x.full_name||x.email)+'</b> · #'+safe(x.membership_no||'N/A')+' · '+safe(x.plan)+'<p>'+safe(String(x.starts_on).slice(0,10))+' to '+safe(String(x.ends_on).slice(0,10))+' · Paid '+safe(x.paid)+' / '+safe(x.price)+'</p></div>')+'</div></section>');const fm=$('#membershipForm');const updatePlan=()=>{const p0=p.find(x=>x.id===fm.elements.plan_id.value);$('#renewFee').value=p0?p0.price:'';$('#renewDuration').value=p0?p0.months+' months':''};fm.elements.plan_id.addEventListener('change',updatePlan);let renewalRequest=0;
 fm.elements.member_id.addEventListener('change',async()=>{
   const current=++renewalRequest;
   const memberId=fm.elements.member_id.value;
@@ -727,7 +727,7 @@ fm.elements.member_id.addEventListener('change',async()=>{
   }catch(error){if(!signal.aborted&&current===renewalRequest)notice(error.message,true)}
 });
 $('#renewalMemberSearch').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();for(const opt of fm.elements.member_id.options){if(!opt.value)continue;const x=membersById.get(opt.value);opt.hidden=!!q&&!((x?.full_name||'').toLowerCase().includes(q)||(x?.email||'').toLowerCase().includes(q)||String(x?.membership_no||'').includes(q))}});bind('membershipForm',async d=>api('/memberships','POST',d));window.openRenewalFor=id=>{const member=membersById.get(id);if(!member)return;$('#renewalSection').classList.remove('hidden');fm.elements.member_id.value=id;fm.elements.member_id.dispatchEvent(new Event('change'));$('#renewalSection').scrollIntoView({block:'start'})};$('#memberAttention').querySelectorAll('[data-renew]').forEach(b=>b.onclick=()=>window.openRenewalFor(b.dataset.renew))}
-if(view==='Fees'){const [members,fees]=await Promise.all([api('/members'),api('/fees')]);el.innerHTML=pageHeading(pageLabel(view),'Choose a member and billing month to record a payment.')+'<form id="feeForm" class="card form"><div style="grid-column:1/-1"><label>Find member by name, membership number or phone<input id="feeMemberSearch" type="search" autocomplete="off" placeholder="Type name, member ID or phone number" aria-controls="feeMemberResults"></label><div id="feeMemberResults" class="card" style="max-height:250px;overflow-y:auto;margin-top:8px"></div><p id="feeSelectedMember" class="sub" aria-live="polite"></p></div><label>Membership<select name="membership_id" required disabled><option value="">Select a member first</option></select></label><label>Billing month<select name="billing_month" required disabled><option value="">Select a member first</option></select></label><label>Amount received (PKR)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="Enter amount paid"></label><label>Method<select name="method"><option value="cash">Cash</option><option value="bank_transfer">Bank Transfer</option><option value="online_payment">Online Payment</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option></select></label><label>Payment reference (optional)<input name="reference" maxlength="120"></label><p id="billingHint" class="sub" style="grid-column:1/-1"></p><button class="primary" type="submit">Record payment</button></form><section class="card payment-ledger"><div class="analytics-panel-head"><h2>Recent payments</h2><span class="sub">'+fees.length+' shown</span></div>'+renderPaymentLedger(fees,members[0]?.currency)+'</section>';const fm=$('#feeForm'),search=$('#feeMemberSearch'),results=$('#feeMemberResults');let billing=null,billingRequest=0;const matches=()=>{const q=search.value.trim().toLowerCase();const list=members.filter(x=>!q||[x.full_name,x.membership_no,x.phone,x.email].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,30);results.innerHTML=list.length?list.map(x=>'<button type="button" class="secondary" data-fee-member="'+safe(x.id)+'" style="display:block;width:100%;text-align:left;margin:5px 0"><b>'+safe(x.full_name||x.email)+'</b> · #'+safe(x.membership_no||'—')+' · '+safe(x.phone||'No phone')+'</button>').join(''):'<p>No matching members found.</p>';results.querySelectorAll('[data-fee-member]').forEach(btn=>btn.onclick=()=>chooseMember(btn.dataset.feeMember))};const membershipField=fm.elements.membership_id,monthField=fm.elements.billing_month;
+if(view==='Fees'){const [members,fees]=await Promise.all([api('/members'),api('/fees')]);el.innerHTML=pageHeading(pageLabel(view),'Choose a member and billing month to record a payment.')+'<form id="feeForm" class="card form"><div style="grid-column:1/-1"><label>Find member by name, membership number or phone<input id="feeMemberSearch" type="search" autocomplete="off" placeholder="Type name, member ID or phone number" aria-controls="feeMemberResults"></label><div id="feeMemberResults" class="card" style="max-height:250px;overflow-y:auto;margin-top:8px"></div><p id="feeSelectedMember" class="sub" aria-live="polite"></p></div><label>Membership<select name="membership_id" required disabled><option value="">Select a member first</option></select></label><label>Billing month<select name="billing_month" required disabled><option value="">Select a member first</option></select></label><label>Amount received (PKR)<input name="amount" type="number" min="0.01" step="0.01" required placeholder="Enter amount paid"></label><label>Method<select name="method"><option value="cash">Cash</option><option value="bank_transfer">Bank Transfer</option><option value="online_payment">Online Payment</option><option value="jazzcash">JazzCash</option><option value="easypaisa">Easypaisa</option></select></label><label>Payment reference (optional)<input name="reference" maxlength="120"></label><p id="billingHint" class="sub" style="grid-column:1/-1"></p><button class="primary" type="submit">Record payment</button></form><section class="card payment-ledger"><div class="analytics-panel-head"><h2>Recent payments</h2><span class="sub">'+fees.length+' shown</span></div>'+renderPaymentLedger(fees,members[0]?.currency)+'</section>';const fm=$('#feeForm'),search=$('#feeMemberSearch'),results=$('#feeMemberResults');let billing=null,billingRequest=0;const matches=()=>{const q=search.value.trim().toLowerCase();const list=members.filter(x=>!q||[x.full_name,x.membership_no,x.phone,x.email].some(v=>String(v||'').toLowerCase().includes(q))).slice(0,30);results.innerHTML=list.length?list.map(x=>'<button type="button" class="secondary" data-fee-member="'+safe(x.id)+'" style="display:block;width:100%;text-align:left;margin:5px 0"><b>'+safe(x.full_name||x.email)+'</b> · #'+safe(x.membership_no||'N/A')+' · '+safe(x.phone||'No phone')+'</button>').join(''):'<p>No matching members found.</p>';results.querySelectorAll('[data-fee-member]').forEach(btn=>btn.onclick=()=>chooseMember(btn.dataset.feeMember))};const membershipField=fm.elements.membership_id,monthField=fm.elements.billing_month;
 const clearBilling=label=>{
   billing=null;
   monthField.disabled=true;
@@ -766,7 +766,7 @@ const chooseMember=async (id,target)=>{
   if(!member)return;
   search.value=member.full_name||member.email;
   results.innerHTML='';
-  $('#feeSelectedMember').textContent='Selected: '+(member.full_name||member.email)+' · Member #'+(member.membership_no||'—');
+  $('#feeSelectedMember').textContent='Selected: '+(member.full_name||member.email)+' · Member #'+(member.membership_no||'N/A');
   membershipField.disabled=true;
   membershipField.innerHTML='<option value="">Loading memberships…</option>';
   clearBilling('Select a membership first');
@@ -776,7 +776,7 @@ const chooseMember=async (id,target)=>{
     const unpaid=memberships.filter(record=>Number(record.price)>Number(record.paid)+0.001);
     membershipField.disabled=!unpaid.length;
     membershipField.innerHTML=unpaid.length?unpaid.map(record=>option(record.id,
-      record.plan+' · '+record.starts_on+' – '+record.ends_on+(record.cancelled_on?' · Cancelled':''),(unpaid.some(record=>record.id===target?.membership_id)?target.membership_id:unpaid[0].id))).join(''):
+      record.plan+' · '+record.starts_on+' to '+record.ends_on+(record.cancelled_on?' · Cancelled':''),(unpaid.some(record=>record.id===target?.membership_id)?target.membership_id:unpaid[0].id))).join(''):
       '<option value="">No memberships with a balance</option>';
     if(target&&!unpaid.some(record=>record.id===target.membership_id)){
       membershipField.value='';
@@ -814,10 +814,10 @@ bind('feeForm',async data=>{
 },{financial:true});
 }
 
-if(view==='Gate QR'){el.innerHTML='<div class="kiosk" id="kiosk"><div class="kiosk-top"><div class="kiosk-logo">TX</div><div><div class="kiosk-overline">TRAINERX · GYM ENTRANCE</div><h1 id="kioskName">Welcome to your gym</h1><p>Scan with your phone camera · Enter your 4-digit attendance code</p></div></div><div class="kiosk-main"><div class="kiosk-qr"><img id="gateImage" width="360" height="360" alt="Rotating gym entrance QR code"></div><div class="kiosk-side"><div class="kiosk-live">● LIVE CHECK-IN</div><h2>Ready to train?</h2><p>No app. No login. Just scan, enter your code, and get moving.</p><div id="gateCountdown" class="kiosk-countdown">Updating QR…</div><p id="gateExpiry" class="sub"></p><button class="secondary" id="kioskFull">⛶ Full screen</button></div></div><div class="kiosk-foot"><span>POWERED BY TRAINERX.IO</span><span>SECURE · ROTATING QR</span></div></div>';$('#kioskFull').onclick=()=>{const k=$('#kiosk');if(!document.fullscreenElement)k.requestFullscreen?.().catch(()=>notice('Full screen unavailable',true));else document.exitFullscreen?.()};let expiry=0,refreshing=false;const tick=()=>{if(view!=='Gate QR')return;$('#gateCountdown').textContent=expiry?'QR refresh in '+Math.max(0,Math.ceil((expiry-Date.now())/1000))+'s':'Updating QR…'};const refresh=async()=>{if(refreshing)return;refreshing=true;try{const color=window.trainerXColors.get('qr');const x=await api('/gate-qr?'+new URLSearchParams({color}));if(color!==window.trainerXColors.get('qr'))return;if(view==='Gate QR'){$('#gateImage').src=x.qr;expiry=new Date(x.expires_at).getTime();$('#gateExpiry').textContent='Valid until '+new Date(x.expires_at).toLocaleTimeString();$('#kioskName').textContent=x.gym?.name||'Welcome to your gym'}}catch(e){if(!signal.aborted)notice(e.message,true)}finally{refreshing=false}};window.addEventListener('trainerx-qr-color',()=>{expiry=0;void refresh()},{signal});await refresh();if(signal.aborted)return;tick();gateTimer=setInterval(()=>{tick();if(Date.now()>=expiry)refresh()},1000)}
+if(view==='Gate QR'){el.innerHTML='<div class="kiosk" id="kiosk"><div class="kiosk-top"><div class="kiosk-logo">TX</div><div><div class="kiosk-overline">TRAINERX · GYM ENTRANCE</div><h1 id="kioskName">Welcome to your gym</h1><p>Scan with your phone camera · Enter your 4-digit attendance code</p></div></div><div class="kiosk-main"><div class="kiosk-qr"><img id="gateImage" width="360" height="360" alt="Rotating gym entrance QR code"></div><div class="kiosk-side"><div class="kiosk-live">● LIVE ATTENDANCE</div><h2>Ready to train?</h2><p>No app. No login. Just scan, enter your code, and get moving.</p><div id="gateCountdown" class="kiosk-countdown">Updating QR…</div><p id="gateExpiry" class="sub"></p><button class="secondary" id="kioskFull">⛶ Full screen</button></div></div><div class="kiosk-foot"><span>POWERED BY TRAINERX.IO</span><span>SECURE · ROTATING QR</span></div></div>';$('#kioskFull').onclick=()=>{const k=$('#kiosk');if(!document.fullscreenElement)k.requestFullscreen?.().catch(()=>notice('Full screen unavailable',true));else document.exitFullscreen?.()};let expiry=0,refreshing=false;const tick=()=>{if(view!=='Gate QR')return;$('#gateCountdown').textContent=expiry?'QR refresh in '+Math.max(0,Math.ceil((expiry-Date.now())/1000))+'s':'Updating QR…'};const refresh=async()=>{if(refreshing)return;refreshing=true;try{const color=window.trainerXColors.get('qr');const x=await api('/gate-qr?'+new URLSearchParams({color}));if(color!==window.trainerXColors.get('qr'))return;if(view==='Gate QR'){$('#gateImage').src=x.qr;expiry=new Date(x.expires_at).getTime();$('#gateExpiry').textContent='Valid until '+new Date(x.expires_at).toLocaleTimeString();$('#kioskName').textContent=x.gym?.name||'Welcome to your gym'}}catch(e){if(!signal.aborted)notice(e.message,true)}finally{refreshing=false}};window.addEventListener('trainerx-qr-color',()=>{expiry=0;void refresh()},{signal});await refresh();if(signal.aborted)return;tick();gateTimer=setInterval(()=>{tick();if(Date.now()>=expiry)refresh()},1000)}
 
 if(view==='Scan QR'){el.innerHTML='<h1>Scan entrance QR</h1><p>Camera scanning requires HTTPS (or localhost) and a browser supporting BarcodeDetector. Alternatively, paste the QR content.</p><div class="card"><video id="scanVideo" autoplay playsinline muted style="width:100%;max-width:420px"></video><div class="row"><button class="primary" id="startScan">Start camera</button><button class="secondary" id="stopScan">Stop camera</button></div></div>'+form([['code','QR content']],'scanForm','Check in');bind('scanForm',async d=>api('/gate-checkin','POST',d));$('#stopScan').onclick=()=>{if(scannerStream){scannerStream.getTracks().forEach(t=>t.stop());scannerStream=null}};$('#startScan').onclick=async()=>{if(!('BarcodeDetector' in window)){notice('Camera QR detection unavailable in this browser. Use QR content input.',true);return}try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});if(signal.aborted||scannerStream){stream.getTracks().forEach(t=>t.stop());return}scannerStream=stream;const video=$('#scanVideo');video.srcObject=scannerStream;await video.play();const detector=new BarcodeDetector({formats:['qr_code']});const scan=async()=>{if(scannerStream!==stream||signal.aborted)return;try{const codes=await detector.detect(video);if(codes.length&&scannerStream===stream&&!signal.aborted){$('#scanForm [name=code]').value=codes[0].rawValue;scannerStream.getTracks().forEach(t=>t.stop());scannerStream=null;$('#scanForm').requestSubmit();return}}catch{}setTimeout(scan,300)};scan()}catch(e){notice(e.message,true)}}}
-if(view==='Workouts'||view==='Diets'){const workout=view==='Workouts',key=workout?'exercises':'meals',endpoint=workout?'/workouts':'/diets';const [plans,members]=await Promise.all([api(endpoint),me.role==='member'?[]:api('/members')]);el.innerHTML='<h1>'+safe(pageLabel(view))+'</h1><p>'+ (workout?'Exercise plans with sets and reps':'Meal plans and nutrition guidance')+'</p>'+(me.role==='member'?'':'<form id="trainingForm" class="card form"><label>Member<select name="member_id">'+members.map(m=>'<option value="'+safe(m.id)+'">'+safe(m.email)+'</option>').join('')+'</select></label><label>Plan title<input name="title" required maxlength="120"></label><label style="grid-column:1/-1">'+(workout?'Exercises: one per line (Name | Sets | Reps)':'Meals: one per line (Meal | Food | Calories)')+'<textarea name="lines" required rows="6" style="width:100%;background:var(--tx-control);color:var(--tx-text);padding:12px;border:1px solid var(--tx-line);border-radius:10px"></textarea></label><button class="primary">Save plan</button></form>')+'<div class="card">'+rows(plans,p=>'<div class="item"><b>'+safe(p.title)+'</b><p>'+safe(p.member)+'</p>'+p[key].map(x=>'<div class="sub">'+Object.values(x).map(safe).join(' · ')+'</div>').join('')+'</div>')+'</div>';if($('#trainingForm'))bind('trainingForm',async d=>{const lines=d.lines.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length||lines.length>30)throw Error('Enter 1–30 lines');const items=lines.map(line=>{const parts=line.split('|').map(x=>x.trim());return workout?{name:parts[0]||'',sets:parts[1]||'',reps:parts[2]||''}:{meal:parts[0]||'',food:parts[1]||'',calories:parts[2]||''}});return api(endpoint,'POST',{member_id:d.member_id,title:d.title,[key]:items})})}
+if(view==='Workouts'||view==='Diets'){const workout=view==='Workouts',key=workout?'exercises':'meals',endpoint=workout?'/workouts':'/diets';const [plans,members]=await Promise.all([api(endpoint),me.role==='member'?[]:api('/members')]);el.innerHTML='<h1>'+safe(pageLabel(view))+'</h1><p>'+ (workout?'Exercise plans with sets and reps':'Meal plans and nutrition guidance')+'</p>'+(me.role==='member'?'':'<form id="trainingForm" class="card form"><label>Member<select name="member_id">'+members.map(m=>'<option value="'+safe(m.id)+'">'+safe(m.email)+'</option>').join('')+'</select></label><label>Plan title<input name="title" required maxlength="120"></label><label style="grid-column:1/-1">'+(workout?'Exercises: one per line (Name | Sets | Reps)':'Meals: one per line (Meal | Food | Calories)')+'<textarea name="lines" required rows="6" style="width:100%;background:var(--tx-control);color:var(--tx-text);padding:12px;border:1px solid var(--tx-line);border-radius:10px"></textarea></label><button class="primary">Save plan</button></form>')+'<div class="card">'+rows(plans,p=>'<div class="item"><b>'+safe(p.title)+'</b><p>'+safe(p.member)+'</p>'+p[key].map(x=>'<div class="sub">'+Object.values(x).map(safe).join(' · ')+'</div>').join('')+'</div>')+'</div>';if($('#trainingForm'))bind('trainingForm',async d=>{const lines=d.lines.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length||lines.length>30)throw Error('Enter 1 to 30 lines');const items=lines.map(line=>{const parts=line.split('|').map(x=>x.trim());return workout?{name:parts[0]||'',sets:parts[1]||'',reps:parts[2]||''}:{meal:parts[0]||'',food:parts[1]||'',calories:parts[2]||''}});return api(endpoint,'POST',{member_id:d.member_id,title:d.title,[key]:items})})}
 if(view==='Renewals'){const r=await api('/renewals');el.innerHTML='<h1>Upcoming renewals</h1><div class="card">'+rows(r,x=>'<div class="item"><b>'+safe(x.email)+'</b><p>'+safe(x.plan)+' · Expires '+safe(String(x.ends_on).slice(0,10))+'</p></div>')+'</div>'}
 
 if(view==='My plans'){const p=await api('/plans');el.innerHTML='<h1>Available plans</h1><div class="card">'+rows(p,x=>'<div class="item"><b>'+safe(x.name)+'</b> · '+safe(x.months)+' months · '+safe(x.price)+'</div>')+'</div>'}
@@ -860,7 +860,7 @@ function financialPoints(entries,dates){
     const end=dateFormat.format(from+Math.min(days-1,(index+1)*span-1)*day);
     return {
       label:start,
-      detail:start===end?start:start+' – '+end,
+      detail:start===end?start:start+' to '+end,
       values:[period.Payment/100,period.Expense/100],
       net:(period.Payment-period.Expense)/100,
       sparse:periods.length>5&&index%2===1&&index!==periods.length-1
@@ -870,8 +870,8 @@ function financialPoints(entries,dates){
 }
 
 const chartAxisFormat=new Intl.NumberFormat(undefined,{notation:'compact',maximumFractionDigits:2});
-const chartVisitLabel=count=>count+(count===1?' check-in':' check-ins');
-function renderTrendChart(id,label,points,series,{minStep=1,unit='Check-ins',domain='Date'}={}){
+const chartVisitLabel=count=>count+(count===1?' visit':' visits');
+function renderTrendChart(id,label,points,series,{minStep=1,unit='Visits',domain='Date'}={}){
   if(!points.length)return '<p class="sub">No data for this period.</p>';
   const values=points.flatMap(point=>point.values);
   const peak=Math.max(...values),trough=Math.min(...values);
@@ -962,19 +962,19 @@ function renderWeeklyAttendance(trend){
   const peak=hours.indexOf(hourlyMax);
   const clock=new Intl.DateTimeFormat(undefined,{hour:'numeric',timeZone:'UTC'});
   const hourLabel=hour=>clock.format(new Date(Date.UTC(2020,0,1,hour%24)));
-  const hourRange=hour=>hourLabel(hour)+' – '+hourLabel(hour+1);
+  const hourRange=hour=>hourLabel(hour)+' to '+hourLabel(hour+1);
   const hourlyPoints=hours.map((count,hour)=>({
     label:hourLabel(hour),detail:hourRange(hour),values:[count],sparse:![0,6,12,18,23].includes(hour)
   }));
   return `<div class="attendance-week-summary">
-    <div class="attendance-week-total"><strong>${total.toLocaleString()}</strong><span class="insight-period">Check-ins · Last 7 days</span></div>
+    <div class="attendance-week-total"><strong>${total.toLocaleString()}</strong><span class="insight-period">Visits · Last 7 days</span></div>
     <div class="attendance-peak" title="${safe(timezone)}"><strong>Peak hour</strong>
-      <span>${hourlyMax?safe(hourRange(peak)+' · '+chartVisitLabel(hourlyMax)):'No check-ins yet'}</span></div>
+      <span>${hourlyMax?safe(hourRange(peak)+' · '+chartVisitLabel(hourlyMax)):'No visits yet'}</span></div>
   </div>
-  ${renderTrendChart('weekly-attendance','Daily check-ins for the last seven days',dailyPoints,[{label:'Attendance',format:chartVisitLabel}])}
+  ${renderTrendChart('weekly-attendance','Daily visits for the last seven days',dailyPoints,[{label:'Attendance',format:chartVisitLabel}])}
   <div class="attendance-hourly">
     <h3>Peak gym hours</h3>
-    ${renderTrendChart('hourly-attendance','Check-ins by hour in '+timezone,hourlyPoints,[{label:'Attendance',format:chartVisitLabel}],{domain:'Hour · '+timezone})}
+    ${renderTrendChart('hourly-attendance','Visits by hour in '+timezone,hourlyPoints,[{label:'Attendance',format:chartVisitLabel}],{domain:'Hour · '+timezone})}
   </div>`;
 }
 
@@ -1029,14 +1029,14 @@ function renderInsight(el,report,insights,attendanceTrend){
       <section class="insight-summary-region" aria-label="Key metrics">
         <div class="insight-summary">
           ${stat('Active members',report.active,{target:'Members',link:'View members',icon:'Members'})}
-          ${stat('Today’s check-ins',report.attendance,{target:'Attendance',link:'Open check-in',metric:'today-check-ins',icon:'Attendance'})}
+          ${stat('Today’s visits',report.attendance,{target:'Attendance',link:'Open visit',metric:'today-check-ins',icon:'Attendance'})}
           ${stat('Monthly revenue',report.revenue_month,{key:'monthly-overview',target:'Financials',link:'View reports',icon:'Fees'})}
-          ${stat('Expiring memberships','—',{target:'Alerts',link:'Review expiring memberships',metric:'expiry-total',icon:'Plans'})}
+          ${stat('Expiring memberships','Loading',{target:'Alerts',link:'Review expiring memberships',metric:'expiry-total',icon:'Plans'})}
         </div>
       </section>
       <div class="insight-attendance-stack">
       <aside class="card dashboard-attendance-rail" aria-labelledby="dashboardAttendanceHeading">
-        <div class="insight-panel-head"><h2 id="dashboardAttendanceHeading">Recent check-ins</h2></div>
+        <div class="insight-panel-head"><h2 id="dashboardAttendanceHeading">Recent visits</h2></div>
         <div class="dashboard-check-in" id="dashboardCheckIn"></div>
       </aside>
 
@@ -1051,7 +1051,7 @@ function renderInsight(el,report,insights,attendanceTrend){
             <div class="insight-disclosure-body">
               <div class="insight-attendance-stats">
                 ${stat('Today’s attendance rate',attendanceRate+'%',{metric:'today-attendance-rate'})}
-                ${stat('Check-ins · 30 days',insights.visits_30d)}
+                ${stat('Visits · 30 days',insights.visits_30d)}
                 ${stat('Unique visitors · 30 days',insights.visitors_30d)}
               </div>
               <div id="weeklyAttendanceChart">${renderWeeklyAttendance(attendanceTrend)}</div>
@@ -1087,7 +1087,7 @@ function renderInsight(el,report,insights,attendanceTrend){
               ${report.activity.length?`<ul class="insight-activity-list">${report.activity.map(event=>`<li>
                 <div><strong>${safe(event.who)}</strong><span>${safe(event.kind)}</span></div>
                 <time datetime="${safe(event.occurred_at)}">${safe(new Date(event.occurred_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))}</time>
-              </li>`).join('')}</ul>`:'<p class="insight-period">No check-ins or payments yet today.</p>'}
+              </li>`).join('')}</ul>`:'<p class="insight-period">No visits or payments yet today.</p>'}
             </div>
             </div>
           </section>
@@ -1128,7 +1128,7 @@ function renderInsight(el,report,insights,attendanceTrend){
     };
   });
 }
-function memberInitials(name){return String(name||'').trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('').toUpperCase()||'—'}
+function memberInitials(name){return String(name||'').trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('').toUpperCase()||'?'}
 
 function renderDashboardCheckIn(panel,attendance,api,signal,activeMembers,refreshTrend){
   const checkInTotal=$('[data-today-check-ins]');
@@ -1145,10 +1145,10 @@ function renderDashboardCheckIn(panel,attendance,api,signal,activeMembers,refres
 
   const history=panel.querySelector('.dashboard-check-in-history');
   function showHistory(count=attendance?.length){
-    history.innerHTML=`<h3>Latest check-ins ${count==null?'':`<span>${count}</span>`}</h3>
+    history.innerHTML=`<h3>Latest visits ${count==null?'':`<span>${count}</span>`}</h3>
       ${attendance?.length?`<ul>${attendance.map(entry=>`<li><span class="check-in-member"><span class="member-avatar" aria-hidden="true">${safe(memberInitials(entry.full_name||entry.email))}</span>${safe(entry.full_name||entry.email)}</span>
       <time datetime="${safe(entry.checked_at)}">${safe(timeFormat.format(new Date(entry.checked_at)))}</time></li>`).join('')}</ul>`:
-      `<p class="insight-period">${attendance?'No check-ins yet today.':'Unable to load today’s check-ins.'}</p>`}`;
+      `<p class="insight-period">${attendance?'No visits yet today.':'Unable to load today’s visits.'}</p>`}`;
   }
   showHistory();
 
@@ -1311,7 +1311,7 @@ function renderPaymentLedger(payments,currency){
   return `<div class="analytics-table-wrap" role="region" aria-label="Recent payments" tabindex="0"><table class="analytics-table">
     <thead><tr><th scope="col">Member</th><th scope="col">Paid on</th><th scope="col">Billing month</th><th scope="col">Method</th><th scope="col">Amount</th><th scope="col">Receipt</th></tr></thead>
     <tbody>${payments.map(payment=>`<tr><th scope="row">${safe(payment.email)}</th>
-      <td>${safe(dateFormat.format(new Date(payment.paid_at)))}</td><td>${safe(payment.billing_month||'—')}</td>
+      <td>${safe(dateFormat.format(new Date(payment.paid_at)))}</td><td>${safe(payment.billing_month||'N/A')}</td>
       <td>${safe(paymentMethods[payment.method]||payment.method)}${payment.reference?`<span class="sub">Ref ${safe(payment.reference)}</span>`:''}</td>
       <td class="payment-ledger-amount">${safe(memberMoney({currency},payment.amount))}</td>
       <td><div class="payment-ledger-actions"><button class="secondary" type="button" data-receipt="${safe(payment.id)}" aria-label="Print receipt for ${safe(payment.email)}">Print</button>
@@ -1417,7 +1417,7 @@ async function renderMemberPayments(panel,member,api,signal,{savedReceipts=[]}={
     <div data-member-message></div>
     ${unpaid.length?`<form class="form member-payment-form" id="memberPayment-${safe(member.id)}">
       <h3 class="member-payment-title">Record a payment</h3>
-      <label>Membership<select name="membership_id" required>${unpaid.map(term=>option(term.id,term.plan+' · '+term.starts_on+' – '+term.ends_on)).join('')}</select></label>
+      <label>Membership<select name="membership_id" required>${unpaid.map(term=>option(term.id,term.plan+' · '+term.starts_on+' to '+term.ends_on)).join('')}</select></label>
       <label>Billing month<select name="billing_month" required></select></label>
       <label>Amount received (${safe(member.currency||'PKR')})<input name="amount" type="number" min="0.01" step="0.01" required></label>
       <label>Method<select name="method">${Object.entries(paymentMethods).map(([id,label])=>option(id,label)).join('')}</select></label>
@@ -1450,7 +1450,7 @@ async function renderMemberPayments(panel,member,api,signal,{savedReceipts=[]}={
       `${receipt.gym} payment receipt
 Member: ${member.full_name||receipt.member}
 ${receipt.currency} ${receipt.amount} · ${paymentMethods[receipt.method]||receipt.method}
-Billing month: ${receipt.billing_month||'—'}
+Billing month: ${receipt.billing_month||'N/A'}
 Paid on: ${new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeZone:me.timezone}).format(new Date(receipt.paid_at))}
 Receipt ID: ${receipt.id}`).join('\n\n'));
   }
@@ -1516,7 +1516,7 @@ async function renderMemberAccess(panel,member,api,signal,updateList){
   try{
     const freeze=await api(path+'/freeze');
     if(!loading.isConnected)return;
-    panel.innerHTML='<h3>Freeze check-in access</h3><p>Check-ins are paused on these dates. Membership expiry and billing stay on their existing schedule.</p>'+
+    panel.innerHTML='<h3>Pause attendance access</h3><p>Visits are paused on these dates. Membership expiry and billing stay on their existing schedule.</p>'+
       '<form id="freezeForm" class="form"><label>First day<input type="date" name="starts_on" value="'+safe(freeze.starts_on||localDay())+'" required></label>'+
       '<label>Last day<input type="date" name="ends_on" value="'+safe(freeze.ends_on||localDay())+'" required></label>'+
       '<button class="secondary">Save freeze</button>'+(freeze.starts_on?'<button type="button" class="secondary" id="clearFreeze">Remove freeze</button>':'')+'</form>'+
@@ -1803,7 +1803,7 @@ function openSidebarPanel(name){
     const topics=me.role==='owner'?[
       ['Members','Open a member profile to manage memberships and review attendance.'],
       ['Payments','Choose a member and a billing month to record payment.'],
-      ['Check-in QR','Display the entrance QR so members can check in with their code.'],
+      ['Attendance QR','Display the entrance QR so members can check in with their code.'],
       ['Notifications','Review membership expiries, upcoming fees, and overdue balances.']
     ]:[['Navigation','Use the sidebar to open the tools available to your account.'],
        ['Access','Contact your gym owner if you need help with your account or permissions.']];
@@ -1922,7 +1922,7 @@ function loadGoogleIdentity(){
     const script=document.createElement('script');
     script.src='https://accounts.google.com/gsi/client';
     script.onload=resolve;
-    script.onerror=()=>{googleIdentityScript=null;script.remove();reject(Error('Google sign-in could not load.'))};
+    script.onerror=()=>{googleIdentityScript=null;script.remove();reject(Error('Google login could not load.'))};
     document.head.append(script);
   });
 }
@@ -1957,7 +1957,7 @@ function bindGymExport(panel){
       if(!panel.isConnected)return;
       googleClient=window.google.accounts.oauth2.initTokenClient({
         client_id:googleClientId,scope:'https://www.googleapis.com/auth/drive.file',
-        error_callback:()=>{status.textContent='Google sign-in was closed. Try again.';setBusy(false)},
+        error_callback:()=>{status.textContent='Google login was closed. Try again.';setBusy(false)},
         callback:async response=>{
           try{
             if(!response.access_token)throw Error('Google Drive access was not granted.');
@@ -1986,7 +1986,7 @@ function bindGymExport(panel){
       sheets.onclick=()=>{
         setBusy(true);status.textContent='Waiting for Google consent…';
         try{googleClient.requestAccessToken()}
-        catch{status.textContent='Google sign-in could not open.';setBusy(false)}
+        catch{status.textContent='Google login could not open.';setBusy(false)}
       };
     }catch{if(panel.isConnected)status.textContent='Google Sheets could not connect. You can still download Excel.'}
   })();
