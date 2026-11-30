@@ -1,3 +1,4 @@
+import {gymWorkbook} from './gym-export.mjs';
 const uuid = value => typeof value === 'string' && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 const isoDate = value => typeof value === 'string' && /^[1-9]\d{3}-\d{2}-\d{2}$/.test(value) &&
   Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10) === value;
@@ -36,6 +37,14 @@ export async function completeFinancialRequest(client,claim,response){
 
 export function registerGymOperations(app,db,auth) {
   const privateData = (req,res,next) => {res.set('Cache-Control','no-store');next()};
+
+  app.get('/gym-export/config',auth,owner,privateData,(req,res)=>{
+    res.json({googleClientId:process.env.GOOGLE_EXPORT_CLIENT_ID||null});
+  });
+  app.get('/gym-export.xlsx',auth,owner,privateData,async(req,res)=>{
+    const bytes=await gymWorkbook(db,req.user.gym_id);
+    res.attachment('trainerx-gym-export.xlsx').send(Buffer.from(bytes));
+  });
 
   app.get('/gym-account',auth,owner,privateData,async (req,res) => {
     const {rows:[gym]} = await db.query(`SELECT name,currency,timezone,subscription_plan,

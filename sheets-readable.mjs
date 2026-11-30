@@ -5,7 +5,7 @@ const width=9;
 const protectionDescription='TrainerX managed report';
 const intervals=5*60_000;
 const membershipNumber="COALESCE(mp.membership_no::text,m.member_id::text)";
-const sections=[
+export const readableSections=[
   ['Members',['Member ID','Name','Account status','Joined on'],
     `SELECT COALESCE(mp.membership_no::text,u.id::text),mp.full_name,
       CASE WHEN u.active THEN 'Active' ELSE 'Inactive' END,mp.joined_on::text
@@ -59,7 +59,7 @@ async function snapshot(db,gymName){
     const rows=gyms.filter(gym=>identity(gym.name)===identity(gymName));
     if(rows.length!==1)throw new Error('Expected exactly one gym matching the configured name');
     const gym=rows[0],tables=[];
-    for(const [name,headers,sql] of sections){
+    for(const [name,headers,sql] of readableSections){
       const {rows:data}=await client.query({text:sql,values:[gym.id],rowMode:'array'});
       tables.push({name,headers,data});
     }

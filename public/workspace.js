@@ -1923,10 +1923,93 @@ function openSidebarPanel(name){
   }
   if(name==='Share'){
     const link=new URL('/',location.origin).href;
-    sidebarBody.innerHTML=`<label>TrainerX sign-in link<input id="sidebarShareLink" type="url" readonly value="${safe(link)}"></label>
+    const exportOptions=me.role==='owner'?`<section class="settings-section" data-gym-export><h3>Export gym data</h3>
+      <p>Download a formatted workbook or create a private Google Sheet in your Drive.</p>
+      <div class="row"><button type="button" class="primary" data-export-xlsx>Download Excel</button>
+        <button type="button" class="secondary" data-export-google disabled>Open in Google Sheets</button></div>
+      <p role="status" data-export-status></p>
+    </section>`:'';
+    sidebarBody.innerHTML=`${exportOptions}<label>TrainerX sign-in link<input id="sidebarShareLink" type="url" readonly value="${safe(link)}"></label>
       <p><button class="secondary" type="button" data-copy-signin>Copy link</button></p><p data-share-status role="status"></p>`;
+    if(exportOptions)bindGymExport(sidebarBody.querySelector('[data-gym-export]'));
   }
   sidebarPanel.showModal();
+}
+let googleIdentityScript;
+function loadGoogleIdentity(){
+  if(window.google?.accounts?.oauth2)return Promise.resolve();
+  return googleIdentityScript??=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://accounts.google.com/gsi/client';
+    script.onload=resolve;
+    script.onerror=()=>{googleIdentityScript=null;script.remove();reject(Error('Google sign-in could not load.'))};
+    document.head.append(script);
+  });
+}
+async function fetchGymWorkbook(){
+  const response=await fetch('/gym-export.xlsx',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+  if(!response.ok)throw Error('Could not export your gym workbook. Try again.');
+  return response.blob();
+}
+function bindGymExport(panel){
+  const excel=panel.querySelector('[data-export-xlsx]');
+  const sheets=panel.querySelector('[data-export-google]');
+  const status=panel.querySelector('[data-export-status]');
+  const setBusy=busy=>{excel.disabled=busy;sheets.disabled=busy||!googleClient};
+  let googleClient;
+  excel.onclick=async()=>{
+    setBusy(true);status.textContent='Preparing workbook…';
+    try{
+      const url=URL.createObjectURL(await fetchGymWorkbook());
+      const link=document.createElement('a');
+      link.href=url;link.download='trainerx-gym-export.xlsx';link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),60_000);
+      status.textContent='Excel workbook downloaded.';
+    }catch(error){status.textContent=error.message}
+    finally{setBusy(false)}
+  };
+  void (async()=>{
+    try{
+      const {googleClientId}=await api('/gym-export/config');
+      if(!panel.isConnected)return;
+      if(!googleClientId){status.textContent='Google Sheets is unavailable. You can import the Excel workbook into Google Sheets.';return}
+      await loadGoogleIdentity();
+      if(!panel.isConnected)return;
+      googleClient=window.google.accounts.oauth2.initTokenClient({
+        client_id:googleClientId,scope:'https://www.googleapis.com/auth/drive.file',
+        error_callback:()=>{status.textContent='Google sign-in was closed. Try again.';setBusy(false)},
+        callback:async response=>{
+          try{
+            if(!response.access_token)throw Error('Google Drive access was not granted.');
+            if(!panel.isConnected||!me)return;
+            const workbook=await fetchGymWorkbook();
+            if(!panel.isConnected||!me)return;
+            const boundary='trainerx-'+crypto.randomUUID();
+            const metadata={name:(me.gym_name||'TrainerX')+' · Gym export',mimeType:'application/vnd.google-apps.spreadsheet'};
+            const body=new Blob([
+              `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n`,
+              `--${boundary}\r\nContent-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\r\n\r\n`,
+              workbook,`\r\n--${boundary}--\r\n`
+            ]);
+            const upload=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{
+              method:'POST',headers:{Authorization:'Bearer '+response.access_token,'Content-Type':'multipart/related; boundary='+boundary},body
+            });
+            if(!upload.ok)throw Error('Google Drive could not create the sheet. You can still download Excel.');
+            const {id}=await upload.json();
+            if(typeof id!=='string'||!/^[-_a-zA-Z0-9]+$/.test(id))throw Error('Google Drive did not return a sheet link.');
+            window.location.assign('https://docs.google.com/spreadsheets/d/'+id+'/edit');
+          }catch(error){status.textContent=error.message}
+          finally{setBusy(false)}
+        }
+      });
+      sheets.disabled=false;
+      sheets.onclick=()=>{
+        setBusy(true);status.textContent='Waiting for Google consent…';
+        try{googleClient.requestAccessToken()}
+        catch{status.textContent='Google sign-in could not open.';setBusy(false)}
+      };
+    }catch{if(panel.isConnected)status.textContent='Google Sheets could not connect. You can still download Excel.'}
+  })();
 }
 sidebarBody.addEventListener('click',async event=>{
   const target=event.target.closest('button');

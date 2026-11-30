@@ -80,3 +80,9 @@ pg_restore --exit-on-error --no-owner --no-acl --dbname=trainerx_recovery ./trai
 ```
 
 Run the last command with PostgreSQL 18 tools against a fresh PostgreSQL 18 or newer recovery database. The backup includes PostgreSQL data and schema. Keep the deployment variables and repository available separately to recreate the application environment.
+
+### Google Sheets export
+
+Gym owners can download a private Excel workbook from **Share**. To enable **Open in Google Sheets**, enable the Google Drive API in a Google Cloud project and create a Web application OAuth client. Add each TrainerX deployment origin to the client's authorized JavaScript origins and set `GOOGLE_EXPORT_CLIENT_ID` on the app service. If the OAuth app is in testing, add the intended Google accounts as test users.
+
+The browser requests the `drive.file` scope and creates the workbook in the Google account selected by the owner. The existing backup spreadsheet and service account are independent of this export. Without an OAuth client, owners can download Excel and import it into Google Sheets.
