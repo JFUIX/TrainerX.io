@@ -53,6 +53,7 @@ body {
   padding:10px 14px;
   text-align:center;
   background:var(--tx-accent);
+  border:1px solid var(--tx-accent-line);
   border-radius:5px;
   font-size:13px;
   font-weight:650;

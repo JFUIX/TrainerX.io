@@ -631,7 +631,7 @@ button.secondary{border:1px solid var(--tx-line)}
 #workspace #nav .nav-link{color:#17212b;border-radius:6px}
 #workspace #nav .nav-link:not(.active):hover{background:var(--nav-hover);color:#0d1117}
 #workspace #nav .nav-link.active{background:var(--tx-accent);color:var(--tx-accent-ink);}
-#workspace #nav .nav-link:focus-visible{outline-color:#334319}
+#workspace #nav .nav-link:focus-visible{outline-color:var(--tx-focus)}
 #workspace #nav .nav-group-label{color:#52606d}
 #workspace #nav .sidebar-tools{border-color:#e1e6ea}
 /* Members workspace */
@@ -658,7 +658,6 @@ button.secondary{border:1px solid var(--tx-line)}
 .members-timeline-avatars .member-avatar{width:23px;height:23px;margin-left:-5px;font-size:9px;border:1px solid var(--tx-line)}
 .members-payment-methods>div,.members-preview-facts>section{padding:8px;border:1px solid var(--tx-line);border-radius:6px;background:var(--tx-subtle);overflow-wrap:anywhere}
 .members-payment-methods>div:first-child{background:var(--tx-accent-tint);border-color:var(--tx-featured-line)}
-.member-hero-card>.secondary{background:#edf1f3;color:#0d1117}
 .members-workspace .member-toolbar{
   display:grid;container-type:inline-size;gap:12px;padding:14px;
   background:var(--tx-panel);border:1px solid var(--tx-card-line);border-radius:var(--tx-radius);

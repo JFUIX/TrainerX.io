@@ -44,7 +44,7 @@
     }
   };
   const colorKeys = {accent: 'tx-accent-color', qr: 'tx-qr-color'};
-  const defaults = {accent: '#91afc5', qr: '#000000'};
+  const defaults = {accent: '#27313f', qr: '#000000'};
   const presets = [
     {id:'minimal-green', name:'Minimal Green', shades:['#051f20','#0b2b26','#163832','#235347','#8eb69b','#daf1de']},
     {id:'steel-blue', name:'Steel Blue', shades:['#06141b','#11212d','#253745','#4a5c6a','#9ba8ab','#ccd0cf']},
@@ -55,60 +55,31 @@
     {id:'neon-green', name:'Neon Green', shades:['#0f0f0f','#202020','#337418','#5dd62c','#f8f8f8']},
     {id:'purple-lime', name:'Purple & Lime', shades:['#3c1a47','#624070','#719500','#b6ff00','#d8f49f','#f2ebf5']}
   ];
-  // Keep saved colors while tempering strong saturation on interface surfaces.
-  function mutedColor(color) {
-    const components=color.slice(1).match(/../g).map(hex=>parseInt(hex,16));
-    const low=Math.min(...components),high=Math.max(...components);
-    if(high-low<=62)return color;
-    const middle=(low+high)/2;
-    return '#'+components.map(value=>Math.round(middle+(value-middle)*62/(high-low)).toString(16).padStart(2,'0')).join('');
-  }
-  for(const preset of presets)preset.shades=preset.shades.map(mutedColor);
   const presetKey = 'tx-accent-preset';
-  let selectedPreset;
-  function applyPreset(preset) {
-    selectedPreset = preset;
-    if (!preset) {
-      root.removeAttribute('data-accent-preset');
-      applyAccent(colors.accent);
-      return;
-    }
-    root.dataset.accentPreset = preset.id;
-    root.removeAttribute('data-custom-accent');
-    const shades = preset.shades;
-    const [deep, dark, medium, vivid] = shades;
-    const pale = shades.at(-1), soft = shades.at(-2);
-    const bright = shades.length === 7 ? shades[4] : soft;
-    for (const [tone,color] of Object.entries({deep,dark,medium,vivid,bright,soft,pale})) {
-      root.style.setProperty('--preset-'+tone,color);
-    }
-  }
   const colors = {...defaults};
   const validColor = value => /^#[0-9a-f]{6}$/i.test(value);
-  function applyAccent(color) {
-    const custom = color !== defaults.accent;
-    color=mutedColor(color);
-    root.toggleAttribute('data-custom-accent', custom);
-    root.style.setProperty('--tx-custom-accent', custom ? color : '');
+  let selectedPreset;
+  function applyAccent() {
+    const color = selectedPreset?.shades[3] ?? colors.accent;
     const [r,g,b] = color.slice(1).match(/../g).map(hex => {
-      const value = parseInt(hex, 16) / 255;
+      const value = parseInt(hex,16) / 255;
       return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
     });
     const lightInk = .2126*r + .7152*g + .0722*b < .179;
-    root.style.setProperty('--tx-custom-ink', custom ? (lightInk ? '#fff' : '#000') : '');
+    root.style.setProperty('--tx-selected-accent',color);
+    root.style.setProperty('--tx-selected-ink',lightInk ? '#fff' : '#000');
   }
-  for (const type of Object.keys(colors)) {
-    try {
-      const saved = localStorage.getItem(colorKeys[type]);
-      if (validColor(saved)) colors[type] = saved.toLowerCase();
-    } catch {}
+  function readColors() {
+    for (const type of Object.keys(colors)) {
+      const saved = read(colorKeys[type]);
+      colors[type] = validColor(saved) ? saved.toLowerCase() : defaults[type];
+    }
+    selectedPreset = presets.find(preset => preset.id === read(presetKey));
+    applyAccent();
   }
-  try {
-    const savedPreset = localStorage.getItem(presetKey);
-    selectedPreset = presets.find(preset => preset.id === savedPreset);
-  } catch {}
-  applyPreset(selectedPreset);
+  readColors();
   window.trainerXColors = {
+    defaultAccent: defaults.accent,
     get: type => type === 'accent' && selectedPreset ? selectedPreset.shades[3] : colors[type],
     presets: () => presets,
     selectedPreset: () => selectedPreset?.id,
@@ -116,8 +87,8 @@
       const preset = presets.find(item => item.id === id);
       if (!preset) return;
       try { localStorage.setItem(presetKey,preset.id); } catch {}
-      applyPreset(preset);
-      updateBrowserColor();
+      selectedPreset = preset;
+      applyAccent();
     },
     set(type, value) {
       if (!Object.hasOwn(colors, type) || !validColor(value)) return;
@@ -125,8 +96,8 @@
       try { localStorage.setItem(colorKeys[type], colors[type]); } catch {}
       if (type === 'accent') {
         try { localStorage.removeItem(presetKey); } catch {}
-        applyPreset();
-        updateBrowserColor();
+        selectedPreset = undefined;
+        applyAccent();
       }
       if (type === 'qr') window.dispatchEvent(new Event('trainerx-qr-color'));
     },
@@ -135,7 +106,7 @@
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const updateBrowserColor = () => {
     const dark = root.dataset.theme === 'dark';
-    themeColor.content = selectedPreset ? selectedPreset.shades.at(dark ? 0 : -1) : dark ? '#0e0f13' : '#f3f4f6';
+    themeColor.content = dark ? '#0e0f13' : '#ffffff';
   };
   updateBrowserColor();
   window.setTrainerXTheme = value => {
@@ -145,6 +116,15 @@
     applyTheme();
     updateBrowserColor();
   };
+  window.addEventListener('storage',event=>{
+    if(event.key===null || [presetKey,colorKeys.accent].includes(event.key))readColors();
+    if(event.key===null || event.key===key){
+      const saved=read(key);
+      theme=themeOptions.includes(saved)?saved:null;
+      applyTheme();
+      updateBrowserColor();
+    }
+  });
   systemTheme.addEventListener('change',()=>{
     if(theme==='auto'){applyTheme();updateBrowserColor();}
   });
