@@ -58,9 +58,10 @@
 :root {
   --tx-charcoal: #0e0f13;
   --auth-access-background: linear-gradient(145deg,var(--tx-bg) 35%,var(--tx-panel));
+  /* Gym photograph by Ambitious Studio* | Rick Barrett on Unsplash (v5w5NbV2dmI). */
   --auth-visual-background:
-    linear-gradient(180deg,#0e0f1366,transparent 68%),
-    url("/gym-tablet.webp") center bottom/cover no-repeat,var(--tx-charcoal);
+    linear-gradient(180deg,#0e0f13eb,#0e0f13b3 34%,#0e0f1326 78%),
+    url("/gym-interior.webp") center bottom/cover no-repeat,var(--tx-charcoal);
   --tx-font-ui: Geist, Inter, system-ui, sans-serif;
   --tx-font-display: var(--tx-font-ui);
   --tx-main: #545454;
