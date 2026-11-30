@@ -8,13 +8,6 @@
       <span class="header-brand-subtitle">Gym Management Suite</span>
     </div>
   </div>
-  <nav class="public-topbar" aria-label="TrainerX">
-    <a href="#trainerxProduct" aria-current="location">Product</a>
-    <button type="button" data-public-info="workflow" aria-haspopup="dialog">How it works</button>
-    <a href="/pricing.html">Pricing</a>
-    <button type="button" data-public-info="security" aria-haspopup="dialog">Security</button>
-    <button type="button" data-public-info="docs" aria-haspopup="dialog">Docs</button>
-  </nav>
   <div class="public-topbar-actions">
     <a href="/signup">Start Free Trial</a>
     <a href="#login" id="topLogin">Log in <span aria-hidden="true">↗</span></a>
@@ -25,11 +18,6 @@
 <section id="trainerxProduct" class="auth-editorial" aria-label="About TrainerX"><div><h2>Gym Management <em>Suite</em></h2><p>Manage memberships, attendance, payments and reports.</p></div></section>
 <section id="login" class="card"><h1 id="portalTitle">Welcome to TrainerX.</h1><p id="portalDescription">Sign in to access your gym management dashboard.</p><form id="loginForm" class="form"><label>Email<input name="email" type="email" required autocomplete="username"></label><label>Password<input name="password" type="password" required autocomplete="current-password"></label><button class="primary" type="submit">Sign in</button><p id="loginNotice" role="status" style="grid-column:1/-1"></p></form><div style="margin-top:24px;display:flex;flex-direction:column;align-items:flex-start;gap:12px"><a id="adminAccess" href="/admin" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Super Admin access</a><a id="backToGym" href="/gym" class="hidden" style="font-size:13px;color:var(--tx-muted);text-decoration:underline;text-underline-offset:4px">Back to gym owner sign in</a><button id="recoverToggle" type="button" style="font-size:12px;font-weight:400;background:transparent;color:var(--tx-muted);padding:0;text-decoration:underline;text-underline-offset:3px" class="hidden">Forgot Super Admin password?</button></div><form id="recoverForm" class="form hidden" style="margin-top:18px"><label>Super Admin email<input name="email" type="email" required></label><label>New password (12+ characters)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><label>Railway BOOTSTRAP_TOKEN<input name="token" type="password" required autocomplete="off"></label><button class="primary" type="submit">Reset Super Admin password</button></form><p id="recoverNotice" role="status"></p></section>
 </div>
-<dialog id="trialInfo" aria-labelledby="trialTitle">
-  <h2 id="trialTitle"></h2>
-  <p id="publicInfoText"></p>
-  <form method="dialog"><button class="secondary" type="submit">Close</button></form>
-</dialog>
 <footer id="loginFooter">© 2026 Artiosis</footer>
 <div id="workspace" class="grid hidden"><a class="skip-link" href="#mainContent">Skip to content</a><nav id="nav" aria-label="Main navigation"></nav>
 <aside class="reminder-toast hidden" id="reminderToast" aria-label="Sign-in reminders">

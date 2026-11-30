@@ -161,26 +161,14 @@ button.secondary:hover { background:var(--tx-hover); }
 
 .shell:not(:has(#workspace:not(.hidden),#backToGym:not(.hidden))) > header {
   display:grid;
-  grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);
+  grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
 }
 .shell:not(:has(#workspace:not(.hidden))) .header-session { display:none; }
-.public-topbar {
-  position:static;
-  display:flex;
-  flex-direction:row;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:4px;
-  padding:3px;
-  background:var(--tx-panel);
-  border:1px solid var(--tx-line);
-  border-radius:10px;
-}
 .public-topbar-actions { display:flex; align-items:center; justify-self:end; gap:4px; }
-.shell:has(#workspace:not(.hidden)) :is(.public-topbar,.public-topbar-actions),
-.shell:has(#backToGym:not(.hidden)) :is(.public-topbar,.public-topbar-actions) { display:none; }
-:is(.public-topbar,.public-topbar-actions) :is(a,button) {
+.shell:has(#workspace:not(.hidden)) .public-topbar-actions,
+.shell:has(#backToGym:not(.hidden)) .public-topbar-actions { display:none; }
+.public-topbar-actions :is(a,button) {
   display:inline-flex;
   align-items:center;
   min-height:36px;
@@ -193,27 +181,8 @@ button.secondary:hover { background:var(--tx-hover); }
   text-decoration:none;
   white-space:nowrap;
 }
-.public-topbar [aria-current],:is(.public-topbar,.public-topbar-actions) :is(a,button):hover { background:var(--tx-subtle); }
-#topLogin { gap:6px; color:var(--tx-bg); background:var(--tx-text); }
-#topLogin:hover { background:var(--tx-muted); }
-#topLogin span { color:var(--ocean-mint); }
-:root[data-theme="dark"] #topLogin span { color:var(--ocean-blue); }
+.public-topbar-actions :is(a,button):hover { background:var(--tx-subtle); }
 #trainerxProduct,#login { scroll-margin-top:110px; }
-#trialInfo {
-  width:min(420px,calc(100% - 24px));
-  padding:24px;
-  border:1px solid var(--tx-line);
-  border-radius:16px;
-  background:var(--tx-panel);
-  color:var(--tx-text);
-}
-#trialInfo::backdrop { background:#10172270; }
-@media(max-width:920px) {
-  .shell:not(:has(#workspace:not(.hidden),#backToGym:not(.hidden))) > header {
-    grid-template-columns:minmax(0,1fr) auto;
-  }
-  .public-topbar { grid-column:1/-1; grid-row:2; justify-self:center; max-width:100%; }
-}
 @media(max-width:440px) {
   .public-topbar-actions :is(a,button) { padding-inline:7px; }
   .shell:not(:has(#workspace:not(.hidden))) .header-brand-mark { display:none; }
@@ -337,24 +306,13 @@ button.secondary:hover { background:var(--tx-hover); }
 :root[data-theme="light"] #content :is(.analytics-total:first-child,.insight-featured) :is(span,strong,.insight-stat-link,.money-toggle) { color:var(--tx-text); }
 
 /* Public gym sign-in */
-.shell:has(#login:not(.hidden)):has(#backToGym.hidden) {
-  --signin-current-deep:#1a2980;
-  --signin-current-bright:#26d0ce;
-  --signin-abyss:#000428;
-  --signin-blue:#004e92;
-  --tx-focus:var(--signin-blue);
+#topLogin {
+  gap:6px;
+  background:var(--tx-accent);
+  color:var(--tx-accent-ink);
 }
-.shell:has(#login:not(.hidden)):has(#backToGym.hidden) :is(.header-brand-mark,#topLogin,#loginForm .primary) {
-  background:linear-gradient(135deg,var(--signin-abyss),var(--signin-blue));
-  color:#fff;
-}
-.shell:has(#login:not(.hidden)):has(#backToGym.hidden) :is(#topLogin,#loginForm .primary):hover {
-  background:var(--signin-blue);
-}
-.shell:has(#login:not(.hidden)):has(#backToGym.hidden) #topLogin span { color:var(--signin-current-bright); }
-:root[data-theme="dark"] .shell:has(#login:not(.hidden)):has(#backToGym.hidden) {
-  --tx-focus:var(--signin-current-bright);
-}
+#topLogin:hover { background:var(--tx-accent-hover); }
+#topLogin span { color:inherit; }
 .auth-workspace:has(#backToGym.hidden) {
   width:min(100%,1320px);
   max-width:1320px;
@@ -371,10 +329,8 @@ button.secondary:hover { background:var(--tx-hover); }
   min-height:420px;
   padding:clamp(26px,6vw,90px);
   border:0;
-  background:
-    linear-gradient(135deg,var(--signin-abyss),transparent 74%),
-    linear-gradient(28deg,var(--signin-current-deep) 12%,var(--signin-blue) 52%,var(--signin-current-bright));
-  color:#fff;
+  background:var(--tx-featured);
+  color:var(--tx-text);
 }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial h2 {
   max-width:12ch;
@@ -383,20 +339,18 @@ button.secondary:hover { background:var(--tx-hover); }
   line-height:.98;
   letter-spacing:-.07em;
   margin-bottom:20px;
-  text-shadow:0 2px 10px var(--signin-abyss);
 }
 .auth-editorial h2 em { font:inherit; }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial h2 em {
   display:block;
-  color:#a9f2ef;
+  color:var(--tx-accent-soft);
   font-family:var(--tx-font-display);
   font-style:normal;
   font-weight:650;
   letter-spacing:-.065em;
 }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial p {
-  color:#fff;
-  text-shadow:0 1px 8px var(--signin-abyss);
+  color:var(--tx-muted);
 }
 .auth-workspace:has(#backToGym.hidden) #login {
   background:var(--tx-panel);
@@ -521,7 +475,9 @@ button.secondary:hover { background:var(--tx-hover); }
 :root[data-focus-rings="bold"] :focus-visible { outline:3px solid var(--tx-focus); outline-offset:3px; }
 
 /* Charcoal workspace */
+:root:has(#login:not(.hidden) #backToGym.hidden),
 :root[data-theme="dark"]:where(:has(#workspace:not(.hidden))) {
+  color-scheme:dark;
   --tx-bg:#0c0d11;
   --tx-panel:#12141a;
   --tx-raised:#191c24;
@@ -541,6 +497,7 @@ button.secondary:hover { background:var(--tx-hover); }
   --chart-guide:#323644;
   --chart-tooltip:#191c24;
 }
+:root:has(#login:not(.hidden) #backToGym.hidden),
 :root[data-theme="dark"]:not([data-custom-accent],[data-accent-preset]):where(:has(#workspace:not(.hidden))) {
   --tx-accent:#c3b5f1;
   --tx-accent-soft:#d8cff8;
@@ -625,4 +582,10 @@ button.secondary:hover { background:var(--tx-hover); }
   .header-session { flex-wrap:nowrap; gap:6px; }
   .header-session #identity { display:none; }
   .header-session #logout { white-space:nowrap; }
+}
+
+.shell:has(#login:not(.hidden) #backToGym.hidden) .header-brand-mark {
+  background:var(--tx-featured);
+  border:1px solid var(--tx-featured-line);
+  box-shadow:none;
 }

@@ -2036,20 +2036,6 @@ $('#content').addEventListener('focusin',event=>{
 $('#setupForm').onsubmit=async e=>{e.preventDefault();try{await api('/bootstrap','POST',formData(e.target));$('#setup').classList.add('hidden');$('#login').classList.remove('hidden');$('#setupNotice').textContent='';alert('Administrator created. Sign in using your new credentials.')}catch(err){$('#setupNotice').textContent=err.message;$('#setupNotice').className='error'}};
 const loginEmail=$('#loginForm input[name="email"]'),recoveryEmail=$('#recoverForm input[name="email"]');
 $('#topLogin').onclick=event=>{event.preventDefault();loginEmail.focus()};
-const publicInfo={
-  workflow:['How it works','Add members, assign programs, record payments, and track attendance from your gym workspace.'],
-  pricing:['Pricing','Pricing is shared during onboarding.'],
-  security:['Security','TrainerX uses separate sign-in roles for gym owners, staff, trainers, and members.'],
-  docs:['Docs','Sign in and open Help in the sidebar for guidance on members, payments, check-ins, and other tools available to your role.']
-};
-for(const button of document.querySelectorAll('[data-public-info]')){
-  button.onclick=()=>{
-    const [title,description]=publicInfo[button.dataset.publicInfo];
-    $('#trialTitle').textContent=title;
-    $('#publicInfoText').textContent=description;
-    $('#trialInfo').showModal();
-  };
-}
 const rememberedEmail=localStorage.getItem('tx-login-email');if(rememberedEmail)loginEmail.value=rememberedEmail;
 loginEmail.addEventListener('input',()=>localStorage.setItem('tx-login-email',loginEmail.value));
 recoveryEmail.addEventListener('input',()=>localStorage.setItem('tx-login-email',recoveryEmail.value));
