@@ -56,15 +56,20 @@
 }
 
 :root {
-  --auth-access-background:linear-gradient(145deg,#000 45%,#780206);
-  --auth-action-background:linear-gradient(120deg,#780206,#b71c1c);
-  --auth-action-hover:#b71c1c;
-  --auth-arena-background:linear-gradient(145deg,#000d,#0005 60%),
-    linear-gradient(35deg,#780206,#061161),
-    url("/signup-arena.webp") center/cover no-repeat,#000;
+  --tx-charcoal:#0c0d11;
+  --tx-violet-panel:#191825;
+  --tx-violet-action:#c3b5f1;
+  --tx-violet-hover:#ded3ff;
+  --tx-violet-ink:#1a1429;
+  --auth-access-background:linear-gradient(145deg,var(--tx-charcoal) 35%,var(--tx-violet-panel));
+  --auth-action-background:var(--tx-violet-action);
+  --auth-action-hover:var(--tx-violet-hover);
+  --auth-arena-background:linear-gradient(145deg,#0c0d11de,#0c0d114d 65%),
+    linear-gradient(35deg,#27213e,#191825),
+    url("/signup-arena.webp") center/cover no-repeat,var(--tx-charcoal);
   --auth-arena-blend:normal,screen,normal,normal;
   --tx-font-ui: Geist, Inter, system-ui, sans-serif;
-  --tx-font-display: Manrope, var(--tx-font-ui);
+  --tx-font-display: var(--tx-font-ui);
   --ocean-deep: #06242b;
   --ocean-blue: #126471;
   --ocean-cyan: #22b5ba;

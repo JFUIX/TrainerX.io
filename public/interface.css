@@ -359,10 +359,10 @@ button.secondary:hover { background:var(--tx-hover); }
   letter-spacing:-.04em;
 }
 .auth-workspace:has(#backToGym.hidden) #login :is(#portalDescription,label) { color:#e0dce0; }
-.auth-workspace:has(#backToGym.hidden) #login input { background:#0c090b; border-color:#937c82; border-radius:5px; }
+.auth-workspace:has(#backToGym.hidden) #login input { background:var(--tx-control); border-color:var(--tx-line-hover); border-radius:5px; }
 .auth-workspace:has(#backToGym.hidden) #loginForm .primary,
 .shell:has(#login:not(.hidden) #backToGym.hidden) #topLogin {
-  color:#fff;
+  color:var(--tx-violet-ink);
   background:var(--auth-action-background);
   border-color:transparent;
   border-radius:5px;
@@ -379,14 +379,8 @@ button.secondary:hover { background:var(--tx-hover); }
   .auth-workspace:has(#backToGym.hidden) .auth-editorial { min-height:210px; }
 }
 
-/* Typeface roles keep branding, workflow, and numeric content consistent. */
-.header-wordmark { font-family:"Space Grotesk",var(--tx-font-ui); }
-.auth-editorial h2,#content .card h2,#sidebarPanelTitle { font-family:var(--tx-font-display); }
-.auth-editorial p,#portalDescription { font-family:"Plus Jakarta Sans",var(--tx-font-ui); }
-.settings-section h4,.member-toolbar-fields label { font-family:"DM Sans",var(--tx-font-ui); }
-#content table { font-family:Inter,var(--tx-font-ui); }
+/* Use the same numeric rhythm in cards, charts and reports. */
 #content .analytics :is(table,.analytics-totals strong,.analytics-legend-value),.trend-chart {
-  font-family:"IBM Plex Sans",var(--tx-font-ui);
   font-variant-numeric:tabular-nums;
 }
 
@@ -494,7 +488,7 @@ button.secondary:hover { background:var(--tx-hover); }
 :root:has(#login:not(.hidden) #backToGym.hidden),
 :root[data-theme="dark"]:where(:has(#workspace:not(.hidden))) {
   color-scheme:dark;
-  --tx-bg:#0c0d11;
+  --tx-bg:var(--tx-charcoal);
   --tx-panel:#12141a;
   --tx-raised:#191c24;
   --tx-control:#101218;
@@ -508,18 +502,18 @@ button.secondary:hover { background:var(--tx-hover); }
   --tx-sidebar:#101118;
   --tx-sidebar-ink:#e4e7f2;
   --tx-sidebar-muted:#a5adc0;
-  --tx-featured:#191825;
+  --tx-featured:var(--tx-violet-panel);
   --tx-featured-line:#49425e;
   --chart-guide:#323644;
   --chart-tooltip:#191c24;
 }
 :root:has(#login:not(.hidden) #backToGym.hidden),
 :root[data-theme="dark"]:not([data-custom-accent],[data-accent-preset]):where(:has(#workspace:not(.hidden))) {
-  --tx-accent:#c3b5f1;
+  --tx-accent:var(--tx-violet-action);
   --tx-accent-soft:#d8cff8;
   --tx-accent-tint:#252235;
-  --tx-accent-hover:#ded3ff;
-  --tx-accent-ink:#1a1429;
+  --tx-accent-hover:var(--tx-violet-hover);
+  --tx-accent-ink:var(--tx-violet-ink);
   --tx-focus:#d8cff8;
 }
 :root[data-theme="dark"] #workspace #nav {
