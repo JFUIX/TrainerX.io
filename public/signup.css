@@ -73,3 +73,7 @@ body {
   .signup-visual { min-height:clamp(280px,80vw,380px); }
   .signup-visual p { margin:0; }
 }
+
+
+.signup a.signup-existing { display:block; margin-top:14px; font-size:13px; text-align:center; color:var(--tx-muted); text-underline-offset:4px; }
+.signup a.signup-existing:hover{color:var(--tx-text)}

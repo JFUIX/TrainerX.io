@@ -19,3 +19,22 @@ test('workspace has one entry script and one copy of each enrollment form',()=>{
 test('Docker image includes database reset utility',()=>{const file=readFileSync('Dockerfile','utf8');assert.match(file,/COPY[^\n]*reset-once\.mjs/)});
 
 test('plans and merged membership management are reachable',()=>{const html=readFileSync('public/workspace.js','utf8');assert.match(html,/if\(view==='Plans'\)/);assert.match(html,/if\(view==='Members'&&\['owner','reception'\]/);assert.doesNotMatch(html,/if\(view==='Memberships'\)/);assert.match(html,/id="membershipForm"/);assert.match(html,/,'planForm','Create plan'\)/);assert.match(html,/bind\('planForm',/)});
+
+
+test('marketing homepage preserves the existing sign-in and trial routes',()=>{
+ const server=readFileSync('server.mjs','utf8');
+ const marketing=readFileSync('public/marketing.html','utf8');
+ const login=readFileSync('public/index.html','utf8');
+ assert.ok(server.includes("app.get('/',"));
+ assert.ok(server.includes("'public','marketing.html'"));
+ assert.ok(server.includes("app.get(['/admin','/gym'],"));
+ assert.ok(marketing.includes('href="/gym#login"'));
+ assert.ok(marketing.includes('href="/signup"'));
+ assert.ok(marketing.includes('src="/theme.js"'));
+ assert.ok(marketing.includes('href="/theme.css"'));
+ assert.ok(login.includes('id="loginFooter"'));
+ assert.ok(login.includes('One workspace. A better-running gym.'));
+ const script=marketing.match(/<script>([\s\S]*?)<\/script>/);
+ assert.ok(script);
+ new Function(script[1]);
+});

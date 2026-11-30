@@ -551,3 +551,13 @@ button.secondary { border:1px solid var(--tx-glass-line); }
   .header-session #identity { display:none; }
   .header-session #logout { white-space:nowrap; }
 }
+
+
+/* Public sign-in footer uses the shared TrainerX palette; workspace layout is unchanged. */
+#loginFooter{width:min(100%,1060px);margin:clamp(16px,3vh,26px) auto 0;padding:20px 12px 8px;border-top:1px solid var(--tx-line);color:var(--tx-muted);font-family:var(--tx-user-font,var(--tx-font-ui));text-align:center}
+#loginFooter .login-footer-copy strong{display:block;color:var(--tx-text);font-size:15px;font-weight:650;letter-spacing:-.015em}
+#loginFooter .login-footer-copy p{font-size:13px;line-height:1.6;margin:5px 0 12px}
+#loginFooter .login-footer-links{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:0}
+#loginFooter .login-footer-links a{color:var(--tx-accent-soft);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#loginFooter .login-footer-links a:hover{color:var(--tx-text)}
+#loginFooter .login-footer-copyright{margin:16px 0 0;font-size:12px;color:var(--tx-muted)}

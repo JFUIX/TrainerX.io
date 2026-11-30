@@ -38,6 +38,8 @@ app.post('/members/register',auth,async(req,res)=>{if(!['owner','reception'].inc
 app.get('/trainers',auth,async(req,res)=>{if(!['owner','reception'].includes(req.user.role))return res.sendStatus(403);const r=await db.query("SELECT id,email FROM users WHERE gym_id=$1 AND role='trainer' AND active ORDER BY email",[req.user.gym_id]);res.json(r.rows)});
 app.get('/users',auth,async(req,res)=>{if(req.user.role!=='owner')return res.sendStatus(403);res.json((await db.query('SELECT id,email,role,active FROM users WHERE gym_id=$1',[req.user.gym_id])).rows)});
 
+app.get('/',(req,res)=>{if(typeof req.query.view==='string')return res.redirect(302,'/gym?'+new URLSearchParams({view:req.query.view}));res.sendFile(path.join(path.dirname(fileURLToPath(import.meta.url)),'public','marketing.html'))});
+app.get(['/pricing','/pricing.html'],(req,res)=>res.redirect(302,'/#pricing'));
 app.get(['/admin','/gym'],(req,res)=>res.sendFile(path.join(path.dirname(fileURLToPath(import.meta.url)),'public','index.html')));
 app.get('/checkin',(req,res)=>res.sendFile(path.join(path.dirname(fileURLToPath(import.meta.url)),'public','checkin.html')));
 app.get('/signup',(req,res)=>res.sendFile(path.join(path.dirname(fileURLToPath(import.meta.url)),'public','signup.html')));
@@ -202,3 +204,4 @@ startReadableSheet(db);
 app.use((err,req,res,next)=>{console.error(err.code||'request error');res.sendStatus(err.code==='23505'?409:500)});
 const port=Number(process.env.PORT)||3000;
 app.listen(port,'0.0.0.0',()=>console.log('TrainerX HTTP server listening on port '+port));
+
