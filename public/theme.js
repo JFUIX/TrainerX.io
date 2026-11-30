@@ -43,8 +43,8 @@
       save('tx-appearance-'+name,value);
     }
   };
-  const colorKeys = {accent: 'tx-accent-color', qr: 'tx-qr-color'};
-  const defaults = {accent: '#27313f', qr: '#000000'};
+  const colorKeys = {accent: 'tx-accent-color-v2', qr: 'tx-qr-color'};
+  const defaults = {accent: '#545454', qr: '#000000'};
   const presets = [
     {id:'minimal-green', name:'Minimal Green', shades:['#051f20','#0b2b26','#163832','#235347','#8eb69b','#daf1de']},
     {id:'steel-blue', name:'Steel Blue', shades:['#06141b','#11212d','#253745','#4a5c6a','#9ba8ab','#ccd0cf']},
@@ -55,12 +55,18 @@
     {id:'neon-green', name:'Neon Green', shades:['#0f0f0f','#202020','#337418','#5dd62c','#f8f8f8']},
     {id:'purple-lime', name:'Purple & Lime', shades:['#3c1a47','#624070','#719500','#b6ff00','#d8f49f','#f2ebf5']}
   ];
-  const presetKey = 'tx-accent-preset';
+  const presetKey = 'tx-accent-preset-v2';
   const colors = {...defaults};
   const validColor = value => /^#[0-9a-f]{6}$/i.test(value);
   let selectedPreset;
   function applyAccent() {
     const color = selectedPreset?.shades[3] ?? colors.accent;
+    // The default gradient and its text color come from the effective appearance mode.
+    if (!selectedPreset && color === defaults.accent) {
+      root.style.removeProperty('--tx-selected-accent');
+      root.style.removeProperty('--tx-selected-ink');
+      return;
+    }
     const [r,g,b] = color.slice(1).match(/../g).map(hex => {
       const value = parseInt(hex,16) / 255;
       return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;

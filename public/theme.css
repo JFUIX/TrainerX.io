@@ -64,10 +64,18 @@
   --auth-arena-blend: normal,luminosity,normal;
   --tx-font-ui: Geist, Inter, system-ui, sans-serif;
   --tx-font-display: var(--tx-font-ui);
-  --tx-main: #27313f;
+  --tx-main: #545454;
+  --tx-main-end: #686868;
+  --tx-main-ink: #fff;
+  --tx-secondary-fill: linear-gradient(140deg,#f6f6f6,#dedede);
+  --tx-secondary-hover: linear-gradient(140deg,#eee,#d4d4d4);
+  --tx-secondary-ink: #1b1b1b;
   --tx-accent: var(--tx-selected-accent,var(--tx-main));
-  --tx-accent-ink: var(--tx-selected-ink,#fff);
+  --tx-accent-ink: var(--tx-selected-ink,var(--tx-main-ink));
   --tx-accent-hover: color-mix(in srgb,var(--tx-accent) 92%,var(--tx-accent-ink));
+  --tx-default-fill: linear-gradient(140deg,var(--tx-main),var(--tx-main-end));
+  --tx-accent-fill: linear-gradient(140deg,var(--tx-accent),var(--tx-selected-accent,var(--tx-main-end)));
+  --tx-accent-fill-hover: linear-gradient(140deg,var(--tx-accent-hover),var(--tx-accent));
   --tx-accent-soft: color-mix(in srgb,var(--tx-accent) 28%,var(--tx-text));
   --tx-accent-tint: color-mix(in srgb,var(--tx-accent) 14%,var(--tx-panel));
   --tx-accent-line: color-mix(in srgb,var(--tx-accent) 42%,var(--tx-text));
@@ -116,13 +124,18 @@
   --tx-line: #dedede;
   --tx-text: #111;
   --tx-muted: #555;
-  --tx-featured: var(--tx-main);
+  --tx-featured: #454545;
   --tx-featured-line: #5c6571;
   --studio-shadow: 0 1px 2px #16203307, 0 8px 30px #16203305;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --tx-main: #f5f5f5;
+  --tx-main-end: #c6c6c6;
+  --tx-main-ink: #151515;
+  --tx-secondary-fill: linear-gradient(140deg,#d7d7d7,#b4b4b4);
+  --tx-secondary-hover: linear-gradient(140deg,#e1e1e1,#c4c4c4);
   --tx-bg: var(--tx-charcoal);
   --tx-panel: #13151b;
   --tx-raised: #191c24;
@@ -175,7 +188,7 @@ button, input, select, textarea, optgroup, option {
 :root {
   --tx-glass: color-mix(in srgb,var(--tx-accent) 9%,transparent);
   --tx-glass-line: color-mix(in srgb,white 76%,var(--tx-line));
-  --tx-gradient: linear-gradient(122deg,var(--tx-featured),var(--tx-accent));
+  --tx-gradient: var(--tx-accent-fill);
 }
 
 :root[data-theme="dark"] {

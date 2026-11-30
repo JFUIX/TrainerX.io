@@ -1811,7 +1811,7 @@ function openSidebarPanel(name){
   }
   if(name==='Settings'){
     const appearance=window.trainerXAppearance;
-    const accents=[['Charcoal (default)',window.trainerXColors.defaultAccent],['Blue','#2794ff'],['Green','#18cf91'],['Yellow','#ffd530'],['Orange','#ff891c'],['Red','#f94a50'],['Pink','#e85adf'],['Violet','#9b6dff'],['Cyan','#27d8ef'],['Coral','#ff7669']];
+    const accents=[['Gray gradient (default)',window.trainerXColors.defaultAccent],['Blue','#2794ff'],['Green','#18cf91'],['Yellow','#ffd530'],['Orange','#ff891c'],['Red','#f94a50'],['Pink','#e85adf'],['Violet','#9b6dff'],['Cyan','#27d8ef'],['Coral','#ff7669']];
     const densityLabels=['Relaxed','Standard','Tight'];
     sidebarBody.innerHTML=`<div class="settings-panel"><section class="settings-section theme-settings" aria-labelledby="appearanceHeading">
       <div><h3 id="appearanceHeading">Themes</h3><p>Customize the visual style of your workspace.</p></div>

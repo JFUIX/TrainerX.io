@@ -52,14 +52,14 @@ body {
   min-height:46px;
   padding:10px 14px;
   text-align:center;
-  background:var(--tx-accent);
+  background:var(--tx-accent-fill);
   border:1px solid var(--tx-accent-line);
   border-radius:5px;
   font-size:13px;
   font-weight:650;
   text-decoration:none;
 }
-.signup-action:hover { background:var(--tx-accent-hover); }
+.signup-action:hover { background:var(--tx-accent-fill-hover); }
 .signup-return { justify-self:start; font-size:13px; text-underline-offset:3px; }
 .signup-visual {
   color:#f1f2f7;
