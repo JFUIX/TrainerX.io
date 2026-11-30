@@ -65,12 +65,11 @@ body {
   color:#f1f2f7;
   min-width:0;
   padding:clamp(26px,5vw,64px);
-  background:var(--auth-arena-background);
-  background-blend-mode:var(--auth-arena-blend);
+  background:var(--auth-visual-background);
 }
 .signup-visual p { max-width:24ch; margin:clamp(0px,8vh,85px) 0 0; font-size:clamp(17px,2.1vw,29px); line-height:1.36; font-weight:650; letter-spacing:-.025em; }
 @media(max-width:680px) {
   .signup { grid-template-columns:minmax(0,1fr); min-height:0; }
-  .signup-visual { min-height:210px; }
+  .signup-visual { min-height:clamp(280px,80vw,380px); }
   .signup-visual p { margin:0; }
 }

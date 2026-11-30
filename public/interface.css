@@ -292,8 +292,7 @@ button.secondary { border:1px solid var(--tx-glass-line); }
   padding:clamp(26px,5vw,64px);
   border:0;
   border-radius:0;
-  background:var(--auth-arena-background);
-  background-blend-mode:var(--auth-arena-blend);
+  background:var(--auth-visual-background);
   color:#f1f2f7;
 }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial h2 {
@@ -337,7 +336,7 @@ button.secondary { border:1px solid var(--tx-glass-line); }
     min-height:0;
     max-width:480px;
   }
-  .auth-workspace:has(#backToGym.hidden) .auth-editorial { min-height:210px; }
+  .auth-workspace:has(#backToGym.hidden) .auth-editorial { min-height:clamp(280px,80vw,380px); }
 }
 
 /* Use the same numeric rhythm in cards, charts and reports. */

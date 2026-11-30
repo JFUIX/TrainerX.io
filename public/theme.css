@@ -58,10 +58,9 @@
 :root {
   --tx-charcoal: #0e0f13;
   --auth-access-background: linear-gradient(145deg,var(--tx-bg) 35%,var(--tx-panel));
-  --auth-arena-background:
-    linear-gradient(145deg,color-mix(in srgb,var(--tx-charcoal) 92%,transparent),color-mix(in srgb,var(--tx-charcoal) 57%,transparent)),
-    url("/signup-arena.webp") center/cover no-repeat,var(--tx-charcoal);
-  --auth-arena-blend: normal,luminosity,normal;
+  --auth-visual-background:
+    linear-gradient(180deg,#0e0f1366,transparent 68%),
+    url("/gym-reception.webp") center bottom/cover no-repeat,var(--tx-charcoal);
   --tx-font-ui: Geist, Inter, system-ui, sans-serif;
   --tx-font-display: var(--tx-font-ui);
   --tx-main: #545454;
