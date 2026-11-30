@@ -74,8 +74,8 @@
   --tx-accent-ink: var(--tx-selected-ink,var(--tx-main-ink));
   --tx-accent-hover: color-mix(in srgb,var(--tx-accent) 92%,var(--tx-accent-ink));
   --tx-default-fill: linear-gradient(140deg,var(--tx-main),var(--tx-main-end));
-  --tx-accent-fill: linear-gradient(140deg,var(--tx-accent),var(--tx-selected-accent,var(--tx-main-end)));
-  --tx-accent-fill-hover: linear-gradient(140deg,var(--tx-accent-hover),var(--tx-accent));
+  --tx-accent-fill: linear-gradient(140deg,var(--tx-accent),var(--tx-selected-end,var(--tx-main-end)));
+  --tx-accent-fill-hover: linear-gradient(140deg,var(--tx-selected-end,var(--tx-accent-hover)),var(--tx-selected-accent,var(--tx-main-end)));
   --tx-accent-soft: color-mix(in srgb,var(--tx-accent) 28%,var(--tx-text));
   --tx-accent-tint: color-mix(in srgb,var(--tx-accent) 14%,var(--tx-panel));
   --tx-accent-line: color-mix(in srgb,var(--tx-accent) 42%,var(--tx-text));

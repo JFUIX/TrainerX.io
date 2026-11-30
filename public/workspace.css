@@ -367,11 +367,6 @@ button.secondary{border:1px solid var(--tx-line)}
   #nav .nav-link{width:auto;min-height:36px}
 }
 
-.accent-presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:6px;margin:6px 0 10px}
-.accent-preset{display:grid;gap:5px;text-align:left;font-size:12px}
-.accent-preset[aria-pressed="true"]{outline:2px solid var(--tx-focus);outline-offset:1px}
-.accent-swatches{display:flex;overflow:hidden;border-radius:5px;height:9px}
-.accent-swatches span{flex:1}
 #memberList,.dashboard-revenue{grid-template-columns:minmax(0,1fr)}
 .member-card-summary,.dues-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .member-card-summary{font-size:13px;color:var(--tx-muted)}
