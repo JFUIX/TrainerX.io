@@ -8,9 +8,8 @@
   const themeOptions = ['auto','light','dark'];
   let theme = read(key);
   if(!themeOptions.includes(theme))theme=null;
-  let workspaceOpen=false;
   const applyTheme = () => {
-    const preference=theme??(workspaceOpen?'dark':'light');
+    const preference=theme??'dark';
     root.dataset.theme = preference==='auto' ? (systemTheme.matches?'dark':'light') : preference;
   };
   applyTheme();
@@ -37,7 +36,6 @@
   }
   window.trainerXAppearance = {
     theme:()=>theme??root.dataset.theme, fonts:()=>fonts,
-    setWorkspaceOpen(value){workspaceOpen=value;applyTheme();updateBrowserColor();},
     get:name=>appearance[name],
     set(name,value){
       if(!options[name]?.includes(value))return;
@@ -137,7 +135,7 @@
   const themeColor = document.querySelector('meta[name="theme-color"]');
   const updateBrowserColor = () => {
     const dark = root.dataset.theme === 'dark';
-    themeColor.content = selectedPreset ? selectedPreset.shades.at(dark ? 0 : -1) : dark ? '#101216' : '#f3f4f6';
+    themeColor.content = selectedPreset ? selectedPreset.shades.at(dark ? 0 : -1) : dark ? '#0e0f13' : '#f3f4f6';
   };
   updateBrowserColor();
   window.setTrainerXTheme = value => {

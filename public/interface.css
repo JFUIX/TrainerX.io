@@ -19,19 +19,6 @@
   --studio-shadow: 0 1px 2px #16203307, 0 8px 30px #16203305;
   font-optical-sizing: auto;
 }
-:root[data-theme="dark"] {
-  --tx-bg:var(--ocean-deep); --tx-panel:#102e36; --tx-raised:#14404b; --tx-control:#0b2931;
-  --tx-subtle:#183c46; --tx-hover:#234c58; --tx-line:#355660; --tx-card-line:#355660;
-  --tx-line-hover:#505967; --tx-text:#f5f6f8; --tx-muted:#b2ced2;
-  --tx-sidebar:#102e36; --tx-sidebar-ink:#e9edf4; --tx-sidebar-muted:#aab3c1;
-  --tx-accent:var(--ocean-mint); --tx-accent-hover:var(--ocean-foam); --tx-accent-soft:var(--ocean-foam);
-  --tx-accent-tint:#19434c; --tx-focus:var(--ocean-mint); --tx-accent-ink:var(--ocean-deep);
-  --tx-danger:#ffadb4; --tx-danger-surface:#40252e;
-  --tx-featured:#123a44; --tx-featured-line:#507d87;
-  --chart-attendance:var(--ocean-cyan); --chart-membership:var(--ocean-cyan); --chart-revenue:var(--ocean-mint);
-  --chart-expense:#dfad7e; --chart-guide:#355660; --chart-tooltip:#14404b;
-  --studio-shadow:0 1px 2px #0002,0 12px 32px #0002;
-}
 body { line-height:1.5; }
 button, .nav-link, .member-contact { touch-action:manipulation; transition:background-color 140ms ease, color 140ms ease, box-shadow 140ms ease, transform 140ms ease; }
 button:not(:disabled):active, .member-contact:active { transform:scale(.975); transition-duration:0ms; }
@@ -321,7 +308,7 @@ button.secondary:hover { background:var(--tx-hover); }
   grid-template-areas:"form visual";
   gap:0;
   margin-top:clamp(16px,4vh,48px);
-  background:#000;
+  background:var(--tx-panel);
 }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial {
   grid-area:visual;
@@ -333,7 +320,7 @@ button.secondary:hover { background:var(--tx-hover); }
   border-radius:0;
   background:var(--auth-arena-background);
   background-blend-mode:var(--auth-arena-blend);
-  color:#f7f7f8;
+  color:#f1f2f7;
 }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial h2 {
   max-width:30ch;
@@ -350,7 +337,7 @@ button.secondary:hover { background:var(--tx-hover); }
   background:var(--auth-access-background);
   border:0;
   border-radius:0;
-  color:#f7f7f8;
+  color:var(--tx-text);
 }
 .auth-workspace:has(#backToGym.hidden) #login h1 {
   font-family:var(--tx-font-ui);
@@ -358,17 +345,17 @@ button.secondary:hover { background:var(--tx-hover); }
   font-weight:800;
   letter-spacing:-.04em;
 }
-.auth-workspace:has(#backToGym.hidden) #login :is(#portalDescription,label) { color:#e0dce0; }
+.auth-workspace:has(#backToGym.hidden) #login :is(#portalDescription,label) { color:var(--tx-muted); }
 .auth-workspace:has(#backToGym.hidden) #login input { background:var(--tx-control); border-color:var(--tx-line-hover); border-radius:5px; }
 .auth-workspace:has(#backToGym.hidden) #loginForm .primary,
 .shell:has(#login:not(.hidden) #backToGym.hidden) #topLogin {
-  color:var(--tx-violet-ink);
-  background:var(--auth-action-background);
+  color:var(--tx-accent-ink);
+  background:var(--tx-accent);
   border-color:transparent;
   border-radius:5px;
 }
 .auth-workspace:has(#backToGym.hidden) #loginForm .primary:hover,
-.shell:has(#login:not(.hidden) #backToGym.hidden) #topLogin:hover { background:var(--auth-action-hover); }
+.shell:has(#login:not(.hidden) #backToGym.hidden) #topLogin:hover { background:var(--tx-accent-hover); }
 @media(max-width:720px) {
   .auth-workspace:has(#backToGym.hidden) {
     grid-template-columns:minmax(0,1fr);
@@ -484,40 +471,8 @@ button.secondary:hover { background:var(--tx-hover); }
 :root[data-motion="off"] *, :root[data-motion="off"] *::before, :root[data-motion="off"] *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
 :root[data-focus-rings="bold"] :focus-visible { outline:3px solid var(--tx-focus); outline-offset:3px; }
 
-/* Charcoal workspace */
-:root:has(#login:not(.hidden) #backToGym.hidden),
-:root[data-theme="dark"]:where(:has(#workspace:not(.hidden))) {
-  color-scheme:dark;
-  --tx-bg:var(--tx-charcoal);
-  --tx-panel:#12141a;
-  --tx-raised:#191c24;
-  --tx-control:#101218;
-  --tx-subtle:#1c1f28;
-  --tx-hover:#232734;
-  --tx-line:#323644;
-  --tx-card-line:#262936;
-  --tx-line-hover:#474d61;
-  --tx-text:#f1f2f7;
-  --tx-muted:#a5adc0;
-  --tx-sidebar:#101118;
-  --tx-sidebar-ink:#e4e7f2;
-  --tx-sidebar-muted:#a5adc0;
-  --tx-featured:var(--tx-violet-panel);
-  --tx-featured-line:#49425e;
-  --chart-guide:#323644;
-  --chart-tooltip:#191c24;
-}
-:root:has(#login:not(.hidden) #backToGym.hidden),
-:root[data-theme="dark"]:not([data-custom-accent],[data-accent-preset]):where(:has(#workspace:not(.hidden))) {
-  --tx-accent:var(--tx-violet-action);
-  --tx-accent-soft:#d8cff8;
-  --tx-accent-tint:#252235;
-  --tx-accent-hover:var(--tx-violet-hover);
-  --tx-accent-ink:var(--tx-violet-ink);
-  --tx-focus:#d8cff8;
-}
 :root[data-theme="dark"] #workspace #nav {
-  background:linear-gradient(165deg,color-mix(in srgb,var(--tx-sidebar) 82%,#645785),var(--tx-sidebar) 52%);
+  background:linear-gradient(165deg,var(--tx-raised),var(--tx-sidebar) 52%);
 }
 :root[data-theme="dark"] #workspace #nav .nav-link.active {
   position:relative;
