@@ -332,22 +332,32 @@ button.secondary:hover { background:var(--tx-hover); }
   background:var(--tx-featured);
   color:var(--tx-text);
 }
+@font-face {
+  font-family:"Barlow Condensed";
+  src:url("/fonts/barlow-condensed-800.woff2") format("woff2");
+  font-style:normal;
+  font-weight:800;
+  font-display:swap;
+}
+.auth-workspace:has(#backToGym.hidden) .auth-editorial { container-type:inline-size; }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial h2 {
-  max-width:12ch;
-  font-size:clamp(42px,6.4vw,96px);
-  font-weight:570;
-  line-height:.98;
-  letter-spacing:-.07em;
-  margin-bottom:20px;
+  max-width:none;
+  font-family:"Barlow Condensed","Arial Narrow",var(--tx-font-display);
+  font-size:clamp(30px,15.5cqi,112px);
+  font-weight:800;
+  line-height:.84;
+  text-transform:uppercase;
+  letter-spacing:-.015em;
+  margin-bottom:24px;
 }
 .auth-editorial h2 em { font:inherit; }
+.auth-workspace:has(#backToGym.hidden) .auth-editorial h2 :is(span,em) { display:block; }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial h2 em {
-  display:block;
+  width:max-content;
+  transform:skewX(-9deg);
+  transform-origin:left bottom;
+  padding-inline-end:.1em;
   color:var(--tx-accent-soft);
-  font-family:var(--tx-font-display);
-  font-style:normal;
-  font-weight:650;
-  letter-spacing:-.065em;
 }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial p {
   color:var(--tx-muted);
@@ -360,7 +370,6 @@ button.secondary:hover { background:var(--tx-hover); }
 @media(max-width:720px) {
   .auth-workspace:has(#backToGym.hidden) { grid-template-columns:minmax(0,1fr); min-height:0; max-width:480px; }
   .auth-workspace:has(#backToGym.hidden) .auth-editorial { min-height:220px; }
-  .auth-workspace:has(#backToGym.hidden) .auth-editorial h2 { font-size:clamp(36px,9vw,52px); }
 }
 
 /* Typeface roles keep branding, workflow, and numeric content consistent. */
