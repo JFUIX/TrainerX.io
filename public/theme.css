@@ -56,6 +56,13 @@
 }
 
 :root {
+  --auth-access-background:linear-gradient(145deg,#000 45%,#780206);
+  --auth-action-background:linear-gradient(120deg,#780206,#b71c1c);
+  --auth-action-hover:#b71c1c;
+  --auth-arena-background:linear-gradient(145deg,#000d,#0005 60%),
+    linear-gradient(35deg,#780206,#061161),
+    url("/signup-arena.webp") center/cover no-repeat,#000;
+  --auth-arena-blend:normal,screen,normal,normal;
   --tx-font-ui: Geist, Inter, system-ui, sans-serif;
   --tx-font-display: Manrope, var(--tx-font-ui);
   --ocean-deep: #06242b;

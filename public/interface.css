@@ -314,62 +314,69 @@ button.secondary:hover { background:var(--tx-hover); }
 #topLogin:hover { background:var(--tx-accent-hover); }
 #topLogin span { color:inherit; }
 .auth-workspace:has(#backToGym.hidden) {
-  width:min(100%,1320px);
-  max-width:1320px;
-  min-height:clamp(480px,72vh,760px);
-  grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);
-  gap:clamp(8px,1.2vw,16px);
-  margin-top:clamp(14px,3vh,36px);
-  padding:clamp(10px,2.2vw,24px);
-  border:1px solid var(--tx-card-line);
-  border-radius:var(--tx-radius);
-  background:var(--tx-subtle);
+  width:min(100%,1060px);
+  max-width:1060px;
+  min-height:clamp(520px,72vh,690px);
+  grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+  grid-template-areas:"form visual";
+  gap:0;
+  margin-top:clamp(16px,4vh,48px);
+  background:#000;
 }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial {
-  min-height:420px;
-  padding:clamp(26px,6vw,90px);
+  grid-area:visual;
+  align-content:start;
+  align-items:start;
+  min-width:0;
+  padding:clamp(26px,5vw,64px);
   border:0;
-  background:var(--tx-featured);
-  color:var(--tx-text);
+  border-radius:0;
+  background:var(--auth-arena-background);
+  background-blend-mode:var(--auth-arena-blend);
+  color:#f7f7f8;
 }
-@font-face {
-  font-family:"Barlow Condensed";
-  src:url("/fonts/barlow-condensed-800.woff2") format("woff2");
-  font-style:normal;
-  font-weight:800;
-  font-display:swap;
-}
-.auth-workspace:has(#backToGym.hidden) .auth-editorial { container-type:inline-size; }
 .auth-workspace:has(#backToGym.hidden) .auth-editorial h2 {
-  max-width:none;
-  font-family:"Barlow Condensed","Arial Narrow",var(--tx-font-display);
-  font-size:clamp(30px,15.5cqi,112px);
-  font-weight:800;
-  line-height:.84;
-  text-transform:uppercase;
-  letter-spacing:-.015em;
-  margin-bottom:24px;
-}
-.auth-editorial h2 em { font:inherit; }
-.auth-workspace:has(#backToGym.hidden) .auth-editorial h2 :is(span,em) { display:block; }
-.auth-workspace:has(#backToGym.hidden) .auth-editorial h2 em {
-  width:max-content;
-  transform:skewX(-9deg);
-  transform-origin:left bottom;
-  padding-inline-end:.1em;
-  color:var(--tx-accent-soft);
-}
-.auth-workspace:has(#backToGym.hidden) .auth-editorial p {
-  color:var(--tx-muted);
+  max-width:30ch;
+  margin:0;
+  font-family:var(--tx-font-ui);
+  font-size:clamp(19px,2.5vw,34px);
+  font-weight:700;
+  letter-spacing:-.035em;
+  line-height:1.35;
 }
 .auth-workspace:has(#backToGym.hidden) #login {
-  background:var(--tx-panel);
-  border-color:var(--tx-card-line);
-  color:var(--tx-text);
+  grid-area:form;
+  padding:clamp(24px,4.5vw,58px);
+  background:var(--auth-access-background);
+  border:0;
+  border-radius:0;
+  color:#f7f7f8;
 }
+.auth-workspace:has(#backToGym.hidden) #login h1 {
+  font-family:var(--tx-font-ui);
+  font-size:clamp(30px,3.2vw,46px);
+  font-weight:800;
+  letter-spacing:-.04em;
+}
+.auth-workspace:has(#backToGym.hidden) #login :is(#portalDescription,label) { color:#e0dce0; }
+.auth-workspace:has(#backToGym.hidden) #login input { background:#0c090b; border-color:#937c82; border-radius:5px; }
+.auth-workspace:has(#backToGym.hidden) #loginForm .primary,
+.shell:has(#login:not(.hidden) #backToGym.hidden) #topLogin {
+  color:#fff;
+  background:var(--auth-action-background);
+  border-color:transparent;
+  border-radius:5px;
+}
+.auth-workspace:has(#backToGym.hidden) #loginForm .primary:hover,
+.shell:has(#login:not(.hidden) #backToGym.hidden) #topLogin:hover { background:var(--auth-action-hover); }
 @media(max-width:720px) {
-  .auth-workspace:has(#backToGym.hidden) { grid-template-columns:minmax(0,1fr); min-height:0; max-width:480px; }
-  .auth-workspace:has(#backToGym.hidden) .auth-editorial { min-height:220px; }
+  .auth-workspace:has(#backToGym.hidden) {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"form" "visual";
+    min-height:0;
+    max-width:480px;
+  }
+  .auth-workspace:has(#backToGym.hidden) .auth-editorial { min-height:210px; }
 }
 
 /* Typeface roles keep branding, workflow, and numeric content consistent. */
