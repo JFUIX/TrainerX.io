@@ -99,9 +99,6 @@ async function render({enrollMember=false,replaceURL=false,openGymSettings=false
   let memberData;
   const navView=me.role==='owner'&&['Alerts','Workouts'].includes(view)?'Insight':view;
   notice('');
-  const headerPage=$('#headerPage');
-  headerPage.textContent=pageLabel(view);
-  headerPage.parentElement.hidden=view==='Insight';
   renderSidebar(navView);
   const el=$('#content');
   el.innerHTML=`<div class="page-loading" role="status"><p>Loading ${safe(pageLabel(view))}…</p>
@@ -1644,7 +1641,7 @@ function renderSidebar(navView){
       <strong id="sidebarGymName">${safe(me.gym_name||'TrainerX')}</strong>
       <button type="button" id="sidebarToggle" aria-controls="sidebarLinks"><span aria-hidden="true">‹</span></button></div>
     <div id="sidebarLinks" class="sidebar-navigation">${navigation}</div>
-    <div class="sidebar-tools"><span class="nav-group-label">Workspace</span>${tool('Help')}${tool('Settings')}${tool('Share')}</div>`;
+    <div class="sidebar-tools">${tool('Help')}${tool('Settings')}${me.role==='owner'?tool('Share'):''}</div>`;
   updateSidebarLayout();
   updateNotificationBadge();
 }
@@ -1921,17 +1918,14 @@ function openSidebarPanel(name){
       };
     }
   }
-  if(name==='Share'){
-    const link=new URL('/',location.origin).href;
-    const exportOptions=me.role==='owner'?`<section class="settings-section" data-gym-export><h3>Export gym data</h3>
+  if(name==='Share'&&me.role==='owner'){
+    sidebarBody.innerHTML=`<section class="settings-section" data-gym-export><h3>Export gym data</h3>
       <p>Download a formatted workbook or create a private Google Sheet in your Drive.</p>
       <div class="row"><button type="button" class="primary" data-export-xlsx>Download Excel</button>
         <button type="button" class="secondary" data-export-google disabled>Open in Google Sheets</button></div>
       <p role="status" data-export-status></p>
-    </section>`:'';
-    sidebarBody.innerHTML=`${exportOptions}<label>TrainerX sign-in link<input id="sidebarShareLink" type="url" readonly value="${safe(link)}"></label>
-      <p><button class="secondary" type="button" data-copy-signin>Copy link</button></p><p data-share-status role="status"></p>`;
-    if(exportOptions)bindGymExport(sidebarBody.querySelector('[data-gym-export]'));
+    </section>`;
+    bindGymExport(sidebarBody.querySelector('[data-gym-export]'));
   }
   sidebarPanel.showModal();
 }
@@ -2060,12 +2054,6 @@ sidebarBody.addEventListener('click',async event=>{
         }
       }
     }
-    return;
-  }
-  if(target.hasAttribute('data-copy-signin')){
-    const input=$('#sidebarShareLink'),status=sidebarBody.querySelector('[data-share-status]');
-    try{await navigator.clipboard.writeText(input.value);status.textContent='Link copied.'}
-    catch{input.select();status.textContent='Copy the selected link.'}
     return;
   }
   if(target.hasAttribute('data-gym-settings')){

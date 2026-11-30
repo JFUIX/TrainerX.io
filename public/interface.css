@@ -546,7 +546,7 @@ button.secondary:hover { background:var(--tx-hover); }
 }
 
 /* Branded workspace navigation and dashboard search */
-.workspace-header-location,#sidebarToggle { display:none; }
+#sidebarToggle { display:none; }
 .workspace-sidebar-heading { display:flex; align-items:center; gap:8px; padding:0 2px 8px; border-bottom:1px solid var(--tx-line); }
 #sidebarGymName { flex:1; min-width:0; overflow-wrap:anywhere; font-size:15px; line-height:1.25; }
 .insight-shortcuts .workspace-search { width:min(320px,100%); margin-inline:auto 0; }
@@ -568,12 +568,6 @@ button.secondary:hover { background:var(--tx-hover); }
     align-items:center;
   }
   .shell:has(#workspace:not(.hidden)) > header > .header-session { grid-column:3; }
-  .shell:has(#workspace:not(.hidden)) .workspace-header-location:not([hidden]) {
-    display:flex; align-items:center; gap:8px; min-width:0;
-    color:var(--tx-muted); font-size:13px;
-  }
-  .shell:has(#workspace:not(.hidden)) > header > .header-session { margin-inline-start:auto; }
-  .workspace-header-location strong { color:var(--tx-text); font-size:14px; font-weight:650; overflow-wrap:anywhere; }
   #workspace.grid { grid-template-columns:var(--workspace-rail) minmax(0,1fr); column-gap:var(--workspace-gutter); }
   #sidebarToggle { display:grid; place-items:center; width:32px; height:32px; flex:none; padding:0; border:1px solid var(--tx-line); background:var(--tx-control); color:var(--tx-text); }
   #sidebarToggle span { display:block; font-size:23px; line-height:1; transition:transform 140ms ease; }
