@@ -1638,8 +1638,7 @@ function renderSidebar(navView){
     group('Operations',available.filter(id=>!finance.includes(id)).map(link).join(''))+
     group('Finance',available.filter(id=>finance.includes(id)).map(link).join(''))+
     group('Alerts',alerts):available.map(link).join('');
-  const brand=document.querySelector('.shell>header .header-brand').outerHTML;
-  $('#nav').innerHTML=`<div class="workspace-sidebar-heading">${brand}
+  $('#nav').innerHTML=`<div class="workspace-sidebar-heading">
       <button type="button" id="sidebarToggle" aria-controls="sidebarLinks"><span aria-hidden="true">‹</span></button></div>
     <div id="sidebarLinks" class="sidebar-navigation">${navigation}</div>
     <div class="sidebar-tools"><span class="nav-group-label">Workspace</span>${tool('Help')}${tool('Settings')}${tool('Share')}</div>`;
