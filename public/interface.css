@@ -579,7 +579,9 @@ button.secondary:hover { background:var(--tx-hover); }
 }
 
 /* Branded workspace navigation and dashboard search */
-.workspace-sidebar-heading,.workspace-header-location { display:none; }
+.workspace-header-location,#sidebarToggle { display:none; }
+.workspace-sidebar-heading { display:flex; align-items:center; gap:8px; padding:0 2px 8px; border-bottom:1px solid var(--tx-line); }
+#sidebarGymName { flex:1; min-width:0; overflow-wrap:anywhere; font-size:15px; line-height:1.25; }
 .insight-shortcuts .workspace-search { width:min(320px,100%); margin-inline:auto 0; }
 .insight-shortcuts .workspace-search input { border:1px solid var(--tx-line); border-radius:var(--tx-control-radius); }
 .insight-shortcuts .workspace-search-results { inset-inline: auto 0; }
@@ -606,11 +608,10 @@ button.secondary:hover { background:var(--tx-hover); }
   .shell:has(#workspace:not(.hidden)) > header > .header-session { margin-inline-start:auto; }
   .workspace-header-location strong { color:var(--tx-text); font-size:14px; font-weight:650; overflow-wrap:anywhere; }
   #workspace.grid { grid-template-columns:var(--workspace-rail) minmax(0,1fr); column-gap:var(--workspace-gutter); }
-  .workspace-sidebar-heading { display:flex; align-items:center; justify-content:flex-end; padding-bottom:8px; border-bottom:1px solid var(--tx-line); }
   #sidebarToggle { display:grid; place-items:center; width:32px; height:32px; flex:none; padding:0; border:1px solid var(--tx-line); background:var(--tx-control); color:var(--tx-text); }
   #sidebarToggle span { display:block; font-size:23px; line-height:1; transition:transform 140ms ease; }
   #sidebarToggle[aria-expanded="false"] span { transform:rotate(180deg); }
-  #workspace[data-sidebar-collapsed] .nav-group-label { display:none; }
+  #workspace[data-sidebar-collapsed] :is(.nav-group-label,#sidebarGymName) { display:none; }
   #workspace[data-sidebar-collapsed] #nav .nav-link { justify-content:center; padding:8px; }
   #workspace[data-sidebar-collapsed] #nav .nav-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
   #workspace[data-sidebar-collapsed] #nav .sidebar-count { position:absolute; inset:2px 2px auto auto; font-size:9px; }

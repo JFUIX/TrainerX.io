@@ -1241,6 +1241,8 @@ function renderDashboardAccount(panel,account,api,signal){
     nameStatus.textContent='Saving…';
     try{
       const {name}=await api('/gym-account','PATCH',{name:nameForm.elements.name.value});
+      me.gym_name=name;
+      $('#sidebarGymName').textContent=name;
       panel.querySelector('[data-gym-account-name]').textContent=name;
       nameForm.elements.name.value=name;
       nameStatus.textContent='Gym name saved.';
@@ -1639,6 +1641,7 @@ function renderSidebar(navView){
     group('Finance',available.filter(id=>finance.includes(id)).map(link).join(''))+
     group('Alerts',alerts):available.map(link).join('');
   $('#nav').innerHTML=`<div class="workspace-sidebar-heading">
+      <strong id="sidebarGymName">${safe(me.gym_name||'TrainerX')}</strong>
       <button type="button" id="sidebarToggle" aria-controls="sidebarLinks"><span aria-hidden="true">‹</span></button></div>
     <div id="sidebarLinks" class="sidebar-navigation">${navigation}</div>
     <div class="sidebar-tools"><span class="nav-group-label">Workspace</span>${tool('Help')}${tool('Settings')}${tool('Share')}</div>`;
