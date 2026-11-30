@@ -165,15 +165,10 @@ button.secondary { border:1px solid var(--tx-glass-line); }
 
 /* Shared area chart appearance for dashboard and analytics. */
 .trend-chart {
-  --trend-primary:#087b68;
-  --trend-secondary:#176d84;
-  --trend-surface:#f3faf9;
+  --trend-primary:color-mix(in srgb,var(--tx-accent) 48%,var(--tx-text));
+  --trend-secondary:color-mix(in srgb,var(--trend-primary) 62%,var(--tx-muted));
+  --trend-surface:color-mix(in srgb,var(--trend-primary) 5%,var(--tx-control));
   font-size:11px;
-}
-:root[data-theme="dark"] .trend-chart {
-  --trend-primary:#39e6b7;
-  --trend-secondary:#65cdd8;
-  --trend-surface:#071517;
 }
 .trend-heading { grid-column:1/-1; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; }
 .trend-heading > span,.trend-domain { font-weight:600; }
@@ -475,11 +470,6 @@ button.secondary { border:1px solid var(--tx-glass-line); }
 }
 :root[data-theme="dark"] #workspace :is(.dashboard-growth,.analytics-activity) {
   background:linear-gradient(155deg,var(--tx-panel) 55%,var(--tx-featured));
-}
-:root[data-theme="dark"] #workspace .trend-chart {
-  --trend-primary:var(--tx-accent-soft);
-  --trend-secondary:#9bb9e9;
-  --trend-surface:var(--tx-control);
 }
 :root[data-theme="dark"] #workspace .insight .insight-summary .insight-stat.card {
   background:linear-gradient(150deg,var(--tx-raised),var(--tx-panel) 78%);
