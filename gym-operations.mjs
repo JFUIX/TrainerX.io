@@ -102,8 +102,8 @@ export function registerGymOperations(app,db,auth) {
     }catch(err){await client.query('ROLLBACK');throw err}finally{client.release()}
   });
   app.post('/gyms/:id/trial',auth,platform,async(req,res)=>{
-    const days=req.body?.days??14;
-    if(!uuid(req.params.id)||!Number.isInteger(days)||days<7||days>14)return res.sendStatus(400);
+    const days=req.body?.days??30;
+    if(!uuid(req.params.id)||!Number.isInteger(days)||days<7||days>30)return res.sendStatus(400);
     const {rows:[gym]}=await db.query("UPDATE gyms SET trial_until=gym_today(id)+($2::int-1),subscription_until=NULL,active=true WHERE id=$1 AND trial_until IS NULL AND subscription_until IS NULL AND NOT EXISTS (SELECT 1 FROM platform_subscription_payments WHERE gym_id=$1) RETURNING trial_until::text",[req.params.id,days]);
     if(!gym)return res.status(409).json({error:'Trial already used or gym already subscribed.'});res.json(gym);
   });

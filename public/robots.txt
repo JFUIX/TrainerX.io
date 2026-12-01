@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /gym
+Disallow: /platform-enquiries
+Sitemap: https://trainerx-app-production.up.railway.app/sitemap.xml

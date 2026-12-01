@@ -809,3 +809,26 @@ button.secondary{border:1px solid var(--tx-line)}
   .insight-shortcuts .workspace-search{width:100%;margin-right:0}
   .insight .insight-summary .insight-stat.card{padding:var(--tx-space-3)}
 }
+
+.members-roster .member-directory-actions button.secondary {
+  background:var(--tx-accent-fill);
+  color:var(--tx-accent-ink);
+}
+.members-roster .member-directory-actions button.secondary:hover {
+  background:var(--tx-accent-fill-hover);
+  color:var(--tx-accent-ink);
+}
+.footer-lock {display:inline-grid;place-items:center;width:32px;height:32px;color:var(--tx-muted)}
+.footer-lock.hidden {display:none}
+.subscription-receipts {width:min(640px,calc(100% - 32px));max-height:85vh;padding:24px;background:var(--tx-panel);color:var(--tx-text);border:1px solid var(--tx-line);border-radius:12px}
+.subscription-receipts::backdrop {background:#0009}
+.subscription-receipts header {display:flex;justify-content:space-between;align-items:center;gap:16px}
+.subscription-receipt {border-top:1px solid var(--tx-line);padding:16px 0}
+.subscription-receipt dl,.subscription-receipt-print dl {display:grid;grid-template-columns:auto 1fr;gap:8px 20px}
+.subscription-receipt dd,.subscription-receipt-print dd {margin:0;overflow-wrap:anywhere}
+.subscription-receipt-print {display:none}
+@media print {
+  body:has(> .subscription-receipt-print) > :not(.subscription-receipt-print) {display:none!important}
+  body:has(> .subscription-receipt-print) {background:white!important;color:black!important}
+  .subscription-receipt-print {display:block;padding:24px;font:14pt system-ui;color:black;background:white}
+}

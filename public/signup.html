@@ -5,9 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#0e0f13">
   <title>Start Free Trial | TrainerX</title>
+  <meta name="description" content="Request a free 30-day TrainerX trial for your gym.">
+  <link rel="canonical" href="https://trainerx-app-production.up.railway.app/signup">
   <script src="/theme.js"></script>
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/signup.css">
+  <link rel="stylesheet" href="/site-pages.css">
 </head>
 <body>
   <main class="signup">
@@ -15,9 +18,20 @@
       <a class="signup-brand" href="/" aria-label="TrainerX home">TRAINER<span>X</span><small>.io</small></a>
       <div class="signup-copy">
         <h1 id="signup-title">Start Free Trial</h1>
-        <p>Request an invitation to your free 7–14 day TrainerX trial. No payment is required. Tell us about your gym to get started.</p>
-        <a class="signup-action" href="mailto:business.jaffery@gmail.com?subject=TrainerX%20trial%20request&amp;body=Hello%20TrainerX%2C%20I%20would%20like%20to%20request%20trial%20access.%0A%0AGym%20name%3A%0ANumber%20of%20members%3A%0AContact%20name%3A">Request trial access</a>
-        <a class="signup-existing" href="/gym#login">Already invited? Sign in with trial credentials</a>
+        <p>Request an invitation to your free 30-day TrainerX trial. No payment is required. Tell us about your gym to get started.</p>
+        <form class="enquiry-form" id="public-enquiry" action="/public-enquiries" method="post">
+<input type="hidden" name="kind" value="trial">
+<label>Gym name<input name="gymName" maxlength="120" autocomplete="organization" required></label>
+<label>Your name<input name="contactName" maxlength="120" autocomplete="name" required></label>
+<label>Email address<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+<label>Number of members (optional)<input name="members" type="number" min="0" max="1000000" step="1"></label>
+<button type="submit" class="page-action">Request trial access</button>
+<p id="enquiry-status" role="status"></p>
+</form>
+<p><small>We use these details to follow up on your request. <a href="/privacy.html">Privacy notice</a></small></p>
+<noscript><p>Email <a href="mailto:info.artiosis@gmail.com">info.artiosis@gmail.com</a> to submit a request.</p></noscript>
+<script src="/enquiry.js" defer></script>
+        <p>Need help? <a href="mailto:info.artiosis@gmail.com">Email support</a>.</p><a class="signup-existing" href="/gym#login">Already invited? Sign in with trial credentials</a>
       </div>
       <a class="signup-return" href="/">Back to TrainerX</a>
     </section>

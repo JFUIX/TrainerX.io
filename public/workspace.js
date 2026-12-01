@@ -290,9 +290,34 @@ if(view==='Insight'){
 }
 if(view==='Gyms'){const gyms=await api('/gyms');el.innerHTML='<h1>Gym management</h1><p>Manage gym accounts and reset owner passwords securely.</p><div class="card">'+rows(gyms,g=>'<div class="item"><strong>'+safe(g.name)+'</strong><p>'+safe(g.owner_email||'No owner')+' · '+safe(g.currency)+'</p><form class="row" data-reset-gym="'+safe(g.id)+'"><label style="flex:1;min-width:210px">New owner password<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="12+ characters" required></label><button class="secondary" type="submit">Reset owner password</button></form>'+subscriptionForm(g)+'</div>')+'</div><h2>Add gym</h2>'+form([['name','Gym name'],['currency','Currency (e.g. PKR)'],['email','Owner email','email'],['password','Owner password (12+ characters)','password']],'gymForm','Create gym');bind('gymForm',async d=>{await api('/gyms','POST',{...d,currency:(d.currency||'PKR').trim().toUpperCase()})});el.querySelectorAll('[data-reset-gym]').forEach(form=>form.addEventListener('submit',async e=>{e.preventDefault();const gym=gyms.find(g=>g.id===form.dataset.resetGym);if(!confirm('Reset the owner password for '+gym.name+'? Existing owner sessions will be signed out.'))return;try{await api('/gyms/'+encodeURIComponent(gym.id)+'/reset-owner-password','POST',{password:form.elements.password.value});form.reset();notice('Owner password reset. Sign in with the new password.')}catch(err){notice(err.message,true)}}));el.querySelectorAll('[data-subscription]').forEach(node=>bindForm(node,data=>
     api('/gyms/'+node.dataset.subscription+'/subscription','PATCH',{plan:data.plan,paid_through:data.paid_through||null,active:data.active==='true'})));
-    el.querySelectorAll('[data-start-trial]').forEach(b=>b.onclick=async()=>{const input=prompt('Trial days (7–14)','14');if(input===null)return;try{const r=await api('/gyms/'+b.dataset.startTrial+'/trial','POST',{days:Number(input)});notice('Trial ends '+r.trial_until);location.reload()}catch(e){notice(e.message,true)}});
+    el.querySelectorAll('[data-start-trial]').forEach(b=>b.onclick=async()=>{const input=prompt('Trial days (7 to 30)','30');if(input===null)return;try{const r=await api('/gyms/'+b.dataset.startTrial+'/trial','POST',{days:Number(input)});notice('Trial ends '+r.trial_until);location.reload()}catch(e){notice(e.message,true)}});
     el.querySelectorAll('[data-confirm-payment]').forEach(b=>b.onclick=async()=>{const plan=prompt('Plan: Starter, Growth or Pro','Growth');if(plan===null)return;const amount=prompt('Confirmed amount received');if(amount===null)return;const method=prompt('Payment method: cash, bank_transfer, jazzcash, easypaisa, nayapay, sadapay, wise, boa, online_payment','bank_transfer');if(method===null)return;const reference=prompt('Unique payment reference');if(reference===null)return;const paid_through=prompt('Paid through (YYYY-MM-DD)');if(paid_through===null||!confirm('Confirm that payment has been received?'))return;try{const r=await api('/gyms/'+b.dataset.confirmPayment+'/subscription-payments','POST',{plan,amount:Number(amount),method,reference,paid_through});notice('Payment recorded. Receipt '+r.id);location.reload()}catch(e){notice(e.message,true)}});
-    el.querySelectorAll('[data-payment-history]').forEach(b=>b.onclick=async()=>{try{const history=await api('/gyms/'+b.dataset.paymentHistory+'/subscription-payments');const popup=window.open('','_blank');if(!popup)return notice('Allow popups to view receipts.',true);popup.document.title='TrainerX subscription receipts';const pre=popup.document.createElement('pre');pre.textContent=history.length?history.map(r=>['TRAINERX PAYMENT RECEIPT','Receipt: '+r.id,'Amount: '+r.currency+' '+r.amount,'Plan: '+r.plan,'Method: '+r.method,'Reference: '+r.reference,'Paid through: '+r.paid_through,'Recorded: '+r.created_at].join('\n')).join('\n\n'): 'No subscription payments recorded.';popup.document.body.append(pre);const print=popup.document.createElement('button');print.textContent='Print receipts';print.onclick=()=>popup.print();popup.document.body.append(print)}catch(e){notice(e.message,true)}});
+    el.querySelectorAll('[data-payment-history]').forEach(button => {
+      button.addEventListener('click', async () => {
+        button.disabled = true;
+        try {
+          const gym = gyms.find(entry => entry.id === button.dataset.paymentHistory);
+          const receipts = await api('/gyms/' + encodeURIComponent(gym.id) + '/subscription-payments');
+          showSubscriptionReceipts(gym, receipts);
+        } catch (error) {
+          notice(error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+    });
+    const enquiriesPanel = document.createElement('section');
+    enquiriesPanel.innerHTML = '<h2>Trial and demo requests</h2><div class="card" data-enquiries>Loading requests…</div>';
+    el.prepend(enquiriesPanel);
+    const enquiriesList = enquiriesPanel.querySelector('[data-enquiries]');
+    void api('/platform-enquiries').then(enquiries => {
+      enquiriesList.innerHTML = enquiries.length ? enquiries.map(request =>
+        '<div class="item"><strong>'+safe(request.gym_name)+'</strong><p>'+
+        safe(request.kind === 'trial' ? 'Free trial' : 'Demo')+' · '+safe(request.contact_name)+' · '+
+        safe(request.email)+' · '+safe(new Date(request.created_at).toLocaleDateString())+
+        (request.member_count === null ? '' : ' · '+safe(request.member_count)+' members')+'</p></div>'
+      ).join('') : 'No requests yet.';
+    }).catch(() => {enquiriesList.textContent = 'Requests are temporarily unavailable.';});
 }
 
 if(view==='Plans'){
@@ -2105,3 +2130,36 @@ $('#recoverForm').onsubmit=async e=>{e.preventDefault();try{await api('/recover-
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const submit=e.currentTarget.querySelector('button[type="submit"]');const msg=$('#loginNotice');submit.disabled=true;msg.className='sub';msg.textContent='Checking credentials…';try{const r=await api('/login','POST',formData(e.currentTarget));if((adminPortal&&r.role!=='superadmin')||(!adminPortal&&r.role==='superadmin'))throw Error(portal==='admin'?'This is a gym account. Use the Gym Owner / Staff portal.':'This is a Super Admin account. Use the Platform Super Admin portal.');token=r.token;sessionStorage.setItem('tx-token',token);sessionStorage.removeItem(reminderPopupSessionKey);me=r.user||await api('/me');msg.textContent='';submit.disabled=false;showShell()}catch(err){msg.className='error';msg.textContent=err.message==='Request failed (401)'?'Email or password incorrect. Use password recovery if needed.':err.message==='Request failed (400)'?'Enter a valid email and a password of at least 12 characters.':err.message;submit.disabled=false}});
 $('#logout').onclick=async()=>{try{await api('/logout','POST')}catch{}token='';me=null;sessionStorage.removeItem('tx-token');showShell()};
 (async()=>{if(token){try{me=await api('/me')}catch{token='';sessionStorage.removeItem('tx-token')}}showShell();if(!me){try{const status=await api('/setup-status');if(status.setupRequired){$('#login').classList.add('hidden');$('#setup').classList.remove('hidden')}}catch{}}})();
+
+function showSubscriptionReceipts(gym, receipts) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'subscription-receipts';
+  dialog.setAttribute('aria-labelledby', 'subscription-receipts-title');
+  dialog.innerHTML = '<header><h2 id="subscription-receipts-title">Subscription receipts</h2>'+
+    '<button type="button" class="secondary" data-close-receipts>Close</button></header>'+
+    (receipts.length ? receipts.map(receipt => {
+      const fields = [
+        ['Receipt', receipt.id], ['Amount paid', receipt.currency+' '+receipt.amount],
+        ['Plan', receipt.plan], ['Payment method', receipt.method.replaceAll('_',' ')],
+        ['Reference', receipt.reference], ['Paid through', receipt.paid_through],
+        ['Recorded', new Date(receipt.created_at).toLocaleDateString()]
+      ];
+      return '<article class="subscription-receipt"><h3>TrainerX payment receipt</h3><p>Billed to '+safe(gym.name)+'</p><dl>'+
+        fields.map(([label,value]) => '<dt>'+label+'</dt><dd>'+safe(value)+'</dd>').join('')+
+        '</dl><button type="button" class="primary" data-print-receipt>Print receipt</button></article>';
+    }).join('') : '<p>No subscription payments have been recorded for '+safe(gym.name)+
+      '. Use Confirm payment to record a received payment and create its receipt.</p>');
+  document.body.append(dialog);
+  dialog.addEventListener('close', () => dialog.remove(), {once:true});
+  dialog.querySelector('[data-close-receipts]').onclick = () => dialog.close();
+  dialog.querySelectorAll('[data-print-receipt]').forEach(button => button.onclick = () => {
+    const receipt = button.closest('article');
+    const printable = receipt.cloneNode(true);
+    printable.className = 'subscription-receipt-print';
+    printable.querySelector('button').remove();
+    document.body.append(printable);
+    window.addEventListener('afterprint', () => printable.remove(), {once:true});
+    window.print();
+  });
+  dialog.showModal();
+}

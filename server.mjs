@@ -10,6 +10,7 @@ import pg from 'pg';
 import QRCode from 'qrcode';
 import {rateLimit} from 'express-rate-limit';
 import {randomBytes,scrypt,timingSafeEqual,createHash,createHmac} from 'node:crypto';
+import { registerPublicSite } from './public-site.mjs';
 const app=express(); app.disable('x-powered-by'); app.use(compression()); app.set('trust proxy',1); app.use(express.json({limit:'16kb'}));
 const db=new pg.Pool(process.env.DATABASE_URL ? {connectionString:process.env.DATABASE_URL} : {host:'db',user:'trainerx',database:'trainerx',password:process.env.DB_PASSWORD});
 const hash=t=>createHash('sha256').update(t).digest('hex');
@@ -51,6 +52,7 @@ app.get('/',(req,res)=>{if(typeof req.query.view==='string')return res.redirect(
 app.get(['/pricing','/pricing.html'],(req,res)=>res.redirect(302,'/#pricing'));
 app.get(['/admin','/gym'],(req,res)=>res.sendFile(path.join(path.dirname(fileURLToPath(import.meta.url)),'public','index.html')));
 app.get('/checkin',(req,res)=>res.sendFile(path.join(path.dirname(fileURLToPath(import.meta.url)),'public','checkin.html')));
+registerPublicSite(app, db, auth, rateLimit);
 app.get('/signup',(req,res)=>res.sendFile(path.join(path.dirname(fileURLToPath(import.meta.url)),'public','signup.html')));
 app.use(express.static(path.join(path.dirname(fileURLToPath(import.meta.url)),'public'),{index:'index.html'}));
 async function allocateAttendanceCode(client,gymId){await client.query('SELECT pg_advisory_xact_lock(hashtext($1))',[gymId]);const r=await client.query('SELECT attendance_code FROM member_profiles WHERE gym_id=$1 AND attendance_code IS NOT NULL',[gymId]);const used=new Set(r.rows.map(x=>x.attendance_code));if(used.size>=10000)throw Error('No attendance codes available');const start=randomBytes(4).readUInt32BE(0)%10000;for(let i=0;i<10000;i++){const code=String((start+i)%10000).padStart(4,'0');if(!used.has(code))return code}throw Error('No attendance codes available')}
