@@ -288,10 +288,11 @@ if(view==='Insight'){
     if(!signal.aborted&&request===trendRequest)trendPanel.innerHTML=renderWeeklyAttendance(trend);
   });
 }
-if(view==='Gyms'){const gyms=await api('/gyms');el.innerHTML='<h1>Gym management</h1><p>Manage gym accounts and reset owner passwords securely.</p><div class="card">'+rows(gyms,g=>'<div class="item"><strong>'+safe(g.name)+'</strong><p>'+safe(g.owner_email||'No owner')+' · '+safe(g.currency)+'</p><form class="row" data-reset-gym="'+safe(g.id)+'"><label style="flex:1;min-width:210px">New owner password<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="12+ characters" required></label><button class="secondary" type="submit">Reset owner password</button></form>'+subscriptionForm(g)+'</div>')+'</div><h2>Add gym</h2>'+form([['name','Gym name'],['currency','Currency (e.g. PKR)'],['email','Owner email','email'],['password','Owner password (12+ characters)','password']],'gymForm','Create gym');bind('gymForm',async d=>{await api('/gyms','POST',{...d,currency:(d.currency||'PKR').trim().toUpperCase()})});el.querySelectorAll('[data-reset-gym]').forEach(form=>form.addEventListener('submit',async e=>{e.preventDefault();const gym=gyms.find(g=>g.id===form.dataset.resetGym);if(!confirm('Reset the owner password for '+gym.name+'? Existing owner sessions will be signed out.'))return;try{await api('/gyms/'+encodeURIComponent(gym.id)+'/reset-owner-password','POST',{password:form.elements.password.value});form.reset();notice('Owner password reset. Sign in with the new password.')}catch(err){notice(err.message,true)}}));el.querySelectorAll('[data-subscription]').forEach(node=>bindForm(node,data=>
+if(view==='Gyms'){const gyms=await api('/gyms');el.innerHTML='<h1>Gym management</h1><div data-gym-ledger></div><h2>Manage gym accounts</h2><div class="card">'+rows(gyms,g=>'<div class="item" id="manage-gym-'+safe(g.id)+'"><strong>'+safe(g.name)+'</strong><p>'+safe(g.owner_email||'No owner')+' · '+safe(g.currency)+'</p><form class="row" data-reset-gym="'+safe(g.id)+'"><label style="flex:1;min-width:210px">New owner password<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="12+ characters" required></label><button class="secondary" type="submit">Reset owner password</button></form>'+subscriptionForm(g)+'</div>')+'</div><h2>Add gym</h2>'+form([['name','Gym name'],['currency','Currency (e.g. PKR)'],['email','Owner email','email'],['password','Owner password (12+ characters)','password']],'gymForm','Create gym');bind('gymForm',async d=>{await api('/gyms','POST',{...d,currency:(d.currency||'PKR').trim().toUpperCase()})});el.querySelectorAll('[data-reset-gym]').forEach(form=>form.addEventListener('submit',async e=>{e.preventDefault();const gym=gyms.find(g=>g.id===form.dataset.resetGym);if(!confirm('Reset the owner password for '+gym.name+'? Existing owner sessions will be signed out.'))return;try{await api('/gyms/'+encodeURIComponent(gym.id)+'/reset-owner-password','POST',{password:form.elements.password.value});form.reset();notice('Owner password reset. Sign in with the new password.')}catch(err){notice(err.message,true)}}));el.querySelectorAll('[data-subscription]').forEach(node=>bindForm(node,data=>
     api('/gyms/'+node.dataset.subscription+'/subscription','PATCH',{plan:data.plan,paid_through:data.paid_through||null,active:data.active==='true'})));
     el.querySelectorAll('[data-start-trial]').forEach(b=>b.onclick=async()=>{const input=prompt('Trial days (7 to 30)','30');if(input===null)return;try{const r=await api('/gyms/'+b.dataset.startTrial+'/trial','POST',{days:Number(input)});notice('Trial ends '+r.trial_until);location.reload()}catch(e){notice(e.message,true)}});
     el.querySelectorAll('[data-confirm-payment]').forEach(b=>b.onclick=async()=>{const plan=prompt('Plan: Starter, Growth or Pro','Growth');if(plan===null)return;const amount=prompt('Confirmed amount received');if(amount===null)return;const method=prompt('Payment method: cash, bank_transfer, jazzcash, easypaisa, nayapay, sadapay, wise, boa, online_payment','bank_transfer');if(method===null)return;const reference=prompt('Unique payment reference');if(reference===null)return;const paid_through=prompt('Paid through (YYYY-MM-DD)');if(paid_through===null||!confirm('Confirm that payment has been received?'))return;try{const r=await api('/gyms/'+b.dataset.confirmPayment+'/subscription-payments','POST',{plan,amount:Number(amount),method,reference,paid_through});notice('Payment recorded. Receipt '+r.id);location.reload()}catch(e){notice(e.message,true)}});
+    renderGymLedger(el.querySelector('[data-gym-ledger]'), gyms, api);
     el.querySelectorAll('[data-payment-history]').forEach(button => {
       button.addEventListener('click', async () => {
         button.disabled = true;
@@ -308,7 +309,7 @@ if(view==='Gyms'){const gyms=await api('/gyms');el.innerHTML='<h1>Gym management
     });
     const enquiriesPanel = document.createElement('section');
     enquiriesPanel.innerHTML = '<h2>Trial and demo requests</h2><div class="card" data-enquiries>Loading requests…</div>';
-    el.prepend(enquiriesPanel);
+    el.append(enquiriesPanel);
     const enquiriesList = enquiriesPanel.querySelector('[data-enquiries]');
     void api('/platform-enquiries').then(enquiries => {
       enquiriesList.innerHTML = enquiries.length ? enquiries.map(request =>
@@ -2162,4 +2163,91 @@ function showSubscriptionReceipts(gym, receipts) {
     window.print();
   });
   dialog.showModal();
+}
+
+function renderGymLedger(panel, gyms, api) {
+  panel.innerHTML = '<section class="card gym-ledger"><h2>Gym subscription ledger</h2>'+
+    '<label>Search gyms<input type="search" placeholder="Gym name, owner, or plan"></label>'+
+    '<p data-ledger-count class="sub" role="status"></p>'+
+    '<div class="gym-ledger-scroll"><table><thead><tr>'+
+    ['Gym','Plan','Access','Paid through','Trial ends','Records'].map(label => '<th scope="col">'+label+'</th>').join('')+
+    '</tr></thead><tbody></tbody></table></div></section>';
+  const search = panel.querySelector('input');
+  const table = panel.querySelector('tbody');
+  const count = panel.querySelector('[data-ledger-count]');
+  function renderRows() {
+    const input = search.value.trim().toLowerCase();
+    const matching = gyms.filter(gym => [gym.name, gym.owner_email, gym.subscription_plan, gym.access_status]
+      .some(value => value?.toLowerCase().includes(input)));
+    count.textContent = matching.length + (matching.length === 1 ? ' gym' : ' gyms');
+    table.innerHTML = matching.length ? matching.map(gym =>
+      '<tr><th scope="row">'+safe(gym.name)+'<small>'+safe(gym.owner_email || 'No owner')+' · '+safe(gym.currency)+'</small></th>'+
+      [gym.subscription_plan, gym.access_status, gym.subscription_until, gym.trial_until].map(value =>
+        '<td>'+safe(value || 'Not set')+'</td>').join('')+
+      '<td><div class="gym-ledger-actions"><button type="button" class="secondary" data-gym-history="'+safe(gym.id)+'">View history</button>'+
+      '<a href="#manage-gym-'+safe(gym.id)+'">Manage</a></div></td></tr>'
+    ).join('') : '<tr><td colspan="6">No gyms match this search.</td></tr>';
+  }
+  search.addEventListener('input', renderRows);
+  table.addEventListener('click', event => {
+    const button = event.target.closest('[data-gym-history]');
+    if (button) showGymLedgerHistory(gyms.find(gym => gym.id === button.dataset.gymHistory), api);
+  });
+  renderRows();
+}
+
+function showGymLedgerHistory(gym, api) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'subscription-receipts gym-ledger-dialog';
+  dialog.setAttribute('aria-labelledby','gym-ledger-title');
+  dialog.innerHTML = '<header><h2 id="gym-ledger-title">'+safe(gym.name)+' subscription history</h2>'+
+    '<button type="button" class="secondary" data-close>Close</button></header>'+
+    '<p class="sub">Starting records show the subscription details on file when tracking began.</p>'+
+    '<div data-history></div><div class="row" data-pages></div>';
+  const history = dialog.querySelector('[data-history]');
+  const controls = dialog.querySelector('[data-pages]');
+  const eventTitles = {baseline:'Starting record', created:'Gym created', changed:'Subscription updated', payment:'Payment recorded'};
+  async function loadPage(page) {
+    const focused = controls.contains(document.activeElement);
+    controls.replaceChildren();
+    history.setAttribute('aria-busy','true');
+    history.innerHTML = '<p role="status">Loading history…</p>';
+    try {
+      const {entries,hasMore} = await api('/gyms/'+encodeURIComponent(gym.id)+'/subscription-ledger?page='+page);
+      history.innerHTML = entries.length ? entries.map(entry => {
+        const payment = entry.event_type === 'payment';
+        const fields = payment
+          ? [['Amount',entry.currency+' '+entry.amount],['Method',entry.method.replaceAll('_',' ')],['Reference',entry.reference]]
+          : [['Trial ends',entry.trial_until],['Access setting',entry.enabled ? 'Enabled' : 'Disabled']];
+        fields.unshift(['Plan',entry.plan],['Paid through',entry.paid_through]);
+        return '<article class="subscription-receipt"><h3>'+safe(eventTitles[entry.event_type])+'</h3><p class="sub">'+
+          safe(new Date(entry.recorded_at).toLocaleString())+'</p><dl>'+
+          fields.map(([label,value])=>'<dt>'+label+'</dt><dd>'+safe(value || 'Not set')+'</dd>').join('')+
+          '</dl></article>';
+      }).join('') : '<p>No history recorded.</p>';
+      controls.innerHTML =
+        '<button type="button" class="secondary" data-prev '+(page===1?'disabled':'')+'>Previous</button>'+
+        '<span class="sub" role="status">Page '+page+'</span>'+
+        '<button type="button" class="secondary" data-next '+(!hasMore?'disabled':'')+'>Next</button>';
+      controls.querySelector('[data-prev]').onclick = () => void loadPage(page-1);
+      controls.querySelector('[data-next]').onclick = () => void loadPage(page+1);
+      if (focused) (controls.querySelector('button:enabled') || dialog.querySelector('[data-close]')).focus();
+    } catch {
+      history.innerHTML = '<p role="alert">Unable to load subscription history.</p>';
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.className = 'secondary';
+      retry.textContent = 'Retry';
+      retry.onclick = () => void loadPage(page);
+      controls.append(retry);
+      if (focused) retry.focus();
+    } finally {
+      history.removeAttribute('aria-busy');
+    }
+  }
+  document.body.append(dialog);
+  dialog.addEventListener('close', () => dialog.remove(), {once:true});
+  dialog.querySelector('[data-close]').onclick = () => dialog.close();
+  dialog.showModal();
+  void loadPage(1);
 }

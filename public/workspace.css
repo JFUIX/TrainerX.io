@@ -832,3 +832,14 @@ button.secondary{border:1px solid var(--tx-line)}
   body:has(> .subscription-receipt-print) {background:white!important;color:black!important}
   .subscription-receipt-print {display:block;padding:24px;font:14pt system-ui;color:black;background:white}
 }
+
+.gym-ledger label {display:block;max-width:360px}
+.gym-ledger-scroll {overflow-x:auto}
+.gym-ledger table {width:100%;border-collapse:collapse;min-width:680px}
+.gym-ledger th,.gym-ledger td {text-align:left;padding:12px;border-bottom:1px solid var(--tx-line)}
+.gym-ledger tbody tr:last-child > * {border-bottom:0}
+.gym-ledger th small {display:block;font-weight:400;color:var(--tx-muted);overflow-wrap:anywhere}
+.gym-ledger-actions {display:flex;align-items:center;gap:12px;white-space:nowrap}
+.gym-ledger-actions a {color:var(--tx-text)}
+.gym-ledger-dialog h3 {margin:0}
+.gym-ledger-dialog [data-pages] {justify-content:space-between}

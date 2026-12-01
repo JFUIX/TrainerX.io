@@ -11,6 +11,14 @@ const phoneNumber = value => typeof value === 'string' && /^\+[1-9]\d{7,14}$/.te
 const configuredGraceDays=Number(process.env.SUBSCRIPTION_GRACE_DAYS ?? 3);
 const graceDays=Number.isInteger(configuredGraceDays)&&configuredGraceDays>=0&&configuredGraceDays<=30?configuredGraceDays:3;
 export const gymAccess = `g.active AND (CASE WHEN g.trial_until IS NOT NULL THEN g.trial_until >= (now() AT TIME ZONE g.timezone)::date ELSE g.subscription_until IS NULL OR g.subscription_until + ${graceDays} >= (now() AT TIME ZONE g.timezone)::date END)`;
+export const gymLedgerStatus = `CASE
+  WHEN NOT g.active THEN 'Disabled'
+  WHEN NOT (${gymAccess}) THEN 'Expired'
+  WHEN g.trial_until IS NOT NULL THEN 'On trial'
+  WHEN g.subscription_until IS NULL THEN 'No expiry set'
+  WHEN g.subscription_until < (now() AT TIME ZONE g.timezone)::date THEN 'Grace period'
+  ELSE 'Subscribed'
+END`;
 export const memberCanCheckIn = (gym,member) => `NOT EXISTS (
   SELECT 1 FROM member_freezes f
   WHERE f.gym_id=${gym} AND f.member_id=${member} AND gym_today(${gym}) BETWEEN f.starts_on AND f.ends_on
@@ -81,6 +89,27 @@ export function registerGymOperations(app,db,auth) {
       AND EXISTS (SELECT 1 FROM pg_timezone_names WHERE name=$2) RETURNING timezone`,[req.user.gym_id,timezone]);
     if(!result.rowCount)return res.status(400).json({error:'Enter an IANA time zone, such as Asia/Karachi.'});
     res.json(result.rows[0]);
+  });
+
+  app.get('/gyms/:id/subscription-ledger',auth,platform,privateData,async(req,res)=>{
+    if(!uuid(req.params.id))return res.sendStatus(400);
+    const rawPage = req.query.page ?? '1';
+    if(typeof rawPage !== 'string' || !/^[1-9]\d{0,5}$/.test(rawPage))return res.sendStatus(400);
+    const page = Number(rawPage);
+    const {rows} = await db.query(`
+      SELECT * FROM (
+        SELECT id::text AS id, event_type, plan, paid_through::text, trial_until::text,
+               enabled, recorded_at, NULL::numeric AS amount, NULL::text AS currency,
+               NULL::text AS method, NULL::text AS reference
+        FROM gym_subscription_events WHERE gym_id=$1
+        UNION ALL
+        SELECT id::text, 'payment', plan, paid_through::text, NULL, NULL,
+               created_at, amount, currency::text, method, reference
+        FROM platform_subscription_payments WHERE gym_id=$1
+      ) history
+      ORDER BY recorded_at DESC, event_type, id DESC
+      LIMIT 26 OFFSET $2`, [req.params.id,(page-1)*25]);
+    res.json({entries:rows.slice(0,25),hasMore:rows.length>25});
   });
 
   app.get('/gyms/:id/subscription-payments',auth,platform,privateData,async(req,res)=>{
