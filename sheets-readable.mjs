@@ -50,14 +50,12 @@ export const readableSections=[
       WHERE p.gym_id=$1 ORDER BY p.updated_at DESC,p.id`]
 ];
 
-async function snapshot(db,gymName){
+async function snapshot(db,gymId){
   const client=await db.connect();
   try{
     await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
-    const identity=name=>name.toLowerCase().replace(/[^a-z0-9]/g,'').replace(/gym$/,'');
-    const {rows:gyms}=await client.query('SELECT id,name,currency,timezone FROM gyms');
-    const rows=gyms.filter(gym=>identity(gym.name)===identity(gymName));
-    if(rows.length!==1)throw new Error('Expected exactly one gym matching the configured name');
+    const {rows}=await client.query('SELECT id,name,currency,timezone FROM gyms WHERE id=$1',[gymId]);
+    if(rows.length!==1)throw new Error('Configured gym ID not found');
     const gym=rows[0],tables=[];
     for(const [name,headers,sql] of readableSections){
       const {rows:data}=await client.query({text:sql,values:[gym.id],rowMode:'array'});
@@ -107,12 +105,13 @@ export async function writeReadableSnapshot(sheet,sheetId,{gym,tables},now=new D
   const entries=existing.values??[];
   const managed=properties.title===title&&(protection||
     (entries[0]?.[0]===title&&entries[1]?.[0]==='Managed by TrainerX'));
+  if(managed && entries[1]?.[4]!==gym.id)throw new Error('Existing report has no matching gym ID; use a new blank tab.');
   if(!managed){
     const occupied=entries.some((row,i)=>row.some((value,j)=>value!==''&&!(i===0&&j===0&&value===title)));
     if(occupied)throw new Error('The target tab already has content. Sync requires a blank tab.');
   }
   const updated=new Intl.DateTimeFormat('en-GB',{timeZone:gym.timezone,dateStyle:'medium',timeStyle:'short'}).format(now);
-  const rows=[row([title],'title'),row(['Managed by TrainerX',gym.name,'Currency',gym.currency]),
+  const rows=[row([title],'title'),row(['Managed by TrainerX',gym.name,'Currency',gym.currency,gym.id]),
     row(['Last synced',updated,'Time zone',gym.timezone])];
   const lookup=name=>tables.find(table=>table.name===name)?.data??[];
   const revenue=lookup('Payments').reduce((sum,record)=>sum+Math.round(record[4]*100),0);
@@ -152,26 +151,30 @@ export async function writeReadableSnapshot(sheet,sheetId,{gym,tables},now=new D
 }
 
 export function startReadableSheet(db){
-  const {GOOGLE_READABLE_SHEET_ID:book,GOOGLE_READABLE_TAB_ID:tab,GOOGLE_READABLE_GYM:gymName,
-    GOOGLE_BACKUP_SERVICE_ACCOUNT:credentials}=process.env;
-  if(!book)return;
-  if(!/^[\w-]+$/.test(book)||!/^\d+$/.test(tab||'')||!gymName?.trim()||!credentials){
-    console.error('Readable Sheets sync configuration is incomplete');
-    return;
+ const raw=process.env.GOOGLE_READABLE_GYM_LINKS;
+ const credentials=process.env.GOOGLE_BACKUP_SERVICE_ACCOUNT;
+ if(!raw){console.info('Readable Sheets sync disabled until explicit gym ID mappings are configured');return}
+ let links,account;
+ try{
+  links=JSON.parse(raw);account=JSON.parse(credentials);
+  if(!Array.isArray(links)||!links.length)throw Error('Invalid links');
+  const books=new Set(),gyms=new Set();
+  for(const link of links){
+   if(!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(link.gymId)||!(/^[\w-]+$/.test(link.sheetId))||!Number.isSafeInteger(link.tabId)||link.tabId<0||books.has(link.sheetId)||gyms.has(link.gymId.toLowerCase())||link.sheetId===process.env.GOOGLE_BACKUP_SHEET_ID)throw Error('Invalid or duplicate gym spreadsheet mapping');
+   books.add(link.sheetId);gyms.add(link.gymId.toLowerCase());
   }
-  let busy=false;
-  async function tick(){
-    if(busy)return;
-    busy=true;
-    try{
-      const data=await snapshot(db,gymName.trim());
-      const sheet=await openSheet({sheetId:book,account:JSON.parse(credentials)});
-      const written=await writeReadableSnapshot(sheet,Number(tab),data);
-      if(written)console.log('Readable Sheets sync complete. '+data.tables.reduce((sum,table)=>sum+table.data.length,0)+' rows.');
-    }catch(error){
-      console.error('Readable Sheets sync failed:',error.code||error.message);
-    }finally{busy=false}
-  }
-  void tick();
-  setInterval(tick,intervals).unref();
+ }catch{console.error('Readable Sheets gym ID mappings are invalid');return}
+ let busy=false;
+ async function tick(){
+  if(busy)return;busy=true;
+  try{for(const link of links){
+   try{
+    const data=await snapshot(db,link.gymId);
+    const sheet=await openSheet({sheetId:link.sheetId,account});
+    const written=await writeReadableSnapshot(sheet,link.tabId,data);
+    if(written)console.info('Readable Sheets sync complete for configured gym.');
+   }catch(error){console.error('Readable Sheets sync failed for configured gym:',error.code||error.message)}
+  }}finally{busy=false}
+ }
+ void tick();setInterval(tick,intervals).unref();
 }
