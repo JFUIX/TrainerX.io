@@ -291,7 +291,33 @@ if(view==='Insight'){
 if(view==='Gyms'){const gyms=await api('/gyms');el.innerHTML='<h1>Gym management</h1><div data-gym-ledger></div><h2>Manage gym accounts</h2><div class="card">'+rows(gyms,g=>'<div class="item" id="manage-gym-'+safe(g.id)+'"><strong>'+safe(g.name)+'</strong><p>'+safe(g.owner_email||'No owner')+' · '+safe(g.currency)+'</p><form class="row" data-reset-gym="'+safe(g.id)+'"><label style="flex:1;min-width:210px">New owner password<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="12+ characters" required></label><button class="secondary" type="submit">Reset owner password</button></form>'+subscriptionForm(g)+'</div>')+'</div><h2>Add gym</h2>'+form([['name','Gym name'],['currency','Currency (e.g. PKR)'],['email','Owner email','email'],['password','Owner password (12+ characters)','password']],'gymForm','Create gym');bind('gymForm',async d=>{await api('/gyms','POST',{...d,currency:(d.currency||'PKR').trim().toUpperCase()})});el.querySelectorAll('[data-reset-gym]').forEach(form=>form.addEventListener('submit',async e=>{e.preventDefault();const gym=gyms.find(g=>g.id===form.dataset.resetGym);if(!confirm('Reset the owner password for '+gym.name+'? Existing owner sessions will be signed out.'))return;try{await api('/gyms/'+encodeURIComponent(gym.id)+'/reset-owner-password','POST',{password:form.elements.password.value});form.reset();notice('Owner password reset. Sign in with the new password.')}catch(err){notice(err.message,true)}}));el.querySelectorAll('[data-subscription]').forEach(node=>bindForm(node,data=>
     api('/gyms/'+node.dataset.subscription+'/subscription','PATCH',{plan:data.plan,paid_through:data.paid_through||null,active:data.active==='true'})));
     el.querySelectorAll('[data-start-trial]').forEach(b=>b.onclick=async()=>{const input=prompt('Trial days (7 to 30)','30');if(input===null)return;try{const r=await api('/gyms/'+b.dataset.startTrial+'/trial','POST',{days:Number(input)});notice('Trial ends '+r.trial_until);location.reload()}catch(e){notice(e.message,true)}});
-    el.querySelectorAll('[data-confirm-payment]').forEach(b=>b.onclick=async()=>{const plan=prompt('Plan: Starter, Growth or Pro','Growth');if(plan===null)return;const amount=prompt('Confirmed amount received');if(amount===null)return;const method=prompt('Payment method: cash, bank_transfer, jazzcash, easypaisa, nayapay, sadapay, wise, boa, online_payment','bank_transfer');if(method===null)return;const reference=prompt('Unique payment reference');if(reference===null)return;const paid_through=prompt('Paid through (YYYY-MM-DD)');if(paid_through===null||!confirm('Confirm that payment has been received?'))return;try{const r=await api('/gyms/'+b.dataset.confirmPayment+'/subscription-payments','POST',{plan,amount:Number(amount),method,reference,paid_through});notice('Payment recorded. Receipt '+r.id);location.reload()}catch(e){notice(e.message,true)}});
+    el.querySelectorAll('[data-confirm-payment]').forEach(button => {
+      button.onclick = async () => {
+        const gym = gyms.find(entry => entry.id === button.dataset.confirmPayment);
+        const plan = prompt('Plan: Starter, Growth or Pro','Growth');
+        if (plan === null) return;
+        const amount = prompt('Confirmed amount received');
+        if (amount === null) return;
+        const method = prompt('Payment method: cash, bank_transfer, jazzcash, easypaisa, nayapay, sadapay, wise, boa, online_payment','bank_transfer');
+        if (method === null) return;
+        const reference = prompt('Unique payment reference');
+        if (reference === null) return;
+        const paid_through = prompt('Paid through (YYYY-MM-DD)');
+        if (paid_through === null || !confirm('Confirm that payment has been received?')) return;
+        button.disabled = true;
+        try {
+          const receipt = await api('/gyms/'+encodeURIComponent(gym.id)+'/subscription-payments','POST',{
+            plan,amount:Number(amount),method,reference,paid_through
+          });
+          notice('Payment recorded. Receipt and paid invoice ready.');
+          showSubscriptionReceipts(gym,[receipt],{confirmed:true,onClose:() => void render()});
+        } catch (error) {
+          notice(error.message,true);
+        } finally {
+          button.disabled = false;
+        }
+      };
+    });
     renderGymLedger(el.querySelector('[data-gym-ledger]'), gyms, api);
     el.querySelectorAll('[data-payment-history]').forEach(button => {
       button.addEventListener('click', async () => {
@@ -1324,7 +1350,7 @@ function subscriptionForm(gym){
     '<label>Paid through (optional)<input name="paid_through" type="date" value="'+safe(gym.subscription_until)+'"></label>'+
     '<label>Gym access<select name="active">'+option('true','Enabled',String(gym.active))+
     option('false','Suspended',String(gym.active))+'</select></label>'+
-    '<button class="secondary">Save subscription</button></form>'+ '<div class="row"><button type="button" class="secondary" data-start-trial="'+safe(gym.id)+'">Start free trial</button><button type="button" class="secondary" data-confirm-payment="'+safe(gym.id)+'">Confirm payment</button><button type="button" class="secondary" data-payment-history="'+safe(gym.id)+'">Payment history / receipts</button></div>';
+    '<button class="secondary">Save subscription</button></form>'+ '<div class="row"><button type="button" class="secondary" data-start-trial="'+safe(gym.id)+'">Start free trial</button><button type="button" class="secondary" data-confirm-payment="'+safe(gym.id)+'">Confirm payment</button><button type="button" class="secondary" data-payment-history="'+safe(gym.id)+'">Payment history / documents</button></div>';
 }
 function memberContactLink(member){
   const phone=(member.phone||'').replace(/[^+0-9]/g,'');
@@ -2132,30 +2158,42 @@ $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const sub
 $('#logout').onclick=async()=>{try{await api('/logout','POST')}catch{}token='';me=null;sessionStorage.removeItem('tx-token');showShell()};
 (async()=>{if(token){try{me=await api('/me')}catch{token='';sessionStorage.removeItem('tx-token')}}showShell();if(!me){try{const status=await api('/setup-status');if(status.setupRequired){$('#login').classList.add('hidden');$('#setup').classList.remove('hidden')}}catch{}}})();
 
-function showSubscriptionReceipts(gym, receipts) {
+function showSubscriptionReceipts(gym, payments, {confirmed=false,onClose}={}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'subscription-receipts';
   dialog.setAttribute('aria-labelledby', 'subscription-receipts-title');
-  dialog.innerHTML = '<header><h2 id="subscription-receipts-title">Subscription receipts</h2>'+
+  dialog.innerHTML = '<header><h2 id="subscription-receipts-title">'+
+    (confirmed ? 'Payment confirmed' : 'Subscription payment history')+'</h2>'+
     '<button type="button" class="secondary" data-close-receipts>Close</button></header>'+
-    (receipts.length ? receipts.map(receipt => {
-      const fields = [
-        ['Receipt', receipt.id], ['Amount paid', receipt.currency+' '+receipt.amount],
-        ['Plan', receipt.plan], ['Payment method', receipt.method.replaceAll('_',' ')],
-        ['Reference', receipt.reference], ['Paid through', receipt.paid_through],
-        ['Recorded', new Date(receipt.created_at).toLocaleDateString()]
+    (payments.length ? payments.map(payment => {
+      const date = new Date(payment.created_at).toISOString().slice(0,10);
+      const amount = payment.currency+' '+payment.amount;
+      const common = [
+        ['Customer',gym.name],['Description','TrainerX '+payment.plan+' subscription'],
+        ['Payment date',date],['Paid through',payment.paid_through],
+        ['Payment method',payment.method.replaceAll('_',' ')],['Payment reference',payment.reference]
       ];
-      return '<article class="subscription-receipt"><h3>TrainerX payment receipt</h3><p>Billed to '+safe(gym.name)+'</p><dl>'+
-        fields.map(([label,value]) => '<dt>'+label+'</dt><dd>'+safe(value)+'</dd>').join('')+
-        '</dl><button type="button" class="primary" data-print-receipt>Print receipt</button></article>';
+      const documents = [
+        {title:'Payment receipt',fields:[['Receipt number',payment.id],...common,['Amount received',amount]],button:'Print / save receipt'},
+        {title:'Paid invoice',fields:[['Invoice number','INV-'+payment.id],...common,
+          ['Status','Paid'],['Total',amount],['Amount paid',amount],['Balance due',payment.currency+' 0.00']],button:'Print / save invoice'}
+      ];
+      return '<div class="subscription-documents">'+documents.map(document =>
+        '<article class="subscription-receipt"><p class="subscription-doc-issuer">TrainerX · Artiosis</p>'+
+        '<h3>'+document.title+'</h3><dl>'+
+        document.fields.map(([label,value]) => '<dt>'+label+'</dt><dd>'+safe(value)+'</dd>').join('')+
+        '</dl><button type="button" class="primary" data-print-receipt>'+document.button+'</button></article>'
+      ).join('')+'</div>';
     }).join('') : '<p>No subscription payments have been recorded for '+safe(gym.name)+
-      '. Use Confirm payment to record a received payment and create its receipt.</p>');
+      '. Confirm a received payment to generate its receipt and paid invoice.</p>');
   document.body.append(dialog);
-  dialog.addEventListener('close', () => dialog.remove(), {once:true});
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    onClose?.();
+  }, {once:true});
   dialog.querySelector('[data-close-receipts]').onclick = () => dialog.close();
   dialog.querySelectorAll('[data-print-receipt]').forEach(button => button.onclick = () => {
-    const receipt = button.closest('article');
-    const printable = receipt.cloneNode(true);
+    const printable = button.closest('article').cloneNode(true);
     printable.className = 'subscription-receipt-print';
     printable.querySelector('button').remove();
     document.body.append(printable);

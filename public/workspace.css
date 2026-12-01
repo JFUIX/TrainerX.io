@@ -843,3 +843,8 @@ button.secondary{border:1px solid var(--tx-line)}
 .gym-ledger-actions a {color:var(--tx-text)}
 .gym-ledger-dialog h3 {margin:0}
 .gym-ledger-dialog [data-pages] {justify-content:space-between}
+
+.subscription-documents + .subscription-documents {margin-top:24px}
+.subscription-doc-issuer {font-weight:700;margin:0 0 8px}
+.subscription-documents h3,.subscription-receipt-print h3 {margin:0 0 18px;font-size:1.35em}
+.subscription-documents dt,.subscription-receipt-print dt {font-weight:650}
