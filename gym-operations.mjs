@@ -10,7 +10,7 @@ const phoneNumber = value => typeof value === 'string' && /^\+[1-9]\d{7,14}$/.te
 
 const configuredGraceDays=Number(process.env.SUBSCRIPTION_GRACE_DAYS ?? 3);
 const graceDays=Number.isInteger(configuredGraceDays)&&configuredGraceDays>=0&&configuredGraceDays<=30?configuredGraceDays:3;
-export const gymAccess = `g.active AND (g.subscription_until IS NULL OR g.subscription_until + ${graceDays} >= (now() AT TIME ZONE g.timezone)::date)`;
+export const gymAccess = `g.active AND (CASE WHEN g.trial_until IS NOT NULL THEN g.trial_until >= (now() AT TIME ZONE g.timezone)::date ELSE g.subscription_until IS NULL OR g.subscription_until + ${graceDays} >= (now() AT TIME ZONE g.timezone)::date END)`;
 export const memberCanCheckIn = (gym,member) => `NOT EXISTS (
   SELECT 1 FROM member_freezes f
   WHERE f.gym_id=${gym} AND f.member_id=${member} AND gym_today(${gym}) BETWEEN f.starts_on AND f.ends_on
@@ -83,11 +83,35 @@ export function registerGymOperations(app,db,auth) {
     res.json(result.rows[0]);
   });
 
+  app.get('/gyms/:id/subscription-payments',auth,platform,privateData,async(req,res)=>{
+    if(!uuid(req.params.id))return res.sendStatus(400);
+    const {rows}=await db.query('SELECT id,amount,currency,method,reference,paid_through::text,plan,created_at FROM platform_subscription_payments WHERE gym_id=$1 ORDER BY created_at DESC',[req.params.id]);
+    res.json(rows);
+  });
+  app.post('/gyms/:id/subscription-payments',auth,platform,async(req,res)=>{
+    const {plan,paid_through,amount,method,reference}=req.body||{};
+    if(!uuid(req.params.id)||!['Starter','Growth','Pro'].includes(plan)||!isoDate(paid_through)||typeof amount!=='number'||!Number.isFinite(amount)||amount<=0||amount>100000000||!['cash','bank_transfer','jazzcash','easypaisa','nayapay','sadapay','wise','boa','online_payment'].includes(method)||typeof reference!=='string'||!reference.trim()||reference.length>120)return res.sendStatus(400);
+    const client=await db.connect();
+    try{await client.query('BEGIN');
+      const {rows:[gym]}=await client.query('SELECT currency,subscription_until::text,gym_today(id)::text AS today FROM gyms WHERE id=$1 FOR UPDATE',[req.params.id]);
+      if(!gym||paid_through<gym.today||(gym.subscription_until&&paid_through<gym.subscription_until)){await client.query('ROLLBACK');return res.status(400).json({error:'Choose a valid paid-through date that does not shorten the subscription.'})}
+      const {rows:[receipt]}=await client.query('INSERT INTO platform_subscription_payments(gym_id,actor_id,amount,currency,method,reference,paid_through,plan) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(gym_id,reference) DO NOTHING RETURNING id,amount,currency,method,reference,paid_through::text,plan,created_at',[req.params.id,req.user.id,amount,gym.currency,method,reference.trim(),paid_through,plan]);
+      if(!receipt){await client.query('ROLLBACK');return res.status(409).json({error:'Payment reference already recorded.'})}
+      await client.query('UPDATE gyms SET subscription_plan=$2,subscription_until=$3,trial_until=NULL,active=true WHERE id=$1',[req.params.id,plan,paid_through]);
+      await client.query('COMMIT');res.status(201).json(receipt);
+    }catch(err){await client.query('ROLLBACK');throw err}finally{client.release()}
+  });
+  app.post('/gyms/:id/trial',auth,platform,async(req,res)=>{
+    const days=req.body?.days??14;
+    if(!uuid(req.params.id)||!Number.isInteger(days)||days<7||days>14)return res.sendStatus(400);
+    const {rows:[gym]}=await db.query("UPDATE gyms SET trial_until=gym_today(id)+($2::int-1),subscription_until=NULL,active=true WHERE id=$1 AND trial_until IS NULL AND subscription_until IS NULL AND NOT EXISTS (SELECT 1 FROM platform_subscription_payments WHERE gym_id=$1) RETURNING trial_until::text",[req.params.id,days]);
+    if(!gym)return res.status(409).json({error:'Trial already used or gym already subscribed.'});res.json(gym);
+  });
   app.patch('/gyms/:id/subscription',auth,platform,async (req,res) => {
     const {plan,paid_through,active} = req.body || {};
     if (!uuid(req.params.id) || typeof plan !== 'string' || !plan.trim() || plan.length > 80 ||
         (paid_through !== null && !isoDate(paid_through)) || typeof active !== 'boolean') return res.sendStatus(400);
-    const result = await db.query(`UPDATE gyms SET subscription_plan=$2,subscription_until=$3,active=$4
+    const result = await db.query(`UPDATE gyms SET subscription_plan=$2,subscription_until=$3,active=$4,trial_until=CASE WHEN $3::date IS NOT NULL THEN NULL ELSE trial_until END
       WHERE id=$1 RETURNING id,subscription_plan,subscription_until::text,active`,
     [req.params.id,plan.trim(),paid_through,active]);
     if (!result.rowCount) return res.sendStatus(404);
