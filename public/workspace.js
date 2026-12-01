@@ -288,7 +288,7 @@ if(view==='Insight'){
     if(!signal.aborted&&request===trendRequest)trendPanel.innerHTML=renderWeeklyAttendance(trend);
   });
 }
-if(view==='Gyms'){const gyms=await api('/gyms');el.innerHTML='<h1>Gym management</h1><div data-gym-ledger></div><h2>Manage gym accounts</h2><div class="card">'+rows(gyms,g=>'<div class="item" id="manage-gym-'+safe(g.id)+'"><strong>'+safe(g.name)+'</strong><p>'+safe(g.owner_email||'No owner')+' · '+safe(g.currency)+'</p><form class="row" data-reset-gym="'+safe(g.id)+'"><label style="flex:1;min-width:210px">New owner password<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="12+ characters" required></label><button class="secondary" type="submit">Reset owner password</button></form>'+subscriptionForm(g)+'</div>')+'</div><h2>Add gym</h2>'+form([['name','Gym name'],['currency','Currency (e.g. PKR)'],['email','Owner email','email'],['password','Owner password (12+ characters)','password']],'gymForm','Create gym');bind('gymForm',async d=>{await api('/gyms','POST',{...d,currency:(d.currency||'PKR').trim().toUpperCase()})});el.querySelectorAll('[data-reset-gym]').forEach(form=>form.addEventListener('submit',async e=>{e.preventDefault();const gym=gyms.find(g=>g.id===form.dataset.resetGym);if(!confirm('Reset the owner password for '+gym.name+'? Existing owner sessions will be signed out.'))return;try{await api('/gyms/'+encodeURIComponent(gym.id)+'/reset-owner-password','POST',{password:form.elements.password.value});form.reset();notice('Owner password reset. Sign in with the new password.')}catch(err){notice(err.message,true)}}));el.querySelectorAll('[data-subscription]').forEach(node=>bindForm(node,data=>
+if(view==='Gyms'){const gyms=await api('/gyms');el.innerHTML='<h1>Gym management</h1><div data-gym-ledger></div><h2>Manage gym accounts</h2><div class="card">'+rows(gyms,g=>'<div class="item" id="manage-gym-'+safe(g.id)+'"><strong>'+safe(g.name)+'</strong><p>'+safe(g.owner_email||'No owner')+' · '+safe(g.currency)+'</p><form class="row" data-reset-gym="'+safe(g.id)+'"><label style="flex:1;min-width:210px">New owner password<input type="password" name="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="12+ characters" required></label><button class="secondary" type="submit">Reset owner password</button></form>'+subscriptionForm(g)+'</div>')+'</div><h2>Add gym</h2>'+addGymForm;bind('gymForm',data=>api('/gyms','POST',data));el.querySelectorAll('[data-reset-gym]').forEach(form=>form.addEventListener('submit',async e=>{e.preventDefault();const gym=gyms.find(g=>g.id===form.dataset.resetGym);if(!confirm('Reset the owner password for '+gym.name+'? Existing owner sessions will be signed out.'))return;try{await api('/gyms/'+encodeURIComponent(gym.id)+'/reset-owner-password','POST',{password:form.elements.password.value});form.reset();notice('Owner password reset. Sign in with the new password.')}catch(err){notice(err.message,true)}}));el.querySelectorAll('[data-subscription]').forEach(node=>bindForm(node,data=>
     api('/gyms/'+node.dataset.subscription+'/subscription','PATCH',{plan:data.plan,paid_through:data.paid_through||null,active:data.active==='true'})));
     el.querySelectorAll('[data-start-trial]').forEach(b=>b.onclick=async()=>{const input=prompt('Trial days (7 to 30)','30');if(input===null)return;try{const r=await api('/gyms/'+b.dataset.startTrial+'/trial','POST',{days:Number(input)});notice('Trial ends '+r.trial_until);location.reload()}catch(e){notice(e.message,true)}});
     el.querySelectorAll('[data-confirm-payment]').forEach(button => {
@@ -1343,6 +1343,18 @@ function renderDashboardAccount(panel,account,api,signal){
     }
   };
 }
+
+const addGymForm = `<form id="gymForm" class="card form">
+  <label>Gym name<input name="name" maxlength="120" required></label>
+  <label>Currency<select name="currency" required>
+    <option value="PKR">Pakistani rupee (PKR)</option>
+    <option value="GBP">British pound (GBP)</option>
+    <option value="USD">US dollar (USD)</option>
+  </select></label>
+  <label>Owner email<input name="email" type="email" autocomplete="off" required></label>
+  <label>Owner password (12+ characters)<input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+  <button class="primary" type="submit">Create gym</button>
+</form>`;
 
 function subscriptionForm(gym){
   return '<form class="form" data-subscription="'+safe(gym.id)+'">'+
