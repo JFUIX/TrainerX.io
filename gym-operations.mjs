@@ -8,7 +8,9 @@ const platform = (req,res,next) => req.user.role === 'superadmin' ? next() : res
 const categories = ['Rent','Payroll','Utilities','Equipment','Marketing','Other'];
 const phoneNumber = value => typeof value === 'string' && /^\+[1-9]\d{7,14}$/.test(value);
 
-export const gymAccess = 'g.active AND (g.subscription_until IS NULL OR g.subscription_until >= (now() AT TIME ZONE g.timezone)::date)';
+const configuredGraceDays=Number(process.env.SUBSCRIPTION_GRACE_DAYS ?? 3);
+const graceDays=Number.isInteger(configuredGraceDays)&&configuredGraceDays>=0&&configuredGraceDays<=30?configuredGraceDays:3;
+export const gymAccess = `g.active AND (g.subscription_until IS NULL OR g.subscription_until + ${graceDays} >= (now() AT TIME ZONE g.timezone)::date)`;
 export const memberCanCheckIn = (gym,member) => `NOT EXISTS (
   SELECT 1 FROM member_freezes f
   WHERE f.gym_id=${gym} AND f.member_id=${member} AND gym_today(${gym}) BETWEEN f.starts_on AND f.ends_on
