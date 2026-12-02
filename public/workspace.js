@@ -1677,20 +1677,67 @@ function bindForm(node,handler,{financial=false,onSaved}={}){
 }
 function paymentReceiptDocument(receipts){
   const pages=receipts.map(receipt=>{
-    const fields=[['Gym',receipt.gym],['Receipt ID',receipt.id],['Member',receipt.member],['Plan',receipt.plan],
-      ['Amount',receipt.currency+' '+receipt.amount],['Method',paymentMethods[receipt.method]||receipt.method],
-      ...(receipt.reference?[['Reference',receipt.reference]]:[]),['Billing month',receipt.billing_month||'Not recorded'],
-      ['Paid at',new Date(receipt.paid_at).toLocaleString(undefined,{timeZone:me.timezone})]];
-    return '<article><h1>Payment Receipt</h1>'+fields.map(([label,value])=>
-      '<p><b>'+safe(label)+':</b> '+safe(value)+'</p>').join('')+
-      '<p>Payment recorded by gym staff. Not proof of bank settlement.</p></article>';
+    const paidAt=new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short',timeZone:me.timezone})
+      .format(new Date(receipt.paid_at));
+    const amount=receipt.currency+' '+receipt.amount;
+    const details=[
+      ['Member',receipt.member],['Paid on',paidAt],
+      ['Payment method',paymentMethods[receipt.method]||receipt.method],['Receipt number',receipt.id],
+      ...(receipt.reference?[['Payment reference',receipt.reference]]:[])
+    ];
+    return `<article class="receipt">
+      <header class="receipt-header">
+        <p class="gym">${safe(receipt.gym)}</p>
+        <h1>Payment Receipt</h1>
+      </header>
+      <dl class="receipt-details">${details.map(([label,value])=>
+        `<div><dt>${safe(label)}</dt><dd>${safe(value)}</dd></div>`).join('')}</dl>
+      <table aria-label="Payment details">
+        <thead><tr><th scope="col">Membership plan</th><th scope="col">Billing month</th>
+          <th scope="col" class="money">Payment</th></tr></thead>
+        <tbody><tr><td>${safe(receipt.plan)}</td><td>${safe(receipt.billing_month||'Not recorded')}</td>
+          <td class="money">${safe(amount)}</td></tr></tbody>
+      </table>
+      <div class="receipt-total"><span>Amount paid</span><strong>${safe(amount)}</strong></div>
+      <footer class="receipt-footer">
+        <p>Payment recorded by gym staff. Not proof of bank settlement.</p><span>TrainerX</span>
+      </footer>
+    </article>`;
   });
-  return '<!doctype html><html><head><meta charset="utf-8"><title>TrainerX Receipt</title>'+
-    '<style>@font-face{font-family:Geist;src:url('+safe(location.origin)+'/fonts/geist-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}'+
-    'body{font:16px Geist,system-ui,sans-serif;max-width:540px;margin:60px auto;padding:20px;color:#222;background:#fff}'+
-    'h1{border-bottom:2px solid #222;padding-bottom:16px}p{padding:8px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}'+
-    '@media print{body{margin:0 auto;padding:0}article+article{break-before:page}p{break-inside:avoid}}</style></head>'+
-    '<body>'+pages.join('')+'</body></html>';
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1"><title>TrainerX Receipt</title>
+    <style>
+      @font-face{font-family:Geist;src:url(${safe(location.origin)}/fonts/geist-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+      *{box-sizing:border-box}
+      body{margin:0;padding:28px 16px;font:14px/1.5 Geist,system-ui,sans-serif;color:#171717;background:#f2f2f2}
+      .receipt{max-width:680px;margin:0 auto 24px;padding:clamp(16px,5vw,40px);background:#fff;
+        border:1px solid #d4d4d4;border-radius:12px;overflow-wrap:anywhere}
+      .receipt-header{padding:16px 0 18px;border-top:5px solid #262626;border-bottom:1px solid #b4b4b4}
+      .gym,h1,.receipt-footer p{margin:0}
+      .gym{font-size:16px;font-weight:650}
+      h1{margin-top:4px;font-size:clamp(28px,6vw,40px);line-height:1.1;letter-spacing:-.04em}
+      .receipt-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin:22px 0}
+      dt,th,.receipt-footer{font-size:12px;color:#444}
+      dt{margin-bottom:2px}
+      dd{margin:0;font-weight:600}
+      table{width:100%;border-collapse:collapse;text-align:left}
+      th,td{padding:9px 6px;border-bottom:1px solid #b4b4b4}
+      th:first-child,td:first-child{padding-left:0}
+      th:last-child,td:last-child{padding-right:0}
+      .money{text-align:right;font-variant-numeric:tabular-nums}
+      .receipt-total{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+        margin-top:16px;padding:10px 0;border-block:2px solid #262626;font-weight:650}
+      .receipt-total strong{font-size:clamp(20px,5vw,28px);text-align:right;font-variant-numeric:tabular-nums}
+      .receipt-footer{display:flex;justify-content:space-between;gap:16px;margin-top:22px}
+      .receipt-footer span{font-weight:750}
+      @page{margin:14mm}
+      @media print{
+        body{padding:0;background:#fff}
+        .receipt{padding:0;border:0;border-radius:0;margin:0 auto}
+        .receipt+.receipt{break-before:page}
+        .receipt-header,.receipt-details>div,tr,.receipt-total,.receipt-footer{break-inside:avoid}
+      }
+    </style></head><body>${pages.join('')}</body></html>`;
 }
 async function openPaymentReceipt(loadReceipts,asFile=false){
   const popup=asFile?null:window.open('','_blank');
