@@ -86,3 +86,9 @@ Run the last command with PostgreSQL 18 tools against a fresh PostgreSQL 18 or n
 Gym owners can download a private Excel workbook from **Share**. To enable **Open in Google Sheets**, enable the Google Drive API in a Google Cloud project and create a Web application OAuth client. Add each TrainerX deployment origin to the client's authorized JavaScript origins and set `GOOGLE_EXPORT_CLIENT_ID` on the app service. If the OAuth app is in testing, add the intended Google accounts as test users.
 
 The browser requests the `drive.file` scope and creates the workbook in the Google account selected by the owner. The existing backup spreadsheet and service account are independent of this export. Without an OAuth client, owners can download Excel and import it into Google Sheets.
+
+### Private admin workbook
+
+Set `GOOGLE_ADMIN_SHEET_ID` to the ID of a restricted admin workbook. Give the service account configured in `GOOGLE_BACKUP_SERVICE_ACCOUNT` Editor access. Keep this workbook separate from the encrypted backup and any workbook shared with gym owners.
+
+TrainerX checks the database on startup and every five minutes. It creates a report tab for each gym, including new gyms, and keeps it linked by gym ID when the gym is renamed. Existing tabs without the TrainerX gym marker are left alone. The managed reports reflect changes from TrainerX. Edits in Sheets do not update the database.

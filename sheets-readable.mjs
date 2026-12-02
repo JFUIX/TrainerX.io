@@ -4,6 +4,9 @@ const title='TrainerX.io Readable Data';
 const width=9;
 const protectionDescription='TrainerX managed report';
 const intervals=5*60_000;
+const gymMetadataKey='trainerxGymId';
+const adminLock=741639203;
+const sheetFields='properties(sheetId,title,gridProperties),protectedRanges(protectedRangeId,description,warningOnly,range),developerMetadata(metadataKey,metadataValue)';
 const membershipNumber="COALESCE(mp.membership_no::text,m.member_id::text)";
 export const readableSections=[
   ['Members',['Member ID','Name','Account status','Joined on'],
@@ -50,8 +53,7 @@ export const readableSections=[
       WHERE p.gym_id=$1 ORDER BY p.updated_at DESC,p.id`]
 ];
 
-async function snapshot(db,gymId){
-  const client=await db.connect();
+async function snapshot(client,gymId){
   try{
     await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
     const {rows}=await client.query('SELECT id,name,currency,timezone FROM gyms WHERE id=$1',[gymId]);
@@ -66,7 +68,7 @@ async function snapshot(db,gymId){
   }catch(error){
     await client.query('ROLLBACK');
     throw error;
-  }finally{client.release()}
+  }
 }
 
 const colors={
@@ -91,21 +93,24 @@ function row(values,kind,index=0){
   })};
 }
 
-export async function writeReadableSnapshot(sheet,sheetId,{gym,tables},now=new Date()){
-  const meta=await sheet('?fields=sheets(properties(sheetId,title,gridProperties),protectedRanges(protectedRangeId,description,warningOnly,range))');
+export async function writeReadableSnapshot(sheet,sheetId,{gym,tables},now=new Date(),adminTabTitle){
+  const meta=await sheet('?fields=sheets('+sheetFields+')');
   const target=meta.sheets?.find(tab=>tab.properties.sheetId===sheetId);
   const properties=target?.properties;
   const protection=target?.protectedRanges?.find(item=>item.description===protectionDescription);
   if(!properties)throw new Error('The linked tab was not found');
   if(/^TrainerX Backup [1-7]$/.test(properties.title))throw new Error('The linked tab belongs to the encrypted backup');
-  if(properties.title!==title&&meta.sheets.some(tab=>tab.properties.title===title))
+  const destinationTitle=adminTabTitle??title;
+  if(adminTabTitle&&!target.developerMetadata?.some(entry=>entry.metadataKey===gymMetadataKey&&entry.metadataValue===gym.id))
+    throw new Error('The target tab is not assigned to this gym');
+  if(properties.title!==destinationTitle&&meta.sheets.some(tab=>tab.properties.title===destinationTitle))
     throw new Error('The requested title already belongs to a different tab');
   const range=encodeURIComponent("'"+properties.title.replaceAll("'","''")+"'");
   const existing=await sheet('/values/'+range+(!protection?'':'!A:I')+'?valueRenderOption=UNFORMATTED_VALUE');
   const entries=existing.values??[];
-  const managed=properties.title===title&&(protection||
+  const managed=(adminTabTitle||properties.title===title)&&(protection||
     (entries[0]?.[0]===title&&entries[1]?.[0]==='Managed by TrainerX'));
-  if(managed && entries[1]?.[4]!==gym.id)throw new Error('Existing report has no matching gym ID; use a new blank tab.');
+  if(managed&&entries[1]?.[4]!==gym.id)throw new Error('Existing report has no matching gym ID; use a new blank tab.');
   if(!managed){
     const occupied=entries.some((row,i)=>row.some((value,j)=>value!==''&&!(i===0&&j===0&&value===title)));
     if(occupied)throw new Error('The target tab already has content. Sync requires a blank tab.');
@@ -130,13 +135,13 @@ export async function writeReadableSnapshot(sheet,sheetId,{gym,tables},now=new D
     const expected=cell.userEnteredValue?.numberValue??cell.userEnteredValue?.stringValue??'';
     return (entries[r]?.[c]??'')===expected;
   }));
-  if(protection?.warningOnly&&oldEnd===rows.length&&valuesMatch)return false;
+  if(protection?.warningOnly&&oldEnd===rows.length&&valuesMatch&&properties.title===destinationTitle)return false;
   if(protection&&rows.length>oldEnd&&entries.slice(oldEnd,rows.length).some(record=>record.some(value=>value!=='')))
     throw new Error('Manual notes overlap the expanded report. Move them outside columns A–I.');
   const rowCount=Math.max(properties.gridProperties.rowCount,rows.length);
   const columnCount=Math.max(properties.gridProperties.columnCount,width);
   await sheet(':batchUpdate','POST',{requests:[
-    {updateSheetProperties:{properties:{sheetId,title,gridProperties:{rowCount,columnCount,frozenRowCount:3}},
+    {updateSheetProperties:{properties:{sheetId,title:destinationTitle,gridProperties:{rowCount,columnCount,frozenRowCount:3}},
       fields:'title,gridProperties.rowCount,gridProperties.columnCount,gridProperties.frozenRowCount'}},
     {updateDimensionProperties:{range:{sheetId,dimension:'COLUMNS',startIndex:0,endIndex:width},
       properties:{pixelSize:165},fields:'pixelSize'}},
@@ -150,10 +155,95 @@ export async function writeReadableSnapshot(sheet,sheetId,{gym,tables},now=new D
   return true;
 }
 
+function gymTabTitle(gym,usedTitles){
+  const name=gym.name.replace(/[\[\]:*?/\\]/g,' ').trim().replace(/^'+|'+$/g,'').trim()||'Gym';
+  const available=candidate=>!usedTitles.has(candidate.toLowerCase())&&!/^TrainerX Backup [1-7]$/i.test(candidate);
+  const label=Array.from(name);
+  const plain=label.slice(0,50).join('').trimEnd();
+  if(available(plain))return plain;
+  const base=label.slice(0,28).join('').trimEnd()+' · '+gym.id.slice(0,8);
+  let candidate=base;
+  for(let suffix=2;!available(candidate);suffix++)candidate=base+' '+suffix;
+  return candidate;
+}
+
+export async function syncAdminSheets(client,sheet,onError){
+  const {rows:gyms}=await client.query('SELECT id,name FROM gyms ORDER BY id');
+  const {sheets=[]}=await sheet('?fields=sheets('+sheetFields+')');
+  for(const gym of gyms){
+    try{
+      const matches=sheets.filter(tab=>tab.developerMetadata?.some(entry=>
+        entry.metadataKey===gymMetadataKey&&entry.metadataValue===gym.id));
+      if(matches.length>1)throw new Error('Multiple tabs are assigned to the same gym');
+      let target=matches[0];
+      const usedTitles=new Set(sheets.filter(tab=>tab!==target).map(tab=>tab.properties.title.toLowerCase()));
+      const tabTitle=gymTabTitle(gym,usedTitles);
+      const data=await snapshot(client,gym.id);
+      if(!target){
+        const usedIds=new Set(sheets.map(tab=>tab.properties.sheetId));
+        let sheetId=Number.parseInt(gym.id.slice(0,8),16)%2_000_000_000+1;
+        while(usedIds.has(sheetId))sheetId=sheetId%2_000_000_000+1;
+        const properties={sheetId,title:tabTitle,gridProperties:{rowCount:Math.max(100,10+data.tables.reduce((count,table)=>count+4+table.data.length,0)),columnCount:width}};
+        const marker={metadataKey:gymMetadataKey,metadataValue:gym.id,location:{sheetId},visibility:'DOCUMENT'};
+        await sheet(':batchUpdate','POST',{requests:[
+          {addSheet:{properties}},
+          {createDeveloperMetadata:{developerMetadata:marker}}
+        ]});
+        target={properties,developerMetadata:[marker]};
+        sheets.push(target);
+      }
+      await writeReadableSnapshot(sheet,target.properties.sheetId,data,new Date(),tabTitle);
+      target.properties.title=tabTitle;
+    }catch(error){onError(gym.id,error)}
+  }
+}
+
+function startAdminSheet(db,book,credentials){
+  if(!/^[\w-]+$/.test(book)||!credentials){
+    console.error('Admin Sheets sync configuration is incomplete');
+    return;
+  }
+  let busy=false;
+  async function tick(){
+    if(busy)return;
+    busy=true;
+    let client,locked=false;
+    try{
+      client=await db.connect();
+      const {rows}=await client.query('SELECT pg_try_advisory_lock($1) AS locked',[adminLock]);
+      locked=rows[0].locked;
+      if(!locked)return;
+      const sheet=await openSheet({sheetId:book,account:JSON.parse(credentials)});
+      await syncAdminSheets(client,sheet,(gymId,error)=>{
+        console.error('Admin Sheets sync failed for gym '+gymId+':',error.code||error.message);
+      });
+    }catch(error){
+      console.error('Admin Sheets sync failed:',error.code||error.message);
+    }finally{
+      try{
+        if(locked)await client.query('SELECT pg_advisory_unlock($1)',[adminLock]);
+        client?.release();
+      }catch(error){client?.release(error)}
+      busy=false;
+    }
+  }
+  void tick();
+  setInterval(tick,intervals).unref();
+}
+
 export function startReadableSheet(db){
  const raw=process.env.GOOGLE_READABLE_GYM_LINKS;
  const credentials=process.env.GOOGLE_BACKUP_SERVICE_ACCOUNT;
- if(!raw){console.info('Readable Sheets sync disabled until explicit gym ID mappings are configured');return}
+ const adminBook=process.env.GOOGLE_ADMIN_SHEET_ID;
+ if(adminBook){
+  try{
+   const links=raw?JSON.parse(raw):[];
+   if(adminBook===process.env.GOOGLE_BACKUP_SHEET_ID||links.some(link=>link.sheetId===adminBook))
+    throw new Error('The admin workbook must be separate from backup and gym-owner exports');
+   startAdminSheet(db,adminBook,credentials);
+  }catch(error){console.error('Admin Sheets sync configuration is invalid:',error.message)}
+ }
+ if(!raw)return;
  let links,account;
  try{
   links=JSON.parse(raw);account=JSON.parse(credentials);
@@ -169,7 +259,10 @@ export function startReadableSheet(db){
   if(busy)return;busy=true;
   try{for(const link of links){
    try{
-    const data=await snapshot(db,link.gymId);
+    const client=await db.connect();
+    let data;
+    try{data=await snapshot(client,link.gymId)}
+    finally{client.release()}
     const sheet=await openSheet({sheetId:link.sheetId,account});
     const written=await writeReadableSnapshot(sheet,link.tabId,data);
     if(written)console.info('Readable Sheets sync complete for configured gym.');
