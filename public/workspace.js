@@ -1478,10 +1478,11 @@ async function renderMemberPayments(panel,member,api,signal,{savedReceipts=[]}={
   const whatsApp=text=>/^\+[1-9]\d{7,14}$/.test(phone||'')?`<a class="member-contact" target="_blank" rel="noopener" href="https://wa.me/${phone.slice(1)}?text=${encodeURIComponent(text)}">Review in WhatsApp</a>`:'';
   const paymentRows=history.payments.map(payment=>`<div class="item dues-row">
     <span><strong>${safe(amount(payment.amount))}</strong> · ${safe(paymentMethods[payment.method]||payment.method)} · ${safe(payment.billing_month?.slice(0,7)||'Legacy payment')}${payment.reference?' · '+safe(payment.reference):''}</span>
-    <button type="button" class="secondary" data-share-member-receipt="${safe(payment.id)}">Share receipt</button></div>`).join('');
+    <div class="row"><button type="button" class="secondary" data-share-member-receipt="${safe(payment.id)}">Share receipt</button>
+    <button type="button" class="secondary" data-receipt="${safe(payment.id)}">Print receipt</button></div></div>`).join('');
   panel.innerHTML=`<div class="member-payment-summary"><p>Total unpaid plan balance<strong>${safe(amount(balance))}</strong></p>
     ${balance>0?'<button type="button" class="secondary" data-draft-reminder>Draft payment reminder</button>':''}</div>
-    ${savedReceipts.length?'<p class="member-payment-saved" role="status"><strong>Payment recorded.</strong> Share the receipt below.</p>':''}
+    ${savedReceipts.length?'<p class="member-payment-saved" role="status"><strong>Payment recorded.</strong> Print or share the receipt below.</p>':''}
     <div data-member-message></div>
     ${unpaid.length?`<form class="form member-payment-form" id="memberPayment-${safe(member.id)}">
       <h3 class="member-payment-title">Record a payment</h3>
@@ -1494,11 +1495,14 @@ async function renderMemberPayments(panel,member,api,signal,{savedReceipts=[]}={
     </form><details><summary>Billing schedule for selected membership</summary><div class="member-record-table" data-member-schedule></div></details>` : ''}
     <h3>Payment history</h3>${paymentRows||'<p>No payments recorded.</p>'}`;
   const message=panel.querySelector('[data-member-message]');
-  function showMessage(label,text){
+  function showMessage(label,text,receipts=[]){
     message.innerHTML=`<label>${label}<textarea rows="4">${safe(text)}</textarea></label>
-      <div class="row"><button type="button" class="secondary" data-copy-member-message>Copy message</button><span data-copy-status role="status"></span></div>`;
+      <div class="row"><button type="button" class="secondary" data-copy-member-message>Copy message</button>
+      ${receipts.length?`<button type="button" class="secondary" data-print-member-receipts>Print receipt${receipts.length===1?'':'s'}</button>`:''}<span data-copy-status role="status"></span></div>`;
     const field=message.querySelector('textarea');
     const actions=message.querySelector('.row');
+    const print=actions.querySelector('[data-print-member-receipts]');
+    if(print)print.onclick=()=>openPaymentReceipt(()=>receipts);
     const syncLink=()=>{actions.querySelector('a')?.remove();actions.insertAdjacentHTML('beforeend',whatsApp(field.value))};
     field.oninput=syncLink;
     syncLink();
@@ -1520,7 +1524,7 @@ Member: ${member.full_name||receipt.member}
 ${receipt.currency} ${receipt.amount} · ${paymentMethods[receipt.method]||receipt.method}
 Billing month: ${receipt.billing_month||'N/A'}
 Paid on: ${new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeZone:me.timezone}).format(new Date(receipt.paid_at))}
-Receipt ID: ${receipt.id}`).join('\n\n'));
+Receipt ID: ${receipt.id}`).join('\n\n'),receipts.map(receipt=>({...receipt,member:member.full_name||receipt.member})));
   }
   panel.querySelectorAll('[data-share-member-receipt]').forEach(button=>button.onclick=async()=>{
     try{await shareReceipts([button.dataset.shareMemberReceipt])}
@@ -1671,13 +1675,41 @@ function bindForm(node,handler,{financial=false,onSaved}={}){
     }
   });
 }
-$('#content').addEventListener('click',async e=>{const button=e.target.closest('[data-receipt]');if(!button)return;
-  const id=button.dataset.receipt,asFile=button.hasAttribute('data-download-receipt');
+function paymentReceiptDocument(receipts){
+  const pages=receipts.map(receipt=>{
+    const fields=[['Gym',receipt.gym],['Receipt ID',receipt.id],['Member',receipt.member],['Plan',receipt.plan],
+      ['Amount',receipt.currency+' '+receipt.amount],['Method',paymentMethods[receipt.method]||receipt.method],
+      ...(receipt.reference?[['Reference',receipt.reference]]:[]),['Billing month',receipt.billing_month||'Not recorded'],
+      ['Paid at',new Date(receipt.paid_at).toLocaleString(undefined,{timeZone:me.timezone})]];
+    return '<article><h1>Payment Receipt</h1>'+fields.map(([label,value])=>
+      '<p><b>'+safe(label)+':</b> '+safe(value)+'</p>').join('')+
+      '<p>Payment recorded by gym staff. Not proof of bank settlement.</p></article>';
+  });
+  return '<!doctype html><html><head><meta charset="utf-8"><title>TrainerX Receipt</title>'+
+    '<style>@font-face{font-family:Geist;src:url('+safe(location.origin)+'/fonts/geist-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}'+
+    'body{font:16px Geist,system-ui,sans-serif;max-width:540px;margin:60px auto;padding:20px;color:#222;background:#fff}'+
+    'h1{border-bottom:2px solid #222;padding-bottom:16px}p{padding:8px;border-bottom:1px solid #ddd;overflow-wrap:anywhere}'+
+    '@media print{body{margin:0 auto;padding:0}article+article{break-before:page}p{break-inside:avoid}}</style></head>'+
+    '<body>'+pages.join('')+'</body></html>';
+}
+async function openPaymentReceipt(loadReceipts,asFile=false){
   const popup=asFile?null:window.open('','_blank');
   if(!asFile&&!popup){notice('Allow pop-ups to print receipts',true);return}
-  try{const x=await api('/fees/'+encodeURIComponent(id)+'/receipt');const fields=[['Gym',x.gym],['Receipt ID',x.id],['Member',x.member],['Plan',x.plan],['Amount',x.currency+' '+x.amount],['Method',x.method],...(x.reference?[['Reference',x.reference]]:[]),['Billing month',x.billing_month||'Not recorded'],['Paid at',new Date(x.paid_at).toLocaleString()]];const receipt=('<!doctype html><html><head><title>TrainerX Receipt</title><meta charset="utf-8"><style>@font-face{font-family:Geist;src:url('+safe(location.origin)+'/fonts/geist-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}body{font:16px Geist,system-ui,sans-serif;max-width:540px;margin:60px auto;padding:20px}h1{border-bottom:2px solid #222;padding-bottom:16px}p{padding:8px;border-bottom:1px solid #ddd}</style></head><body><h1>Payment Receipt</h1>'+fields.map(([k,v])=>'<p><b>'+safe(k)+':</b> '+safe(v)+'</p>').join('')+'<p>Payment recorded by gym staff. Not proof of bank settlement.</p></body></html>');if(asFile){download('trainerx-receipt-'+x.id+'.html','text/html;charset=utf-8',receipt);return}
-  popup.document.write(receipt);popup.document.close();popup.focus();popup.print()
-  }catch(err){popup?.close();notice(err.message,true)}
+  try{
+    const receipts=await loadReceipts();
+    const documentHtml=paymentReceiptDocument(receipts);
+    if(asFile){download('trainerx-receipt-'+receipts[0].id+'.html','text/html;charset=utf-8',documentHtml);return}
+    popup.document.write(documentHtml);
+    popup.document.close();
+    await popup.document.fonts?.ready;
+    if(!popup.closed){popup.focus();popup.print()}
+  }catch(error){popup?.close();notice(error.message,true)}
+}
+$('#content').addEventListener('click',event=>{
+  const button=event.target.closest('[data-receipt]');
+  if(!button)return;
+  const id=encodeURIComponent(button.dataset.receipt);
+  void openPaymentReceipt(async()=>[await api('/fees/'+id+'/receipt')],button.hasAttribute('data-download-receipt'));
 });
 const sidebarPanel=$('#sidebarPanel');
 const sidebarBody=sidebarPanel.querySelector('.sidebar-panel-body');
