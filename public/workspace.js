@@ -1044,7 +1044,7 @@ function monthlyChartPoints(trends,valuesForRow){
 }
 
 function renderInsight(el,report,insights,attendanceTrend){
-  const money=value=>(report.currency||'PKR')+' '+Number(value||0).toLocaleString('en-PK',{maximumFractionDigits:0});
+  const money=value=>(report.currency||'USD')+' '+Number(value||0).toLocaleString('en-PK',{maximumFractionDigits:0});
   const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
   const stat=(label,value,{key,target,link,metric,icon}={})=>`<div class="insight-stat${target?' card':''}${key==='today'?' insight-featured':''}">
     <span class="insight-stat-label">${safe(label)}${icon?`<span class="insight-stat-icon" aria-hidden="true">${navIcon(icon)}</span>`: ''}</span>
@@ -1066,7 +1066,8 @@ function renderInsight(el,report,insights,attendanceTrend){
     <div class="insight">
       <div class="insight-lead">
         <div class="insight-header">
-          <h1>Dashboard</h1><p class="sub">Your gym at a glance.</p>
+          <div class="dashboard-title-row"><div><h1>Dashboard</h1><p class="sub">Your gym at a glance.</p></div>
+            <label class="dashboard-currency-control">Display currency<select id="dashboardCurrency"><option value="USD" selected>USD</option><option value="PKR">PKR</option><option value="GBP">GBP</option><option value="EUR">EUR</option><option value="AED">AED</option><option value="SAR">SAR</option><option value="CAD">CAD</option><option value="AUD">AUD</option><option value="INR">INR</option></select></label></div>
         </div>
         <div class="insight-shortcuts">
           <button type="button" class="primary" data-insight-view="Attendance">${navIcon('Attendance')}Check in member</button>
@@ -1118,7 +1119,7 @@ function renderInsight(el,report,insights,attendanceTrend){
             <section class="card">
               <div class="insight-panel-head"><h2>Revenue</h2><span class="insight-period">Last 7 days</span></div>
               <div class="revenue-chart-total">${stat('Collected in the last 7 days',weeklyRevenue.reduce((total,day)=>total+day.values[0],0),{key:'weekly-revenue-total'})}</div>
-              ${renderTrendChart('weekly-revenue','Revenue for the last seven days',weeklyRevenue,[{label:'Revenue',format:money}],{minStep:.01,unit:report.currency||'PKR',domain:'Day'})}
+              ${renderTrendChart('weekly-revenue','Revenue for the last seven days',weeklyRevenue,[{label:'Revenue',format:money}],{minStep:.01,unit:report.currency||'USD',domain:'Day'})}
               <div class="insight-details">
                 ${stat('Collected this month',report.revenue_month,{key:'revenue'})}
                 ${stat('Collected in the past 30 days',insights.collected_30d,{key:'rolling'})}
@@ -1153,6 +1154,15 @@ function renderInsight(el,report,insights,attendanceTrend){
       </div>
     </div>`;
 
+  const dashboardCurrency=el.querySelector('#dashboardCurrency');
+  if(dashboardCurrency){
+    dashboardCurrency.value=report.currency||'USD';
+    dashboardCurrency.onchange=async()=>{
+      dashboardCurrency.disabled=true;
+      try{await api('/gym-account/currency','PUT',{currency:dashboardCurrency.value});financeDates=null;await render();notice('Display currency updated. Amounts were not converted.');}
+      catch(error){dashboardCurrency.disabled=false;notice(error.message,true);dashboardCurrency.value=report.currency||'USD';}
+    };
+  }
   el.querySelectorAll('[data-insight-view]').forEach(button=>button.onclick=()=>{
     if(button.dataset.insightView==='Attendance'){
       $('#dashboardCheckInCode')?.focus();
@@ -1986,8 +1996,18 @@ function openSidebarPanel(name){
           <button class="secondary" type="button" id="resetQr">Reset</button></div>
         <p class="sub">Light QR colors are darkened for scanning.</p>
       </details></section>
-      ${me.role==='owner'?'<section class="settings-section"><h3>Gym settings</h3><button class="secondary" type="button" data-gym-settings>Open gym settings</button></section>':''}</div>`;
+      ${me.role==='owner'?'<section class="settings-section"><h3>Currency</h3><p>Choose how monetary amounts are labelled throughout this gym workspace.</p><label for="settingsCurrency">Display currency</label><select id="settingsCurrency">${['USD','PKR','GBP','EUR','AED','SAR','CAD','AUD','INR'].map(c=>option(c,c)).join('')}</select><p class="sub">Changing currency changes the display label only; existing amounts are not converted.</p><button class="secondary" type="button" id="saveSettingsCurrency">Save currency</button><p id="settingsCurrencyStatus" role="status"></p></section><section class="settings-section"><h3>Gym settings</h3><button class="secondary" type="button" data-gym-settings>Open gym settings</button></section>':''}</div>`;
     if(me.role==='owner'){
+      const currencySelect=sidebarBody.querySelector('#settingsCurrency');
+      const currencyStatus=sidebarBody.querySelector('#settingsCurrencyStatus');
+      const saveCurrency=sidebarBody.querySelector('#saveSettingsCurrency');
+      currencySelect.value=me.currency||'USD';
+      saveCurrency.onclick=async()=>{
+        saveCurrency.disabled=true;currencyStatus.textContent='Saving…';
+        try{const result=await api('/gym-account/currency','PUT',{currency:currencySelect.value});me.currency=result.currency;currencyStatus.textContent='Currency saved.';if(view==='Insight')await render();}
+        catch(error){currencyStatus.textContent=error.message}
+        finally{saveCurrency.disabled=false}
+      };
       sidebarBody.querySelector('.settings-panel').insertAdjacentHTML('beforeend',`<form id="sidebarReminderPreferences" class="settings-section" aria-labelledby="notificationSettingsHeading">
         <h3 id="notificationSettingsHeading">Owner notifications</h3>
         <fieldset class="settings-notifications" aria-labelledby="notificationSettingsHeading" disabled>
