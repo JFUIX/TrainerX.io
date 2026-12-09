@@ -82,6 +82,16 @@ export function registerGymOperations(app,db,auth) {
     res.json(gym);
   });
 
+  app.put('/gym-account/currency',auth,owner,privateData,async (req,res) => {
+    const {currency}=req.body||{};
+    const supported=['USD','PKR','GBP','EUR','AED','SAR','CAD','AUD','INR'];
+    if(typeof currency!=='string'||!supported.includes(currency))
+      return res.status(400).json({error:'Choose a supported currency.'});
+    const {rows:[gym]}=await db.query('UPDATE gyms SET currency=$2 WHERE id=$1 RETURNING currency',[req.user.gym_id,currency]);
+    if(!gym)return res.sendStatus(404);
+    res.json(gym);
+  });
+
   app.put('/gym-account/timezone',auth,owner,privateData,async (req,res) => {
     const {timezone}=req.body||{};
     if(typeof timezone!=='string'||timezone.length>80)return res.status(400).json({error:'Enter a valid time zone.'});
