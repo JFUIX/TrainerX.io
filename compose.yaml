@@ -19,7 +19,8 @@ services:
       - ./migrations/012-reminder-popups.sql:/docker-entrypoint-initdb.d/12-reminder-popups.sql:ro
       - ./migrations/013-platform-subscriptions.sql:/docker-entrypoint-initdb.d/13-platform-subscriptions.sql:ro
       - ./migrations/014-public-enquiries.sql:/docker-entrypoint-initdb.d/14-public-enquiries.sql:ro
-      - ./migrations/015-gym-subscription-ledger.sql:/docker-entrypoint-initdb.d/15-gym-subscription-ledger.sql:ro
+      - ./migrations/015-gym-subscription-ledger.sql:/trainerx-migrations/015-gym-subscription-ledger.sql:ro
+      - ./docker/init-subscription-ledger.sh:/docker-entrypoint-initdb.d/15-gym-subscription-ledger.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U trainerx"]
       interval: 5s
