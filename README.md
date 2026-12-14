@@ -43,6 +43,12 @@ docker compose exec -T db psql -v ON_ERROR_STOP=1 -U trainerx -d trainerx < migr
 
 New Compose databases apply it automatically. Railway applies it through `init-db.mjs` before deploying. Existing Compose databases can apply membership cancellation with `docker compose exec -T db psql -v ON_ERROR_STOP=1 -U trainerx -d trainerx < migrations/006-membership-cancellation.sql`.
 
+For existing Compose volumes initialized through `010-reliability.sql`, stop the app and back up the database. Apply only the missing migrations in order before starting the app again. If none of migrations 011–015 have been applied, run them in one transaction:
+
+```sh
+cat migrations/01[1-5]-*.sql | docker compose exec -T db psql -v ON_ERROR_STOP=1 --single-transaction -f - -U trainerx -d trainerx
+```
+
 ### WhatsApp reminders
 
 To use the Meta WhatsApp Business Cloud API, configure these application environment variables in the host:
