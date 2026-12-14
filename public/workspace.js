@@ -1996,7 +1996,16 @@ function openSidebarPanel(name){
           <button class="secondary" type="button" id="resetQr">Reset</button></div>
         <p class="sub">Light QR colors are darkened for scanning.</p>
       </details></section>
-      ${me.role==='owner'?'<section class="settings-section"><h3>Currency</h3><p>Choose how monetary amounts are labelled throughout this gym workspace.</p><label for="settingsCurrency">Display currency</label><select id="settingsCurrency">${['USD','PKR','GBP','EUR','AED','SAR','CAD','AUD','INR'].map(c=>option(c,c)).join('')}</select><p class="sub">Changing currency changes the display label only; existing amounts are not converted.</p><button class="secondary" type="button" id="saveSettingsCurrency">Save currency</button><p id="settingsCurrencyStatus" role="status"></p></section><section class="settings-section"><h3>Gym settings</h3><button class="secondary" type="button" data-gym-settings>Open gym settings</button></section>':''}</div>`;
+      ${me.role==='owner'?`
+      <section class="settings-section"><h3>Currency</h3>
+        <p>Choose how monetary amounts are labelled throughout this gym workspace.</p>
+        <label for="settingsCurrency">Display currency</label>
+        <select id="settingsCurrency">${['USD','PKR','GBP','EUR','AED','SAR','CAD','AUD','INR'].map(c=>option(c,c)).join('')}</select>
+        <p class="sub">Changing currency changes the display label only; existing amounts are not converted.</p>
+        <button class="secondary" type="button" id="saveSettingsCurrency">Save currency</button>
+        <p id="settingsCurrencyStatus" role="status"></p>
+      </section>
+      <section class="settings-section"><h3>Gym settings</h3><button class="secondary" type="button" data-gym-settings>Open gym settings</button></section>`:''}</div>`;
     if(me.role==='owner'){
       const currencySelect=sidebarBody.querySelector('#settingsCurrency');
       const currencyStatus=sidebarBody.querySelector('#settingsCurrencyStatus');
