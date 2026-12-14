@@ -15,6 +15,11 @@ services:
       - ./migrations/008-member-freeze-history.sql:/docker-entrypoint-initdb.d/08-member-freeze-history.sql:ro
       - ./migrations/009-whatsapp-due-reminders.sql:/docker-entrypoint-initdb.d/09-whatsapp-due-reminders.sql:ro
       - ./migrations/010-reliability.sql:/docker-entrypoint-initdb.d/10-reliability.sql:ro
+      - ./migrations/011-owner-notifications.sql:/docker-entrypoint-initdb.d/11-owner-notifications.sql:ro
+      - ./migrations/012-reminder-popups.sql:/docker-entrypoint-initdb.d/12-reminder-popups.sql:ro
+      - ./migrations/013-platform-subscriptions.sql:/docker-entrypoint-initdb.d/13-platform-subscriptions.sql:ro
+      - ./migrations/014-public-enquiries.sql:/docker-entrypoint-initdb.d/14-public-enquiries.sql:ro
+      - ./migrations/015-gym-subscription-ledger.sql:/docker-entrypoint-initdb.d/15-gym-subscription-ledger.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U trainerx"]
       interval: 5s

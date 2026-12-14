@@ -51,6 +51,11 @@ const navIcons={
 };
 const navIcon=id=>navIcons[id]?'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+navIcons[id]+'</svg>':'';
 const option=(value,label,selected)=>'<option value="'+safe(value)+'" '+(selected===value?'selected':'')+'>'+safe(label)+'</option>';
+const displayCurrencies=['USD','PKR','GBP','EUR','AED','SAR','CAD','AUD','INR'];
+function currencyOptions(current){
+  const existing=current&&!displayCurrencies.includes(current)?option(current,current,current):'';
+  return existing+displayCurrencies.map(currency=>option(currency,currency,current)).join('');
+}
 function localDay(date=new Date()){
   if(me?.timezone){
     const parts=new Intl.DateTimeFormat('en',{timeZone:me.timezone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
@@ -1067,7 +1072,7 @@ function renderInsight(el,report,insights,attendanceTrend){
       <div class="insight-lead">
         <div class="insight-header">
           <div class="dashboard-title-row"><div><h1>Dashboard</h1><p class="sub">Your gym at a glance.</p></div>
-            <label class="dashboard-currency-control">Display currency<select id="dashboardCurrency"><option value="USD" selected>USD</option><option value="PKR">PKR</option><option value="GBP">GBP</option><option value="EUR">EUR</option><option value="AED">AED</option><option value="SAR">SAR</option><option value="CAD">CAD</option><option value="AUD">AUD</option><option value="INR">INR</option></select></label></div>
+            <label class="dashboard-currency-control">Display currency<select id="dashboardCurrency">${currencyOptions(report.currency||'USD')}</select></label></div>
         </div>
         <div class="insight-shortcuts">
           <button type="button" class="primary" data-insight-view="Attendance">${navIcon('Attendance')}Check in member</button>
@@ -1156,10 +1161,9 @@ function renderInsight(el,report,insights,attendanceTrend){
 
   const dashboardCurrency=el.querySelector('#dashboardCurrency');
   if(dashboardCurrency){
-    dashboardCurrency.value=report.currency||'USD';
     dashboardCurrency.onchange=async()=>{
       dashboardCurrency.disabled=true;
-      try{await api('/gym-account/currency','PUT',{currency:dashboardCurrency.value});financeDates=null;await render();notice('Display currency updated. Amounts were not converted.');}
+      try{await api('/gym-account/currency','PUT',{currency:dashboardCurrency.value});await render();notice('Display currency updated. Amounts were not converted.');}
       catch(error){dashboardCurrency.disabled=false;notice(error.message,true);dashboardCurrency.value=report.currency||'USD';}
     };
   }
@@ -2000,9 +2004,9 @@ function openSidebarPanel(name){
       <section class="settings-section"><h3>Currency</h3>
         <p>Choose how monetary amounts are labelled throughout this gym workspace.</p>
         <label for="settingsCurrency">Display currency</label>
-        <select id="settingsCurrency">${['USD','PKR','GBP','EUR','AED','SAR','CAD','AUD','INR'].map(c=>option(c,c)).join('')}</select>
+        <select id="settingsCurrency" disabled><option>Loading currency…</option></select>
         <p class="sub">Changing currency changes the display label only; existing amounts are not converted.</p>
-        <button class="secondary" type="button" id="saveSettingsCurrency">Save currency</button>
+        <button class="secondary" type="button" id="saveSettingsCurrency" disabled>Save currency</button>
         <p id="settingsCurrencyStatus" role="status"></p>
       </section>
       <section class="settings-section"><h3>Gym settings</h3><button class="secondary" type="button" data-gym-settings>Open gym settings</button></section>`:''}</div>`;
@@ -2010,12 +2014,28 @@ function openSidebarPanel(name){
       const currencySelect=sidebarBody.querySelector('#settingsCurrency');
       const currencyStatus=sidebarBody.querySelector('#settingsCurrencyStatus');
       const saveCurrency=sidebarBody.querySelector('#saveSettingsCurrency');
-      currencySelect.value=me.currency||'USD';
+      let currentCurrency;
+      api('/gym-account').then(account=>{
+        currentCurrency=account.currency;
+        currencySelect.innerHTML=currencyOptions(currentCurrency);
+        currencySelect.disabled=false;
+      }).catch(error=>{currencyStatus.textContent=error.message});
+      currencySelect.onchange=()=>{saveCurrency.disabled=currencySelect.value===currentCurrency};
       saveCurrency.onclick=async()=>{
-        saveCurrency.disabled=true;currencyStatus.textContent='Saving…';
-        try{const result=await api('/gym-account/currency','PUT',{currency:currencySelect.value});me.currency=result.currency;currencyStatus.textContent='Currency saved.';if(view==='Insight')await render();}
-        catch(error){currencyStatus.textContent=error.message}
-        finally{saveCurrency.disabled=false}
+        saveCurrency.disabled=true;
+        currencySelect.disabled=true;
+        currencyStatus.textContent='Saving…';
+        try{
+          const result=await api('/gym-account/currency','PUT',{currency:currencySelect.value});
+          currentCurrency=result.currency;
+          currencySelect.innerHTML=currencyOptions(currentCurrency);
+          currencyStatus.textContent='Currency saved.';
+          await render();
+        }catch(error){currencyStatus.textContent=error.message}
+        finally{
+          currencySelect.disabled=false;
+          saveCurrency.disabled=currencySelect.value===currentCurrency;
+        }
       };
       sidebarBody.querySelector('.settings-panel').insertAdjacentHTML('beforeend',`<form id="sidebarReminderPreferences" class="settings-section" aria-labelledby="notificationSettingsHeading">
         <h3 id="notificationSettingsHeading">Owner notifications</h3>

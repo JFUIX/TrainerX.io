@@ -149,6 +149,15 @@ test('health and role-isolated membership and payment journey',async()=>{
  assert.equal(account.status,200);
  assert.equal(account.data.whatsapp_enabled,false);
  assert.equal(account.data.timezone,'Asia/Karachi');
+ const currencyPath='/gym-account/currency';
+ assert.equal(account.data.currency,'PKR');
+ assert.equal((await request(currencyPath,'PUT',{currency:'GBP'},trainer.data.token)).status,403);
+ assert.equal((await request(currencyPath,'PUT',{currency:'XYZ'},ownerToken)).status,400);
+ assert.deepEqual((await request(currencyPath,'PUT',{currency:'GBP'},ownerToken)).data,{currency:'GBP'});
+ assert.equal((await request('/report','GET',null,ownerToken)).data.currency,'GBP');
+ assert.equal((await request(ledgerPath,'GET',null,ownerToken)).data.revenue,ledger.data.revenue);
+ assert.equal((await request('/gym-account','GET',null,otherOwner.data.token)).data.currency,'PKR');
+ assert.deepEqual((await request(currencyPath,'PUT',{currency:'PKR'},ownerToken)).data,{currency:'PKR'});
  assert.equal((await request('/gym-account/timezone','PUT',{timezone:'invalid'},ownerToken)).status,400);
  assert.equal((await request('/gym-account/timezone','PUT',{timezone:'UTC'},trainer.data.token)).status,403);
  assert.equal((await request('/gym-account/timezone','PUT',{timezone:'Asia/Karachi'},ownerToken)).status,200);
