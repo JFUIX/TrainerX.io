@@ -154,7 +154,14 @@ test('health and role-isolated membership and payment journey',async()=>{
  assert.equal((await request(currencyPath,'PUT',{currency:'GBP'},trainer.data.token)).status,403);
  assert.equal((await request(currencyPath,'PUT',{currency:'XYZ'},ownerToken)).status,400);
  assert.deepEqual((await request(currencyPath,'PUT',{currency:'GBP'},ownerToken)).data,{currency:'GBP'});
+ for(const session of [ownerToken,trainer.data.token,memberLogin.data.token]){
+   const identity=await request('/me','GET',null,session);
+   assert.equal(identity.status,200);
+   assert.equal(identity.data.currency,'GBP');
+ }
  assert.equal((await request('/report','GET',null,ownerToken)).data.currency,'GBP');
+ const updatedReceipt=await request('/fees/'+payment.data.receipts[0].id+'/receipt','GET',null,ownerToken);
+ assert.deepEqual(updatedReceipt.data,{...receipt.data,currency:'GBP'});
  assert.equal((await request(ledgerPath,'GET',null,ownerToken)).data.revenue,ledger.data.revenue);
  assert.equal((await request('/gym-account','GET',null,otherOwner.data.token)).data.currency,'PKR');
  assert.deepEqual((await request(currencyPath,'PUT',{currency:'PKR'},ownerToken)).data,{currency:'PKR'});

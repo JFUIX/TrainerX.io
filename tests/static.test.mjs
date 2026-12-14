@@ -21,6 +21,15 @@ test('Docker image includes database reset utility',()=>{const file=readFileSync
 test('plans and merged membership management are reachable',()=>{const html=readFileSync('public/workspace.js','utf8');assert.match(html,/if\(view==='Plans'\)/);assert.match(html,/if\(view==='Members'&&\['owner','reception'\]/);assert.doesNotMatch(html,/if\(view==='Memberships'\)/);assert.match(html,/id="membershipForm"/);assert.match(html,/,'planForm','Create plan'\)/);assert.match(html,/bind\('planForm',/)});
 
 
+test('gym currency can only be changed in workspace settings',()=>{
+ const workspace=readFileSync('public/workspace.js','utf8');
+ const dashboard=workspace.slice(workspace.indexOf('function renderInsight('),workspace.indexOf("if(name==='Settings')"));
+ assert.doesNotMatch(dashboard,/Display currency|gym-account\/currency/);
+ assert.equal((workspace.match(/id="settingsCurrency"/g)||[]).length,1);
+ assert.equal((workspace.match(/api\('\/gym-account\/currency','PUT'/g)||[]).length,1);
+ assert.doesNotMatch(workspace,/Fee \(PKR\)|Amount received \(PKR\)|Monthly fee PKR/);
+});
+
 test('marketing homepage preserves the existing sign-in and trial routes',()=>{
  const server=readFileSync('server.mjs','utf8');
  const marketing=readFileSync('public/marketing.html','utf8');
